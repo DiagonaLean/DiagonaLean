@@ -7,7 +7,7 @@
 #    origin/main) in a `.lean` file is at most 100 characters. Only added lines are checked, since
 #    some existing files have longer lines, and `scripts/*Test.lean` is skipped, since its expected
 #    outputs (`#guard_msgs`) must match messages exactly.
-# 2. `lake build`, once.
+# 2. `lake build`, once. A Lean warning (one with a file position) fails it, as in CI.
 # 3. The checks listed in `scripts/checks.txt`, in parallel (N at a time, default 4), and
 #    `lake lint` unless `--no-lint`. Each writes a log; failing logs are printed at the end.
 #
@@ -64,11 +64,19 @@ echo "style: ok"
 # 2. Build.
 echo "== lake build"
 if ! lake build > "$logs/build.log" 2>&1; then
-  grep -E "error" "$logs/build.log" | head -40
+  grep -E "^error" "$logs/build.log" | head -40
   echo "build failed; full log: $logs/build.log"
   exit 1
 fi
-echo "build: ok ($(( $(date +%s) - start ))s)"
+# A warning with a position comes from Lean, including Mathlib's linters, and fails the check.
+# Lake's own warnings carry no position: "consider adding `module`" (the library does not use
+# the module system yet) and, locally, "repository has local changes".
+if grep -E '^warning: [^ ]+\.lean:[0-9]+:[0-9]+:' "$logs/build.log" > "$logs/warnings.log"; then
+  sort -u "$logs/warnings.log" | head -40
+  echo "build: $(sort -u "$logs/warnings.log" | wc -l | tr -d ' ') distinct warnings; fix them"
+  exit 1
+fi
+echo "build: ok, no warnings ($(( $(date +%s) - start ))s)"
 
 # 3. Checks, in parallel, from `scripts/checks.txt`: a name, then a command that fails by a
 #    nonzero exit.
