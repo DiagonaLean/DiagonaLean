@@ -1,6 +1,13 @@
+/-
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Prathamesh TVH, Aalok Thakkar, Claude Opus
+-/
+
 import DiagonaLean
 
-/-! Run by CI: `fun_prop` proves `Primrec` and `Computable` goals. The `derive_primcodable` tests
+/-! # Tests of `fun_prop` on `Primrec` and `Computable` goals
+
+Run by CI: `fun_prop` proves `Primrec` and `Computable` goals. The `derive_primcodable` tests
 are in `scripts/FunPropDeriveTest.lean` and the nested types in `scripts/FunPropNestedTest.lean`,
 so that CI runs the three files in parallel.
 See `DiagonaLean.Foundations.Computability.Prim` for the setup. -/

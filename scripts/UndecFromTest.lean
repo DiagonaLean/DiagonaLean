@@ -1,3 +1,8 @@
+/-
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Aalok Thakkar, Prathamesh TVH, Claude Opus
+-/
+
 import DiagonaLean.MPCP.SynthHardness
 import DiagonaLean.EmpCFG.SynthHardness
 import DiagonaLean.SemiThue.SynthHardness
@@ -12,7 +17,9 @@ import DiagonaLean.Rabin.FixedGame
 import DiagonaLean.Rabin.Undecidable
 import DiagonaLean.Rabin.SynthHardness
 
-/-! Regression tests for discovery, composition, and the manual tactic interface. -/
+/-! # Tests of `undec from`
+
+Regression tests for discovery, composition, and the manual tactic interface. -/
 
 open DiagonaLean DiagonaLean.Synthetic.Definitions DiagonaLean.Synthetic.Notation
 

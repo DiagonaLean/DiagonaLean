@@ -1,3 +1,8 @@
+/-
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Prathamesh TVH, Aalok Thakkar, Akhilesh Balaji, Kshitij Salunke, Shashank Pandey
+-/
+
 import DiagonaLean.Halt.Basic
 import DiagonaLean.Halt.Encoding
 import DiagonaLean.Halt.Helpers
@@ -304,3 +309,8 @@ import DiagonaLean.Degrees.Complete
 import DiagonaLean.Degrees.Rewriting
 import DiagonaLean.Degrees.Matrices
 import DiagonaLean.Aliases.MachineLevel
+
+/-! # DiagonaLean
+
+The root module. It imports every module of the library, so that `lake build` builds all of it
+and the checks of `scripts/checks.txt` see all of it. -/

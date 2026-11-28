@@ -1,6 +1,13 @@
+/-
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Aalok Thakkar, Prathamesh TVH, Claude Opus
+-/
+
 import DiagonaLean
 
-/-! Tests of `halt_results` on the library's halting reductions: the statements of the three
+/-! # Tests of `halt_results`
+
+Tests of `halt_results` on the library's halting reductions: the statements of the three
 theorems, every form of the command, and the sources it must reject. Run by CI as
 `lake env lean scripts/HaltResultsTest.lean`. -/
 
