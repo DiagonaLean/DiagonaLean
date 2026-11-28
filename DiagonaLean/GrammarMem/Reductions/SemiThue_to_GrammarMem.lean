@@ -59,7 +59,7 @@ every rule of `R` has a non-empty left side. -/
 theorem emptyWord_ofSRS_iff (R : SRS (Alpha ℕ Normalize.Sym2))
     (u : List (Alpha ℕ Normalize.Sym2)) (hne : ∀ lr ∈ R, lr.lhs ≠ []) :
     EmptyWordProblem (ofSRS (T := T) R u) ↔ u ↠[R] [] := by
-  show SRS.Derives (⟨[(Sum.inr 0 : T ⊕ ℕ)], u.map gSym⟩ ::
+  change SRS.Derives (⟨[(Sum.inr 0 : T ⊕ ℕ)], u.map gSym⟩ ::
       R.map fun lr => ⟨lr.lhs.map gSym, lr.rhs.map gSym⟩) [Sum.inr 0]
       (([] : List T).map Sum.inl) ↔ _
   rw [List.map_nil, SRS.derives_start (v := [])]

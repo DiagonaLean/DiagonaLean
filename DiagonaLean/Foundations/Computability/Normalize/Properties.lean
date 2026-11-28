@@ -35,7 +35,7 @@ theorem simStep_symbol (q : tm.State) (b : Bool) (a : Option Sym2) :
 /-- The normalised machine never writes a blank. -/
 theorem normTM_noBlankWrites : NoBlankWrites (normTM tm) := by
   rintro ⟨q, ctrl⟩ a
-  show (normTr tm q ctrl a).1.symbol ≠ none
+  change (normTr tm q ctrl a).1.symbol ≠ none
   cases ctrl with
   | start => simp [normTr]
   | simR => rw [normTr, simStep_symbol]; exact encSym_ne_none _
@@ -50,7 +50,7 @@ theorem normTM_noBlankWrites : NoBlankWrites (normTM tm) := by
 tape. -/
 theorem normTM_noLeftBoundary (w : List Bool) : NoLeftBoundary (normTM tm) (encInput w) := by
   rintro cfg hreach ⟨q, ctrl⟩ t rfl hleft
-  show (normTr tm q ctrl t.head).1.movement ≠ some Turing.Dir.left
+  change (normTr tm q ctrl t.head).1.movement ≠ some Turing.Dir.left
   rcases reach_phase tm w hreach with hn | ⟨q', t₀, i, hp⟩
   · exact absurd hn (by simp)
   · have hcontra : ∀ p : ℤ, 1 ≤ p → InvAt t₀ i t p → False := by

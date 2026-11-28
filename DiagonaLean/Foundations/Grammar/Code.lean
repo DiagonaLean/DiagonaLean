@@ -102,7 +102,7 @@ theorem ruleOf_map (f : T → T') (e : N → M) (r : N × List (T ⊕ N)) :
 /-- The rules of the grammar of `p` are the rules written in `p`. -/
 theorem mem_rules_toCFG [DecidableEq T] [DecidableEq N] (p : GrammarPres N T)
     (r : ContextFreeRule T N) : r ∈ p.toCFG.rules ↔ ∃ s ∈ p.2, ruleOf s = r := by
-  show r ∈ (p.2.map ruleOf).toFinset ↔ _
+  change r ∈ (p.2.map ruleOf).toFinset ↔ _
   rw [List.mem_toFinset, List.mem_map]
 
 /-- The rules of the grammar of `p.map f e` are the renamed rules of the grammar of `p`. -/

@@ -166,7 +166,7 @@ The construction does not use that the input is the machine's own code. -/
 theorem halts_iff_mpcpN (w : List Bool) :
     Halts M.toSingleTapeTM w ↔
       MPCP.DecisionProblem (instOf (Encodable.encode M.q₀) (rowsE M) w) := by
-  show _ ↔ MPCP.Solvable (startN _ w) (stackN (rowsE M))
+  change _ ↔ MPCP.Solvable (startN _ w) (stackN (rowsE M))
   rw [halts_normTM_iff,
     halt_iff_mpcp (normEnc M) (normTM_noBlankWrites _) _ (normTM_noLeftBoundary _ _),
     mpcp_map_iff _ (Alpha.map_injective (stIdx_injective M)), ← startTile_ren]

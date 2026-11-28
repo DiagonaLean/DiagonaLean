@@ -66,7 +66,7 @@ theorem mem_readOut {M : EncodableTM Bool} {w : List Bool} {b : Bool}
       iterate_absD _ k
     have hk' : ((sstep (rowsE M))^[k] (absD (initData w))).1 = 0 := hk
     rw [hit] at hk'
-    show outBit ((sstep (rowsE M))^[k] (absD (initData w))) = if b then 1 else 0
+    change outBit ((sstep (rowsE M))^[k] (absD (initData w))) = if b then 1 else 0
     rw [hit]
     generalize hD : (dstep M.toSingleTapeTM)^[k] (initData w : Data M.toSingleTapeTM) = D at hk' ⊢
     have hs : D.state = Option.none := by

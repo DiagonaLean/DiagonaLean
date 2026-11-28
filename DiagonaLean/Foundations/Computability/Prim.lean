@@ -54,9 +54,11 @@ variable {α β γ : Type*} [Primcodable α] [Primcodable β] [Primcodable γ]
 @[fun_prop] theorem prim_pair {f : α → β} {g : α → γ} (hf : Primrec f) (hg : Primrec g) :
     Primrec fun x => (f x, g x) := hf.pair hg
 
-@[fun_prop] theorem prim_fst {f : α → β × γ} (hf : Primrec f) : Primrec fun x => (f x).1 := Primrec.fst.comp hf
+@[fun_prop] theorem prim_fst {f : α → β × γ} (hf : Primrec f) : Primrec fun x => (f x).1 :=
+  Primrec.fst.comp hf
 
-@[fun_prop] theorem prim_snd {f : α → β × γ} (hf : Primrec f) : Primrec fun x => (f x).2 := Primrec.snd.comp hf
+@[fun_prop] theorem prim_snd {f : α → β × γ} (hf : Primrec f) : Primrec fun x => (f x).2 :=
+  Primrec.snd.comp hf
 
 /-- The value of an element of a subtype with the encoding `Primcodable.subtype hp`. `fun_prop`
 proves `hp` as a side goal, so the predicate needs a `@[fun_prop]` lemma (`isType0_prim`). -/
@@ -94,7 +96,8 @@ proves `hp` as a side goal, so the predicate needs a `@[fun_prop]` lemma (`isTyp
 @[fun_prop] theorem prim_range {f : α → ℕ} (hf : Primrec f) : Primrec fun x => List.range (f x) :=
   Primrec.list_range.comp hf
 
-@[fun_prop] theorem prim_reverse {f : α → List β} (hf : Primrec f) : Primrec fun x => (f x).reverse :=
+@[fun_prop] theorem prim_reverse {f : α → List β} (hf : Primrec f) :
+    Primrec fun x => (f x).reverse :=
   Primrec.list_reverse.comp hf
 
 @[fun_prop] theorem prim_add {f g : α → ℕ} (hf : Primrec f) (hg : Primrec g) :
@@ -112,7 +115,8 @@ proves `hp` as a side goal, so the predicate needs a `@[fun_prop]` lemma (`isTyp
 @[fun_prop] theorem prim_div {f g : α → ℕ} (hf : Primrec f) (hg : Primrec g) :
     Primrec fun x => f x / g x := Primrec.nat_div.comp hf hg
 
-@[fun_prop] theorem prim_getD {f : α → List β} {g : α → ℕ} (d : β) (hf : Primrec f) (hg : Primrec g) :
+@[fun_prop] theorem prim_getD {f : α → List β} {g : α → ℕ} (d : β) (hf : Primrec f)
+    (hg : Primrec g) :
     Primrec fun x => (f x).getD (g x) d := (Primrec.list_getD d).comp hf hg
 
 /-- `List.getD` with a default that varies. -/
@@ -243,7 +247,8 @@ theorem pow_eq_iterate (x k : ℕ) : x ^ k = (fun y => y * x)^[k] 1 := by
 /-- One halving step of `Nat.log2`, counting the halvings. -/
 def log2Step (q : ℕ × ℕ) : ℕ × ℕ := if 2 ≤ q.1 then (q.1 / 2, q.2 + 1) else q
 
-theorem log2Step_iterate (k : ℕ) : ∀ x c, Nat.log2 x ≤ k → (log2Step^[k] (x, c)).2 = c + Nat.log2 x := by
+theorem log2Step_iterate (k : ℕ) :
+    ∀ x c, Nat.log2 x ≤ k → (log2Step^[k] (x, c)).2 = c + Nat.log2 x := by
   induction k with
   | zero => intro x c h; simp [Nat.le_zero.1 h]
   | succ k ih =>
@@ -505,10 +510,12 @@ theorem erase_eq_take_drop [DecidableEq β] (l : List β) (a : β) :
   simp only [List.getLast?_eq_head?_reverse]
   fun_prop
 
-theorem min?_eq (l : List ℕ) : l.min? = l.head?.map fun a => l.tail.foldl (fun b c => min b c) a := by
+theorem min?_eq (l : List ℕ) :
+    l.min? = l.head?.map fun a => l.tail.foldl (fun b c => min b c) a := by
   cases l <;> rfl
 
-theorem max?_eq (l : List ℕ) : l.max? = l.head?.map fun a => l.tail.foldl (fun b c => max b c) a := by
+theorem max?_eq (l : List ℕ) :
+    l.max? = l.head?.map fun a => l.tail.foldl (fun b c => max b c) a := by
   cases l <;> rfl
 
 @[fun_prop] theorem prim_min? {f : α → List ℕ} (hf : Primrec f) : Primrec fun x => (f x).min? := by

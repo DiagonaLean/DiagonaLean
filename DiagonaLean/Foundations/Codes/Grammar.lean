@@ -275,7 +275,7 @@ theorem presEncode_kcomp {γ : Type} (c₁ : T → List β) (c₂ : β → List 
 /-- **The grammar of the encoded code is the encoded grammar.** -/
 theorem toCFG_presEncode [DecidableEq T] [DecidableEq β] [DecidableEq N] (hc : IsCode c)
     (p : GrammarPres N T) : (presEncode c p).toCFG = grammarEncode c hc p.toCFG := by
-  show ContextFreeGrammar.mk N p.1 _ = ContextFreeGrammar.mk N p.1 _
+  change ContextFreeGrammar.mk N p.1 _ = ContextFreeGrammar.mk N p.1 _
   congr 1
   ext r
   simp only [presEncode, List.map_map, List.mem_toFinset, List.mem_map, Function.comp_def,

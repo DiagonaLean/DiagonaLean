@@ -491,7 +491,7 @@ def haltToSemiThue (p : EncodableTM Bool × List Bool) :
 /-- `haltToSemiThue` witnesses the reduction from the halting problem to the word problem. -/
 theorem halt_reducesto_semiThue_spec : HaltProblem ⪯_s[haltToSemiThue] DecisionProblem := by
   rintro ⟨M, w⟩
-  show Halts M.toSingleTapeTM w ↔ _
+  change Halts M.toSingleTapeTM w ↔ _
   let := (normEnc M).stateEncodable
   rw [halts_normTM_iff,
     halt_iff_derives (tm := normEnc M) (normTM_noBlankWrites _) _ (normTM_noLeftBoundary _ _),

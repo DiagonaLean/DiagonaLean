@@ -32,15 +32,15 @@ theorem negSucc_primrec : Primrec Int.negSucc :=
 
 theorem toNat_eq (z : ℤ) : z.toNat = if encode z % 2 = 0 then encode z / 2 else 0 := by
   cases z with
-  | ofNat n => show n = if 2 * n % 2 = 0 then 2 * n / 2 else 0; simp
-  | negSucc n => show 0 = if (2 * n + 1) % 2 = 0 then (2 * n + 1) / 2 else 0; simp [Nat.add_mod]
+  | ofNat n => change n = if 2 * n % 2 = 0 then 2 * n / 2 else 0; simp
+  | negSucc n => change 0 = if (2 * n + 1) % 2 = 0 then (2 * n + 1) / 2 else 0; simp [Nat.add_mod]
 
 theorem negToNat_eq (z : ℤ) : (-z).toNat = if encode z % 2 = 0 then 0 else encode z / 2 + 1 := by
   cases z with
   | ofNat n =>
-    show (-(n : ℤ)).toNat = if 2 * n % 2 = 0 then 0 else 2 * n / 2 + 1; simp
+    change (-(n : ℤ)).toNat = if 2 * n % 2 = 0 then 0 else 2 * n / 2 + 1; simp
   | negSucc n =>
-    show (-(Int.negSucc n)).toNat = if (2 * n + 1) % 2 = 0 then 0 else (2 * n + 1) / 2 + 1
+    change (-(Int.negSucc n)).toNat = if (2 * n + 1) % 2 = 0 then 0 else (2 * n + 1) / 2 + 1
     simp [Nat.add_mod, Int.neg_negSucc]; omega
 
 theorem ofPair_eq (p q : ℕ) :

@@ -16,9 +16,9 @@ Mathlib encodes a finite set as the code of the list of its elements, sorted by 
 `Primcodable` on top of it (`Finset.primcodable`), with no second encoding.
 
 The sorted list is the insertion sort by code (`encode_finset_mk`), since sorted permutations
-under an antisymmetric order are equal; insertion sort is primitive recursive (`prim_insertionSort`),
-and so is `encode (decode n)` (`encode_decode_finset`). `List.toFinset` is primitive recursive
-(`prim_toFinset`), and so is membership (`pred_finset_mem`).
+under an antisymmetric order are equal; insertion sort is primitive recursive
+(`prim_insertionSort`), and so is `encode (decode n)` (`encode_decode_finset`). `List.toFinset`
+is primitive recursive (`prim_toFinset`), and so is membership (`pred_finset_mem`).
 -/
 
 namespace DiagonaLean.Foundations.Computability
@@ -41,7 +41,7 @@ instance : Std.Antisymm (encLE (β := β)) :=
 /-- **Mathlib's code of a finite set** is the code of its elements, sorted by their codes. -/
 theorem encode_finset_mk (l : List β) (h : l.Nodup) :
     encode (⟨↑l, h⟩ : Finset β) = encode (l.insertionSort encLE) := by
-  show encodeMultiset (↑l : Multiset β) = _
+  change encodeMultiset (↑l : Multiset β) = _
   unfold encodeMultiset
   congr 1
   apply List.Perm.eq_of_pairwise' (r := encLE)
@@ -99,9 +99,10 @@ theorem orderedInsert_eq (a : β) (l : List β) : l.orderedInsert encLE a =
     fun_prop
   exact (h.of_eq fun l => by induction l <;> simp_all [List.insertionSort]).comp hf
 
-theorem pred_nodup [DecidableEq β] {f : α → List β} (hf : Primrec f) :
-    PrimrecPred fun x => (f x).Nodup :=
-  (pred_eq (prim_dedup hf) hf).of_eq fun _ => List.dedup_eq_self
+theorem pred_nodup {f : α → List β} (hf : Primrec f) :
+    PrimrecPred fun x => (f x).Nodup := by
+  classical
+  exact (pred_eq (prim_dedup hf) hf).of_eq fun _ => List.dedup_eq_self
 
 /-- **Finite sets are `Primcodable`**, with Mathlib's encoding. -/
 instance Finset.primcodable : Primcodable (Finset β) :=
@@ -118,13 +119,13 @@ instance Finset.primcodable : Primcodable (Finset β) :=
     Primrec fun x => (f x).toFinset := by
   have h : Primrec fun l : List β => encode (l.dedup.insertionSort encLE) := by fun_prop
   refine (Primrec.encode_iff.1 (h.of_eq fun l => ?_)).comp hf
-  show _ = encode (⟨↑l.dedup, List.nodup_dedup l⟩ : Finset β)
+  change _ = encode (⟨↑l.dedup, List.nodup_dedup l⟩ : Finset β)
   rw [encode_finset_mk]
 
 /-- Membership in a finite set is membership in the list its code decodes to. -/
 theorem mem_iff_mem_decode_encode (s : Finset β) (b : β) :
     b ∈ s ↔ b ∈ (decode (α := List β) (encode s)).getD [] := by
-  show b ∈ s ↔ b ∈ (decode (α := List β) (encodeMultiset s.val)).getD []
+  change b ∈ s ↔ b ∈ (decode (α := List β) (encodeMultiset s.val)).getD []
   unfold encodeMultiset
   simp [encodek]
 

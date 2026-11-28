@@ -283,7 +283,9 @@ theorem check_passes (hok : StopOK δ bl k₀ var stopAt)
       exact play_ne_start δ bl _ var hf k
     rw [ite_eq_left hst] at hstep
     unfold succs at hstep
-    simp [hns, hv, hwm, hne, haltMove] at hstep
+    simp only [hns, Bool.false_eq_true, ↓reduceIte, hv, reduceCtorEq, decide_false, haltMove,
+        Bool.or_self, Bool.and_self, hwm, decide_true, Bool.true_and, bne_iff_ne, ne_eq, hne,
+        not_false_eq_true, List.mem_cons, List.not_mem_nil, or_false] at hstep
     exact pass_eq hok hf hstep hpre fun _ => by simpa using hhalt
   · rw [ite_eq_right hst] at hstep
     have hmem : f (m + 1) ∈ natureMoves (f m) := by
@@ -409,8 +411,10 @@ theorem winReach_of_halts (h : Halts δ bl k₀) : WinReach δ bl (cells k₀) :
     have hstep := hf.2 (t + 1)
     rw [h₀, h₁, stratOut_replicate, stratStop_replicate, ite_eq_left (by simp)] at hstep
     unfold succs at hstep
-    simp [isSink_of_isWaiting (hw _ le_rfl), hw _ le_rfl, play_ne_start δ bl _ _ hf t,
-      haltMove] at hstep
+    simp only [isSink_of_isWaiting (hw _ le_rfl), Bool.false_eq_true, ↓reduceIte, reduceCtorEq,
+        decide_false, haltMove, Bool.or_self, Bool.and_self, hw _ le_rfl, decide_true,
+        Bool.true_and, bne_iff_ne, ne_eq, play_ne_start δ bl _ _ hf t, not_false_eq_true,
+        List.mem_cons, List.not_mem_nil, or_false] at hstep
     have := hall (t + 2)
     rw [hstep] at this
     simp [isWaiting] at this

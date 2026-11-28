@@ -111,15 +111,15 @@ private theorem step_liftCfg
     simp only [SingleTapeTM.TransitionRelation] at h_ab
     rw [h_step_D, Option.some_inj] at h_ab
     subst h_ab
-    show (diagTM D).step ⟨some (.inl q), t_a⟩ =
+    change (diagTM D).step ⟨some (.inl q), t_a⟩ =
       some (liftCfg D ⟨next, (t_a.write wr).optionMove dir⟩)
     cases next with
     | none =>
-      show (diagTM D).step ⟨some (.inl q), t_a⟩ =
+      change (diagTM D).step ⟨some (.inl q), t_a⟩ =
         some ⟨some (.inr DiagPost.reading), (t_a.write wr).optionMove dir⟩
       simp only [SingleTapeTM.step, diagTM, h_tr]
     | some q' =>
-      show (diagTM D).step ⟨some (.inl q), t_a⟩ =
+      change (diagTM D).step ⟨some (.inl q), t_a⟩ =
         some ⟨some (.inl q'), (t_a.write wr).optionMove dir⟩
       simp only [SingleTapeTM.step, diagTM, h_tr]
 
@@ -182,7 +182,7 @@ private theorem diagTM_halts_of_outputs_false
   have h_step : (diagTM D).TransitionRelation
       ⟨some (.inr .reading), BiTape.mk₁ [false]⟩
       ⟨none, (BiTape.mk₁ [false]).write none⟩ := by
-    show (diagTM D).step _ = some _
+    change (diagTM D).step _ = some _
     apply diagTM_reading_false; rfl
   exact ⟨_, h_lift.tail h_step⟩
 
@@ -197,7 +197,7 @@ private theorem diagTM_loops_of_outputs_true
   have h_step : (diagTM D).TransitionRelation
       ⟨some (.inr .reading), BiTape.mk₁ [true]⟩
       ⟨some (.inr .loop), (BiTape.mk₁ [true]).write none⟩ := by
-    show (diagTM D).step _ = some _
+    change (diagTM D).step _ = some _
     apply diagTM_reading_true; rfl
   have h_loop_reach : Relation.ReflTransGen (diagTM D).TransitionRelation
       (SingleTapeTM.initCfg (diagTM D) w)
@@ -218,7 +218,7 @@ theorem self_halt_undecidable :
   have : Encodable DiagPost := Fintype.toEncodable DiagPost
   let c_diag := diagTM D
   have hEnc : Encodable c_diag.State := by
-    show Encodable (D.State ⊕ DiagPost); exact inferInstance
+    change Encodable (D.State ⊕ DiagPost); exact inferInstance
   let c_diag_enc : EncodableTM Bool := ⟨c_diag, hEnc⟩
   obtain ⟨h_pos, h_neg⟩ := h_dec c_diag_enc
   by_cases h_halts : Halts c_diag (encodeBoolTM c_diag_enc)
@@ -259,7 +259,7 @@ private theorem trueTM_step_tail (h : Bool) (t : List Bool) :
     trueTM.TransitionRelation (SingleTapeTM.initCfg trueTM (h :: t))
       (SingleTapeTM.initCfg trueTM t) :=
   by
-  show trueTM.step _ = some _
+  change trueTM.step _ = some _
   simp only [SingleTapeTM.step, SingleTapeTM.initCfg, trueTM, BiTape.mk₁,
     BiTape.write, BiTape.optionMove, BiTape.move, BiTape.moveRight,
     StackTape.cons, StackTape.mapSome, StackTape.head, StackTape.tail]

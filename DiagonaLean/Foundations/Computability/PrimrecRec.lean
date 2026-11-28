@@ -188,7 +188,8 @@ theorem primrec₂_of_nat_param_eqns {f : α → ℕ → σ} (z : α → σ) (h 
   have hp := paramAt_primrec hh
   have hstep : Primrec fun w : (α × ℕ) × (ℕ × σ) =>
       s (paramAt h w.1.2 w.1.1 w.2.1) (w.1.2 - 1 - w.2.1) w.2.2 :=
-    hsp.comp (prim_pair (hp.comp (prim_pair (prim_pair (prim_snd Primrec.fst) (prim_fst Primrec.fst))
+    hsp.comp (prim_pair (hp.comp (prim_pair
+      (prim_pair (prim_snd Primrec.fst) (prim_fst Primrec.fst))
       (prim_fst Primrec.snd))) (prim_pair (prim_sub (prim_sub (prim_snd Primrec.fst)
         (Primrec.const 1)) (prim_fst Primrec.snd)) (prim_snd Primrec.snd)))
   have hbase : Primrec fun q : α × ℕ => z (paramAt h q.2 q.1 q.2) :=
@@ -346,8 +347,8 @@ private def nestedStep (fn : Name) (fx : Fixed) (tName : Name) (recTy listTy σ 
   let optσ ← mkAppM ``Option #[σ]
   let optTy ← mkAppM ``Option #[recTy]
   let ci ← getConstInfoCtor ctor
-  let ctorTy ← instantiateForall (← instantiateTypeLevelParams ci.toConstantVal recTy.getAppFn.constLevels!)
-    recTy.getAppArgs
+  let ctorTy ← instantiateForall
+    (← instantiateTypeLevelParams ci.toConstantVal recTy.getAppFn.constLevels!) recTy.getAppArgs
   forallTelescopeReducing ctorTy fun fieldsC _ => do
   -- 1: a field `T`, 2: a field `List T`, 3: a field `Option T`, 0: data
   let kinds ← fieldsC.mapM fun x => do
@@ -363,7 +364,8 @@ private def nestedStep (fn : Name) (fx : Fixed) (tName : Name) (recTy listTy σ 
     if h : i < recPos.length then
       let kd := kinds[recPos[i]]!
       withLocalDeclD ((← fieldsC[recPos[i]]!.fvarId!.getUserName).appendAfter "_r")
-        (if kd == 1 then σ else if kd == 2 then listσ else optσ) fun v => mkVars (i + 1) (vs.push v) k'
+        (if kd == 1 then σ else if kd == 2 then listσ else optσ) fun v =>
+          mkVars (i + 1) (vs.push v) k'
     else k' vs
   mkVars 0 #[] fun vs => do
   let resAt (pos : ℕ) : Expr := vs[recPos.idxOf pos]!
@@ -439,7 +441,8 @@ private def nestedStep (fn : Name) (fx : Fixed) (tName : Name) (recTy listTy σ 
           if isContent then return ← mkAppM ``Prod.fst #[v]
           let kd := kinds[recPos[vs.idxOf v]!]!
           if kd == 1 then mkAppM ``Prod.fst #[v] else
-            let fstFn ← withLocalDeclD `r σ fun r => do mkLambdaFVars #[r] (← mkAppM ``Prod.fst #[r])
+            let fstFn ← withLocalDeclD `r σ fun r => do
+              mkLambdaFVars #[r] (← mkAppM ``Prod.fst #[r])
             mkAppM (if kd == 2 then ``List.map else ``Option.map) #[fstFn, v]
         pure (rhs'.replaceFVars (subRes.map (·.1)) subs)
       for (x, _, _) in subRes do
@@ -697,7 +700,8 @@ elab (name := primrecRec) "primrec_rec" : tactic => withMainContext do
       let σ ← if para then mkAppM ``Prod #[recTy, σ₀] else pure σ₀
       let listσ ← mkAppM ``List #[σ]
       let dflt ← mkAppOptM ``Inhabited.default #[σ, none]
-      let g ← if nested then nestedStep fn fx tName recTy listTy σ P k c (byCtorAll.getD c #[e]) para else
+      let g ← if nested then
+          nestedStep fn fx tName recTy listTy σ P k c (byCtorAll.getD c #[e]) para else
         withLocalDeclD `a P fun a => withLocalDeclD `rs listσ fun rs => do
         let pa ← projs a k
         withEqn fx e k fun _ ps pat rhs => do
@@ -732,7 +736,8 @@ elab (name := primrecRec) "primrec_rec" : tactic => withMainContext do
         let lems ← (es.map mkIdent).mapM fun i => `(Parser.Tactic.simpLemma| $i:ident)
         let ci ← getConstInfoCtor c
         let ctorTy ← instantiateForall
-          (← instantiateTypeLevelParams ci.toConstantVal recTy.getAppFn.constLevels!) recTy.getAppArgs
+          (← instantiateTypeLevelParams ci.toConstantVal recTy.getAppFn.constLevels!)
+          recTy.getAppArgs
         let optTy ← mkAppM ``Option #[recTy]
         let optIdx ← forallTelescopeReducing ctorTy fun xs _ =>
           (List.range xs.size).filterM fun i => do isDefEq (← inferType xs[i]!) optTy
@@ -754,7 +759,8 @@ elab (name := primrecRec) "primrec_rec" : tactic => withMainContext do
               Option.map_none, Option.elim_some, Option.elim_none]; done)
           | simp [$lems,*, List.map_map, Option.map_map, Function.comp_def]))
         unless (← getGoals).isEmpty do
-          throwError "primrec_rec: could not prove the equation for `{e}` in the form of `{lemName}`"
+          throwError
+            "primrec_rec: could not prove the equation for `{e}` in the form of `{lemName}`"
       else if para then
         -- prove `(c fields, f p (c fields)) = g p data [(r, f p r), …]` from the equation
         let eqId := mkIdent e

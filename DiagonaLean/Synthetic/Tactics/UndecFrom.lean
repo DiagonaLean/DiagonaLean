@@ -28,12 +28,13 @@ open Lean Meta Elab Tactic DiagonaLean.Synthetic.Definitions DiagonaLean.Synthet
 
 /-- With a source predicate `P`, `undec from P` finds reductions from halting to `P` and from `P`
 to the goal. With a witness `H : SynthHaltReduction P` it leaves the second leg as a goal,
-preserving the manual form. `undec from H via?` searches for that leg as well. -/
-syntax (name := undecFrom) "undec" " from " term (" via?")? : tactic
+preserving the manual form. `undec from H via?` searches for that leg as well.
 
-/-- `undec from H via r₁, …, rₙ` composes the source `H` with exactly the reductions `rᵢ`, in
+`undec from H via r₁, …, rₙ` composes the source `H` with exactly the reductions `rᵢ`, in
 order. The source is a halting reduction or a predicate; for a predicate, the route from halting
 to it is found by search. -/
+syntax (name := undecFrom) "undec" " from " term (" via?")? : tactic
+
 @[tactic_alt undecFrom]
 syntax (name := undecFromVia) "undec" " from " term " via " term,+ : tactic
 

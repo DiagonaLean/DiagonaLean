@@ -28,7 +28,7 @@ namespace DiagonaLean.KAComm.KleeneAlgebra
 
 namespace TD
 
-open FreePreKA Classical
+open FreePreKA
 
 variable {A : Type*}
 
@@ -57,7 +57,7 @@ theorem length_le_of_mem_next (h : Fanout e k)
   exact (h _ huv).trans (Nat.mul_le_mul_right _ (by have := hm u hu; simp only at this ⊢; omega))
 
 /-- **Lemma 29**, finiteness: `Next_e(Λ)` is finite. -/
-theorem next_finite [Fintype A] (h : Fanout e k) (Λ : Finset (FreeMonoid A)) :
+theorem next_finite [Finite A] (h : Fanout e k) (Λ : Finset (FreeMonoid A)) :
     (Next e ↑Λ).Finite :=
   (List.finite_length_le A ((Λ.sup FreeMonoid.length + 1) * k)).subset fun _ hv =>
     h.length_le_of_mem_next (fun _ hu => Finset.le_sup (f := FreeMonoid.length) hu) hv
@@ -129,6 +129,7 @@ theorem IsAutomaton.exists_fanout_expansion {S : Finset (TD A)} (hS : IsAutomato
       (es : W A → TD A), (∀ s, s ∈ B ↔ ofPair s ≤ e ∧ size s < n) ∧
       (∀ s ∈ T, size s = n ∧ s.2.length ≤ (s.1.length + 1) * k) ∧ (∀ s, es s ∈ S) ∧
       e = ∑ s ∈ B, ofPair s + ∑ s ∈ T, ofPair s * es s := by
+  classical
   -- A witness string below each nonzero state (Corollary 8).
   let wit : TD A → W A := fun e' => if h : e' ≠ 0 then (exists_ofPair_le e' h).choose else 1
   have hwit : ∀ e', e' ≠ 0 → ofPair (wit e') ≤ e' := fun e' h => by

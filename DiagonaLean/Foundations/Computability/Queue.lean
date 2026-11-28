@@ -148,7 +148,7 @@ theorem q_step {q : QS s a M} {t : BiTape Bool} {stmt : SingleTapeTM.Stmt Bool}
     (queueTM s a M w P).TransitionRelation
       (⟨some q, t⟩ : (queueTM s a M w P).Cfg) c' := by
   subst hc
-  show (match qtr s a M w P q t.head with
+  change (match qtr s a M w P q t.head with
     | (⟨wr, dir⟩, q'') =>
       some (⟨q'', (t.write wr).optionMove dir⟩ : (queueTM s a M w P).Cfg)) = _
   rw [h]
@@ -170,7 +170,7 @@ theorem st_right {q : QS s a M} {q' : Option (QS s a M)} {L C : List (Option Boo
     (queueTM s a M w P).TransitionRelation (qcf s a M w P q L C)
       (⟨q', tq (x :: L) C.tail⟩ : (queueTM s a M w P).Cfg) := by
   refine q_step h ?_
-  show _ = (⟨q', ((tq L C).write x).optionMove (some .right)⟩ : (queueTM s a M w P).Cfg)
+  change _ = (⟨q', ((tq L C).write x).optionMove (some .right)⟩ : (queueTM s a M w P).Cfg)
   rw [tq_right]
 
 /-- A transition that writes `x` and moves left takes `tq L C` to
@@ -180,7 +180,7 @@ theorem st_left {q : QS s a M} {q' : Option (QS s a M)} {L C : List (Option Bool
     (queueTM s a M w P).TransitionRelation (qcf s a M w P q L C)
       (⟨q', tq L.tail (L.headD none :: x :: C.tail)⟩ : (queueTM s a M w P).Cfg) := by
   refine q_step h ?_
-  show _ = (⟨q', ((tq L C).write x).optionMove (some .left)⟩ : (queueTM s a M w P).Cfg)
+  change _ = (⟨q', ((tq L C).write x).optionMove (some .left)⟩ : (queueTM s a M w P).Cfg)
   rw [tq_left]
 
 /-- A transition that writes `x` and stays takes `tq L C` to `tq L (x :: C.tail)`. -/
@@ -355,7 +355,7 @@ theorem round {c : ℕ} (hs : c ≤ s) {O' : List Bool} (b : Bool) (r I' : List 
   have hsrc' : (if (cl s c).val = 0 then Src.bit b else Src.drop) = src := by rw [hcv]
   have hq : qtr s a M w P (.rd (cl s c)) (some b) =
       (⟨none, some .right⟩, some (.rest src (cl s c) (cl a 1))) := by
-    show ((⟨none, some .right⟩, some (QS.rest (if (cl s c).val = 0 then Src.bit b else Src.drop)
+    change ((⟨none, some .right⟩, some (QS.rest (if (cl s c).val = 0 then Src.bit b else Src.drop)
       (cl s c) (cl a 1))) : SingleTapeTM.Stmt Bool × Option (QS s a M)) = _
     rw [hsrc']
   refine .head (st_right (x := none) hq) ?_
@@ -503,7 +503,7 @@ theorem queue_outputs (hM : ∀ src, (srcW w P src).length ≤ M) (bs : List (Bo
         rfl
     simp only [SingleTapeTM.initCfg, this]
     rfl
-  show Relation.ReflTransGen _ _ _
+  change Relation.ReflTransGen _ _ _
   rw [hinit]
   have h₁ := walk_right (s := s) (a := a) (M := M) (w := w) (P := P) (q := .toEnd) (fun x => rfl)
     (flat bs) [] []
@@ -518,7 +518,7 @@ theorem queue_outputs (hM : ∀ src, (srcW w P src).length ≤ M) (bs : List (Bo
   have hnorm : tq (sm (flat bs).reverse ++ []) (none :: sm P ++ [none]) =
       tq (sm (flat bs).reverse ++ none :: []) (none :: sm P ++ [none]) := by
     simp only [tq, List.append_nil, stk_append_none]
-  show Relation.ReflTransGen _ (⟨some (.backOut (cl s s)), _⟩ : (queueTM s a M w P).Cfg) _
+  change Relation.ReflTransGen _ (⟨some (.backOut (cl s s)), _⟩ : (queueTM s a M w P).Cfg) _
   rw [hnorm]
   exact loop hM bs hbs s le_rfl P [] (by simp)
 

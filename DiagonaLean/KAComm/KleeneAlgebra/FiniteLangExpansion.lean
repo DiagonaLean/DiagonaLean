@@ -66,13 +66,12 @@ theorem guarded_sumL_ofPair (l : List (RExp (A ⊕ A))) (hl : ∀ r ∈ l, guard
     guarded (sumL l) = true := by
   simpa [List.all_eq_true] using hl
 
-variable [DecidableEq A]
-
 /-- **Theorem 6 (repaired).** A guarded term with a finite language is the sum of the strings in
 its language. -/
 theorem eq_sum_of_guarded_of_finite_lang (r : RExp (A ⊕ A)) (hg : guarded r = true)
     (hfin : (lng (mk r : TD A)).Finite) :
     (mk r : TD A) = ∑ s ∈ hfin.toFinset, ofPair s := by
+  classical
   induction r with
   | zero =>
     have : hfin.toFinset = ∅ := by
@@ -92,7 +91,7 @@ theorem eq_sum_of_guarded_of_finite_lang (r : RExp (A ⊕ A)) (hg : guarded r = 
     simp only [guarded, Bool.and_eq_true] at hg
     have hl : lng (mk (plus e f) : TD A) = lng (mk e) ∪ lng (mk f) := by
       ext s
-      show SetSemiring.Mem s (pl (mk e + mk f)) ↔ _
+      change SetSemiring.Mem s (pl (mk e + mk f)) ↔ _
       rw [pl_add, SetSemiring.mem_add]; rfl
     have hfe : (lng (mk e : TD A)).Finite := hfin.subset (hl ▸ Set.subset_union_left)
     have hff : (lng (mk f : TD A)).Finite := hfin.subset (hl ▸ Set.subset_union_right)
@@ -119,7 +118,7 @@ theorem eq_sum_of_guarded_of_finite_lang (r : RExp (A ⊕ A)) (hg : guarded r = 
     obtain ⟨b, hb⟩ := Set.nonempty_iff_ne_empty.2 hf
     have hmem : ∀ x y, x ∈ lng (mk e : TD A) → y ∈ lng (mk f : TD A) →
         x * y ∈ lng (mk (mul e f) : TD A) := fun x y hx hy => by
-      show SetSemiring.Mem _ _
+      change SetSemiring.Mem _ _
       rw [mk_mul, pl_mul, SetSemiring.mem_mul]; exact ⟨x, hx, y, hy, rfl⟩
     have hfe : (lng (mk e : TD A)).Finite :=
       (hfin.preimage (mul_left_injective b).injOn).subset fun x hx => hmem x b hx hb
@@ -150,7 +149,7 @@ theorem eq_sum_of_guarded_of_finite_lang (r : RExp (A ⊕ A)) (hg : guarded r = 
         rw [mk_star, eq_zero_of_lng_eq_empty he, kstar_unfold, zero_mul, add_zero]
       have : hfin.toFinset = {1} := by
         ext s; simp only [Set.Finite.mem_toFinset, Finset.mem_singleton]
-        show SetSemiring.Mem s (pl (mk (star e))) ↔ _
+        change SetSemiring.Mem s (pl (mk (star e))) ↔ _
         rw [h1]; rfl
       rw [this, Finset.sum_singleton, ofPair_one, h1]
     · exfalso
@@ -168,7 +167,7 @@ theorem eq_sum_of_guarded_of_finite_lang (r : RExp (A ⊕ A)) (hg : guarded r = 
         simp only [size_pow] at this
         exact Nat.eq_of_mul_eq_mul_right hsize this
       · intro n
-        show SetSemiring.Mem _ (pl (mk e)∗)
+        change SetSemiring.Mem _ (pl (mk e)∗)
         rw [pl_kstar, SetSemiring.mem_kstar]
         exact ⟨List.replicate n s, fun y hy => (List.eq_of_mem_replicate hy) ▸ hs,
           List.prod_replicate n s⟩

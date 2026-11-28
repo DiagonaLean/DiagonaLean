@@ -27,12 +27,14 @@ namespace DiagonaLean.SemiThue
 
 open Foundations.Grammar Foundations.Rewriting Foundations.Computability
 
-variable {T : Type} [Primcodable T] [DecidableEq T]
+variable {T : Type} [Primcodable T]
 
 /-- **The word problem is recursively enumerable**: search for a program that checks the
 derivation. -/
-theorem rePred : REPred (@DecisionProblem T) :=
-  REPred.of_exists_primrecPred (q := fun x k => StackProof.Checks srsSys x.1 k (x.2.1, x.2.2))
+theorem rePred : REPred (@DecisionProblem T) := by
+  classical
+  exact REPred.of_exists_primrecPred
+    (q := fun x k => StackProof.Checks srsSys x.1 k (x.2.1, x.2.2))
     ((StackProof.checks_prim srsSys).comp
       (f := fun y : Instance T × ℕ => (y.1.1, y.2, (y.1.2.1, y.1.2.2))) (by fun_prop))
     fun x => derives_iff_checks x.1 x.2.1 x.2.2

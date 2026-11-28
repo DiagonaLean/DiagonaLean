@@ -181,11 +181,11 @@ theorem rowT_toTM (q : c.toTM.State) (o : Option Bool) :
   have hq : @qc _ (finEnc c.n) (c.nextOf (rowX (c.rowAt q.val o))) = rowX (c.rowAt q.val o) := by
     unfold nextOf
     split
-    · rename_i h; show _ + 1 = _; show rowX (c.rowAt q.val o) - 1 + 1 = _; omega
+    · rename_i h; change _ + 1 = _; change rowX (c.rowAt q.val o) - 1 + 1 = _; omega
     · rename_i h
-      show 0 = _
+      change 0 = _
       omega
-  show mkRow (hc (optOf (rowA (c.rowAt q.val o)))) (mvc (mvOf (rowM (c.rowAt q.val o))))
+  change mkRow (hc (optOf (rowA (c.rowAt q.val o)))) (mvc (mvOf (rowM (c.rowAt q.val o))))
     (@qc _ (finEnc c.n) (c.nextOf (rowX (c.rowAt q.val o)))) = _
   rw [hc_optOf_of_lt ha, mvc_mvOf_of_lt hm, hq, mkRow_rows]
 
@@ -196,10 +196,10 @@ theorem lookup_rowsE_toTM (k : ℕ) : lookup (rowsE c.toTM) k = c.lookupC k := b
   · rename_i hk
     let q : c.toTM.State := ⟨k.unpair.1, hk.1⟩
     have hkey : k = Nat.pair (Encodable.encode q) (hc (optOf k.unpair.2)) := by
-      show k = Nat.pair k.unpair.1 (hc (optOf k.unpair.2))
+      change k = Nat.pair k.unpair.1 (hc (optOf k.unpair.2))
       rw [hc_optOf_of_lt hk.2, Nat.pair_unpair]
     rw [hkey, lookup_rowsE, rowT_toTM]
-    show c.rows.getD (3 * k.unpair.1 + hc (optOf k.unpair.2)) 0 = _
+    change c.rows.getD (3 * k.unpair.1 + hc (optOf k.unpair.2)) 0 = _
     simp only [Nat.unpair_pair, hc_optOf_of_lt hk.2]
     rfl
   · rename_i hk
@@ -381,7 +381,7 @@ theorem rowValid_lookup_rowsE (k : ℕ) :
 
 /-- The start state read off `M`'s code is `M`'s start state. -/
 theorem parse_code_start : (parse (encodeBoolTM M)).start = Encodable.encode M.q₀ := by
-  show (if (tokens (encodeBoolTM M)).headI - 1 < parseN (encodeBoolTM M) then _ else 0) = _
+  change (if (tokens (encodeBoolTM M)).headI - 1 < parseN (encodeBoolTM M) then _ else 0) = _
   rw [headI_tokens_code]
   simp only [qc, Nat.add_sub_cancel, encode_lt_parseN M M.q₀, ite_true]
 
@@ -393,9 +393,9 @@ theorem parse_code_lookup (k : ℕ) :
   · rename_i hk
     have hi : 3 * k.unpair.1 + k.unpair.2 < 3 * parseN (encodeBoolTM M) := by
       have := hk.1; have := hk.2
-      show _ < 3 * (parse (encodeBoolTM M)).n
+      change _ < 3 * (parse (encodeBoolTM M)).n
       omega
-    show ((List.range (3 * parseN (encodeBoolTM M))).map _).getD _ 0 = _
+    change ((List.range (3 * parseN (encodeBoolTM M))).map _).getD _ 0 = _
     rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map, List.getElem_range]
     have h3 : (3 * k.unpair.1 + k.unpair.2) / 3 = k.unpair.1 := by omega
     have h3' : (3 * k.unpair.1 + k.unpair.2) % 3 = k.unpair.2 := by omega

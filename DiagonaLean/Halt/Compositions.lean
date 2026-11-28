@@ -187,9 +187,9 @@ theorem step_right {q q' : PairSelfState} {wr : Option Bool} {left right : List 
         lt_add_iff_pos_left, Order.lt_add_one_iff, zero_le, getElem?_pos, List.getElem_cons_zero,
         Option.getD_some, List.tail_cons, and_true, ofList_nil, not_false_eq_true, getElem?_neg,
         Option.getD_none, List.tail_nil, BiTape.mk.injEq, true_and]
-    simp only [StackTape.nil]
-    exact ⟨rfl, rfl⟩
-    rfl
+    · simp only [StackTape.nil]
+      exact ⟨rfl, rfl⟩
+    · rfl
 
 /-- If the transition of `pairSelfTM` on the head cell moves left, then `cfgOf q left right`
 steps to the configuration with the head one cell to the left. -/
@@ -215,9 +215,10 @@ theorem scan_right {q : PairSelfState}
     Relation.ReflTransGen pairSelfTM.TransitionRelation
       (cfgOf q left (pre.map some ++ right))
       (cfgOf q (pre.reverse.map some ++ left) right) := by
-  induction' pre with a pre ih generalizing left right
-  · rfl
-  · simp only [List.reverse_cons, List.map_append, List.append_assoc]
+  induction pre generalizing left right with
+  | nil => rfl
+  | cons a pre ih =>
+    simp only [List.reverse_cons, List.map_append, List.append_assoc]
     exact Relation.ReflTransGen.head (step_right (hq a)) (ih (some a :: left) right)
 
 /-- If state `q` moves left over every data cell without changing it, then `pairSelfTM` scans
@@ -228,9 +229,10 @@ theorem scan_left {q : PairSelfState}
     Relation.ReflTransGen pairSelfTM.TransitionRelation
       (cfgOf q (pre.map some ++ left) (some a :: right))
       (cfgOf q left.tail (left.headD none :: pre.reverse.map some ++ some a :: right)) := by
-  induction' pre with b pre ih generalizing a left right
-  · exact Relation.ReflTransGen.single (step_left (hq a))
-  · simp only [List.reverse_cons, List.map_append, List.append_assoc, List.map_cons, List.map_nil,
+  induction pre generalizing a left right with
+  | nil => exact Relation.ReflTransGen.single (step_left (hq a))
+  | cons b pre ih =>
+    simp only [List.reverse_cons, List.map_append, List.append_assoc, List.map_cons, List.map_nil,
                   List.cons_append, List.nil_append]
     exact Relation.ReflTransGen.head (step_left (hq a)) (ih b left (some a :: right))
 
@@ -263,13 +265,15 @@ theorem run_restore (c : Bool) (br : List Bool) (LA M : List (Option Bool)) :
   Relation.ReflTransGen pairSelfTM.TransitionRelation
     (cfgOf (.ret2 c) (br.map some ++ none :: LA) (none :: none :: M))
     (cfgOf .start (some c :: LA) (br.reverse.map some ++ none :: none :: M)) := by
-  induction' br with d br ih generalizing LA M;
-  · convert Relation.ReflTransGen.head _ _;
-    exact cfgOf ( ret3 c ) LA ( none :: none :: none :: M );
+  induction br generalizing LA M with
+  | nil =>
+    convert Relation.ReflTransGen.head _ _;
+    · exact cfgOf ( ret3 c ) LA ( none :: none :: none :: M );
     · exact step_left rfl;
     · convert Relation.ReflTransGen.single _;
       exact step_right ( by cases c <;> rfl );
-  · have h_step_left : Relation.ReflTransGen pairSelfTM.TransitionRelation (cfgOf (ret2 c)
+  | cons d br ih =>
+    have h_step_left : Relation.ReflTransGen pairSelfTM.TransitionRelation (cfgOf (ret2 c)
     (some d :: br.map some ++ none :: LA) (none :: none :: M)) (cfgOf (ret3 c)
       (br.map some ++ none :: LA) (some d :: none :: none :: M)) := by
       apply Relation.ReflTransGen.single
@@ -292,25 +296,25 @@ theorem macro_step (w : List Bool) (i : ℕ) (hi : i < w.length) :
       (cfgOf .start (startLeft w i) (startRight w i))
       (cfgOf .start (startLeft w (i+1)) (startRight w (i+1))) := by
   convert Relation.ReflTransGen.trans ( Relation.ReflTransGen.head _ _ ) _ using 1
-  exact cfgOf (.fwd1 ( w[i]! )) ( none :: startLeft w i )
-    ( w.drop ( i + 1 ) |> List.map some |> List.append <| none :: none ::
-      ( w.take i |> List.map some ) )
-  exact cfgOf ( .fwd1 w[i]! ) ( ( w.drop ( i + 1 ) |> List.reverse |> List.map some ) ++
-    none :: startLeft w i ) ( none :: none :: List.map some ( List.take i w ) )
+  · exact cfgOf (.fwd1 ( w[i]! )) ( none :: startLeft w i )
+      ( w.drop ( i + 1 ) |> List.map some |> List.append <| none :: none ::
+        ( w.take i |> List.map some ) )
+  · exact cfgOf ( .fwd1 w[i]! ) ( ( w.drop ( i + 1 ) |> List.reverse |> List.map some ) ++
+      none :: startLeft w i ) ( none :: none :: List.map some ( List.take i w ) )
   · convert step_right _ using 1
     rotate_left
-    exact PairSelfState.fwd1 ( w[i]! )
-    exact none
+    · exact PairSelfState.fwd1 ( w[i]! )
+    · exact none
     all_goals unfold startRight
     all_goals aesop
   · convert scan_right _ _ _ _ using 1
     all_goals (intro b; rfl)
   · convert Relation.ReflTransGen.trans ( Relation.ReflTransGen.head _ _ ) _ using 1
-    exact cfgOf ( .fwd2 w[i]! ) ( none :: List.map some ( List.drop ( i + 1 ) w ).reverse ++
-      none :: startLeft w i ) ( none :: List.map some ( List.take i w ) )
-    exact cfgOf ( .fwd3 w[i]! ) ( none :: none :: List.map some
-      ( List.drop ( i + 1 ) w ).reverse ++
-      none :: startLeft w i ) ( List.map some ( List.take i w ) )
+    · exact cfgOf ( .fwd2 w[i]! ) ( none :: List.map some ( List.drop ( i + 1 ) w ).reverse ++
+        none :: startLeft w i ) ( none :: List.map some ( List.take i w ) )
+    · exact cfgOf ( .fwd3 w[i]! ) ( none :: none :: List.map some
+        ( List.drop ( i + 1 ) w ).reverse ++
+        none :: startLeft w i ) ( List.map some ( List.take i w ) )
     · convert step_right _ using 1
       all_goals first
         | rfl
@@ -318,25 +322,27 @@ theorem macro_step (w : List Bool) (i : ℕ) (hi : i < w.length) :
       exact step_right rfl
     · convert Relation.ReflTransGen.trans ( scan_right _ _ _ _ ) _ using 1
       rotate_left
-      exact .fwd3 w[i]!
+      · exact .fwd3 w[i]!
       rotate_left
-      exact List.take i w
-      exact none :: none :: List.map some ( List.drop ( i + 1 ) w ).reverse ++ none :: startLeft w i
-      exact [ ]
+      · exact List.take i w
+      · exact none :: none :: List.map some ( List.drop ( i + 1 ) w ).reverse ++
+          none :: startLeft w i
+      · exact [ ]
       · convert run_deposit w[i]! ( List.reverse ( List.take i w ) ) ( none :: List.map some
         ( List.drop ( i + 1 ) w ).reverse ++ none :: startLeft w i )
           |> Relation.ReflTransGen.trans <| Relation.ReflTransGen.head _ _ using 1
-        simp
-        exact cfgOf ( PairSelfState.ret2 w[i]! ) ( List.map some ( List.drop ( i + 1 ) w ).reverse
-          ++ none :: startLeft w i ) ( none :: none :: List.map some
-            ( List.take i w ).reverse.reverse ++ [ some w[i]! ] )
+        · simp
+        · exact cfgOf ( PairSelfState.ret2 w[i]! ) ( List.map some ( List.drop ( i + 1 ) w ).reverse
+            ++ none :: startLeft w i ) ( none :: none :: List.map some
+              ( List.take i w ).reverse.reverse ++ [ some w[i]! ] )
         · convert step_left _ using 1
-          unfold pairSelfTM
+          · unfold pairSelfTM
+            rfl
           all_goals first
             | rfl
         · convert (run_restore w[i]! ( List.reverse ( List.drop ( i + 1 ) w ) ) ( startLeft w i )
           ( List.map some ( List.take i w ).reverse.reverse ++ [ some w[i]! ] )) using 1
-          simp +decide [ startLeft ]
+          · simp +decide [ startLeft ]
           cases h : w[i]?
           · grind
           · simp [startLeft, startRight, List.reverse_reverse, List.take_add_one]

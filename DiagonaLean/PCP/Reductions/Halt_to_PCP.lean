@@ -93,7 +93,7 @@ lifting. -/
 theorem halt_reducesto_pcp_spec :
     HaltProblem ⪯_s[haltToPcp] (@DecisionProblem (Ext (Alpha ℕ Bool))) := by
   rintro ⟨tm, w⟩
-  show Halts tm.toSingleTapeTM w ↔ _
+  change Halts tm.toSingleTapeTM w ↔ _
   let normTMEnc := normEnc tm
   rw [halts_normTM_iff tm.toSingleTapeTM w,
     halt_iff_pcp normTMEnc (encInput w)
