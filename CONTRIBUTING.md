@@ -1,5 +1,5 @@
 # Commit Guidelines
-Every commit must keep `lake build` passing, with no `sorry` warnings, and `lake lint` must pass: CI runs both. `scripts/ci-local.sh` runs everything CI runs, after one build and in parallel, and first checks that no added line in a `.lean` file is longer than 100 characters.
+Every commit must keep `lake build` passing, with no `sorry` warnings, and `lake lint` must pass: CI runs both. `scripts/ci-local.sh` runs everything CI runs, after one build and in parallel, and first checks that no added line in a `.lean` file is longer than 100 characters; CI runs the same script. The checks are listed in `scripts/checks.txt`, one per line, so a new check is added there and nowhere else.
 
 Commit any changes made at logical intervals (e.g., don't commit incomplete features); keep the commit messages clear and concise. Use this format:
 

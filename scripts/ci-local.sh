@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the checks of `.github/workflows/lean_action_ci.yml` locally, faster.
+# Run the checks of `.github/workflows/lean_action_ci.yml`, locally or in CI.
 #
 #   scripts/ci-local.sh [--base REF] [--jobs N] [--no-lint] [--style-only]
 #
@@ -8,10 +8,11 @@
 #    some existing files have longer lines, and `scripts/*Test.lean` is skipped, since its expected
 #    outputs (`#guard_msgs`) must match messages exactly.
 # 2. `lake build`, once.
-# 3. The checks of the workflow, in parallel (N at a time, default 4), and `lake lint` unless
-#    `--no-lint`. Each writes a log; failing logs are printed at the end.
+# 3. The checks listed in `scripts/checks.txt`, in parallel (N at a time, default 4), and
+#    `lake lint` unless `--no-lint`. Each writes a log; failing logs are printed at the end.
 #
-# The list of checks below mirrors the workflow; when a step is added there, add it here too.
+# CI runs this script with `--no-lint` after `lean-action` has built and linted, so a check is
+# added to CI by adding a line to `scripts/checks.txt`.
 
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -69,30 +70,13 @@ if ! lake build > "$logs/build.log" 2>&1; then
 fi
 echo "build: ok ($(( $(date +%s) - start ))s)"
 
-# 3. Checks, in parallel. Each is a name and a command; a command fails by a nonzero exit.
-checks=(
-  "reductions|lake env lean scripts/CheckReductions.lean"
-  "reductions-test|lake env lean scripts/CheckReductionsTest.lean"
-  "fun-prop-nested-test|lake env lean scripts/FunPropNestedTest.lean"
-  "fun-prop-derive-test|lake env lean scripts/FunPropDeriveTest.lean"
-  "undec-from-test|lake env lean scripts/UndecFromTest.lean"
-  "undec-tags|lake env lean scripts/CheckUndecTags.lean"
-  "game-demo|lake env lean examples/GameReductions.lean"
-  "palindrome-demo|lake env lean examples/PalindromeGrammar.lean"
-  "fun-prop-test|lake env lean scripts/FunPropTest.lean"
-  "reduce-from-test|lake env lean scripts/ReduceFromTest.lean"
-  "upgrade-test|lake env lean scripts/UpgradeTest.lean"
-  "halt-results-test|lake env lean scripts/HaltResultsTest.lean"
-  "reserved-words-test|lake env lean scripts/ReservedWordsTest.lean"
-  "headline-test|lake env lean scripts/HeadlineTest.lean"
-  "axioms|lake env lean --run scripts/CheckAxioms.lean"
-  "axioms-test|lake env lean scripts/CheckAxiomsTest.lean"
-  "metaprograms|lake env lean --run scripts/CheckMetaprograms.lean"
-  "metaprograms-fixture|out=\$(lake env lean --run scripts/CheckMetaprograms.lean scripts/metaprogram-fixture) && exit 1; for word in run_cmd addDecl modifyEnv declMapExt debug. macro_rules elab_rules @[macro] term_elab priority; do grep -qF \"\\\`\$word\\\`\" <<< \"\$out\" || { echo \"not reported: \$word\"; exit 1; }; done"
-  "metaprograms-test|lake env lean scripts/CheckMetaprogramsTest.lean"
-  "layering|lake env lean --run scripts/CheckLayering.lean"
-  "layering-fixture|out=\$(lake env lean --run scripts/CheckLayering.lean scripts/layering-fixture) && exit 1; grep -qF 'DiagonaLean.Synthetic.Tactic -> DiagonaLean.PCP.Basic' <<< \"\$out\""
-)
+# 3. Checks, in parallel, from `scripts/checks.txt`: a name, then a command that fails by a
+#    nonzero exit.
+checks=()
+while read -r name cmd; do
+  case "$name" in ''|'#'*) continue ;; esac
+  checks+=("$name|$cmd")
+done < scripts/checks.txt
 [ "$lint" = 1 ] && checks+=("lint|lake lint")
 
 echo "== ${#checks[@]} checks, $jobs at a time"
