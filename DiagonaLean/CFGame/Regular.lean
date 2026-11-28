@@ -106,13 +106,17 @@ theorem sumRE_map {β : Type} (g : α → β) (l : List (RegularExpression α)) 
     (sumRE l).map g = sumRE (l.map (·.map g)) := by
   induction l with
   | nil => rfl
-  | cons e l ih => simp [sumRE, RegularExpression.map] at ih ⊢; rw [ih]
+  | cons e l ih =>
+    simp only [sumRE, List.foldr_cons, RegularExpression.map, List.map_cons] at ih ⊢
+    rw [ih]
 
 /-- The renamed expression of a word is the expression of the renamed word. -/
 theorem wordRE_map {β : Type} (g : α → β) (m : List α) : (wordRE m).map g = wordRE (m.map g) := by
   induction m with
   | nil => rfl
-  | cons x m ih => simp [wordRE, RegularExpression.map] at ih ⊢; rw [ih]
+  | cons x m ih =>
+    simp only [wordRE, List.foldr_cons, RegularExpression.map, List.map_cons] at ih ⊢
+    rw [ih]
 
 /-- A renamed pattern is the pattern of the renamed lists. -/
 theorem pattern_map {β : Type} (g : α → β) (l m : List α) :

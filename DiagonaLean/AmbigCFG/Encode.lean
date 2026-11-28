@@ -88,11 +88,11 @@ mutual
       ∀ f : Forest G ss, (f.enc hc).yield = Foundations.Codes.encode c f.yield
     | .nil => rfl
     | .consT t rest => by
-      show (Forest.consTs (c t) (Forest.enc hc rest)).yield =
+      change (Forest.consTs (c t) (Forest.enc hc rest)).yield =
         Foundations.Codes.encode c (t :: rest.yield)
       rw [Forest.consTs_yield, Forest.enc_yield rest, encode_cons]
     | .consN tr rest => by
-      show (ParseTree.enc hc tr).yield ++ (Forest.enc hc rest).yield =
+      change (ParseTree.enc hc tr).yield ++ (Forest.enc hc rest).yield =
         Foundations.Codes.encode c (tr.yield ++ rest.yield)
       rw [ParseTree.enc_yield tr, Forest.enc_yield rest, encode_append]
 end
@@ -138,7 +138,7 @@ mutual
             obtain ⟨rfl, h₁⟩ := h'
             obtain ⟨f, hf⟩ := IH w ss h₁
             refine ⟨.consT t f, ?_⟩
-            show HEq (Forest.consTs (c t) (f.enc hc)) (Forest.consT b rest')
+            change HEq (Forest.consTs (c t) (f.enc hc)) (Forest.consT b rest')
             subst h₁
             have hf' : Forest.consTs w (f.enc hc) = rest' := eq_of_heq hf
             subst hf'

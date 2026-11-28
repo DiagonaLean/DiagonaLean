@@ -69,7 +69,7 @@ def haltToTeamSafety : EncodableTM Bool × List Bool → Game ℕ × ℕ := halt
 games. -/
 theorem halt_reducesto_teamReach_spec : HaltProblem ⪯_s[haltToTeamReach] DecisionProblem := by
   rintro ⟨M, w⟩
-  show Halts M.toSingleTapeTM w ↔ _
+  change Halts M.toSingleTapeTM w ↔ _
   let := (normEnc M).stateEncodable
   let := (normEnc M).stateFintype
   let : DecidableEq (normEnc M).State := Encodable.decidableEqOfEncodable _
@@ -89,7 +89,7 @@ safety games. -/
 theorem halt_reducesto_not_teamSafety_spec :
     HaltProblem ⪯_s[haltToTeamSafety] Complement DecisionProblemSafety := by
   rintro ⟨M, w⟩
-  show Halts M.toSingleTapeTM w ↔ _
+  change Halts M.toSingleTapeTM w ↔ _
   let := (normEnc M).stateEncodable
   let := (normEnc M).stateFintype
   let : DecidableEq (normEnc M).State := Encodable.decidableEqOfEncodable _

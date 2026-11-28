@@ -309,10 +309,10 @@ def buildB : (is : List (Fin P.length)) → is ≠ [] → ParseTree (Stack.toGra
 theorem buildA_yield : ∀ (is : List (Fin P.length)) (h : is ≠ []),
     (buildA is h).yield = encodeA is
   | [i], _ => by
-    show (liftForestBase (P := P) i P[i].top).yield = _
+    change (liftForestBase (P := P) i P[i].top).yield = _
     rw [liftForestBase_yield, encodeA_singleton]
   | i :: j :: rest, _ => by
-    show (liftForestRec PCPNonterm.A i P[i].top (buildA (j :: rest) (by simp))).yield = _
+    change (liftForestRec PCPNonterm.A i P[i].top (buildA (j :: rest) (by simp))).yield = _
     rw [liftForestRec_yield, buildA_yield (j :: rest) (by simp), encodeA_cons i (j :: rest),
       List.append_assoc]
 
@@ -320,10 +320,10 @@ theorem buildA_yield : ∀ (is : List (Fin P.length)) (h : is ≠ []),
 theorem buildB_yield : ∀ (is : List (Fin P.length)) (h : is ≠ []),
     (buildB is h).yield = encodeB is
   | [i], _ => by
-    show (liftForestBase (P := P) i P[i].bot).yield = _
+    change (liftForestBase (P := P) i P[i].bot).yield = _
     rw [liftForestBase_yield, encodeB_singleton]
   | i :: j :: rest, _ => by
-    show (liftForestRec PCPNonterm.B i P[i].bot (buildB (j :: rest) (by simp))).yield = _
+    change (liftForestRec PCPNonterm.B i P[i].bot (buildB (j :: rest) (by simp))).yield = _
     rw [liftForestRec_yield, buildB_yield (j :: rest) (by simp), encodeB_cons i (j :: rest),
       List.append_assoc]
 
@@ -353,12 +353,14 @@ theorem forest_base_eq (i : Fin P.length) (w : List α)
     (f : Forest (Stack.toGrammar P) (liftWord w ++ [idxSym i])) :
     f = liftForestBase i w := by
   revert f;
-  induction' w with a w ih;
-  · intro f
+  induction w with
+  | nil =>
+    intro f
     obtain ⟨ rest, hf ⟩ := forest_consT_inv f
     have hrest : rest = .nil := forest_nil_inv rest
     simp only [hrest] at hf; exact hf;
-  · intro f
+  | cons a w ih =>
+    intro f
     obtain ⟨rest, hrest⟩ := forest_consT_inv f;
     exact hrest.trans ( congr_arg _ ( ih rest ) )
 
@@ -440,53 +442,59 @@ theorem ptA_char {n : PCPNonterm} (t : ParseTree (Stack.toGrammar P) n)
     (hn : n = PCPNonterm.A) :
     ∃ (is : List (Fin P.length)) (h : is ≠ []), HEq t (buildA is h) := by
   revert t;
-  induction' n with n ih;
-  · cases hn;
-  · intro t;
-    induction' n : t.yield.length using Nat.strong_induction_on with n ih generalizing t;
-    rcases ptA_inv t rfl with ( ⟨ i, hi ⟩ | ⟨ i, child, hi ⟩ );
-    · use [i]; exact ⟨ by simp +decide, hi ⟩;
-    · have h_child : child.yield.length < t.yield.length := by
-        have h_child : t.yield = P[i].top.map Sum.inl ++ (child.yield ++ [Sum.inr i]) := by
-          convert liftForestRec_yield PCPNonterm.A i P[i].top child using 1;
-          convert congr_arg ( fun x : ParseTree P.toGrammar PCPNonterm.A => x.yield )
-            ( eq_of_heq hi ) using 1;
-          exact List.toList_toArray
-        simp +arith +decide [ h_child ];
-      obtain ⟨ is, h, hi ⟩ := ih _ ( by linarith ) child rfl;
-      use i :: is;
-      cases is <;> simp_all +decide only [heq_eq_eq, ne_eq, Fin.getElem_fin, buildA,
-                       List.cons_ne_self, not_false_eq_true, nonempty_prop, exists_const,
-                       reduceCtorEq];
-      contradiction; expose_names; grind
-  · cases hn
+  induction n with
+  | S => cases hn;
+  | A =>
+    intro t;
+    generalize n : t.yield.length = m
+    induction m using Nat.strong_induction_on generalizing t with
+    | _ n ih =>
+      rcases ptA_inv t rfl with ( ⟨ i, hi ⟩ | ⟨ i, child, hi ⟩ );
+      · use [i]; exact ⟨ by simp +decide, hi ⟩;
+      · have h_child : child.yield.length < t.yield.length := by
+          have h_child : t.yield = P[i].top.map Sum.inl ++ (child.yield ++ [Sum.inr i]) := by
+            convert liftForestRec_yield PCPNonterm.A i P[i].top child using 1;
+            convert congr_arg ( fun x : ParseTree P.toGrammar PCPNonterm.A => x.yield )
+              ( eq_of_heq hi ) using 1;
+            exact List.toList_toArray
+          simp +arith +decide [ h_child ];
+        obtain ⟨ is, h, hi ⟩ := ih _ ( by linarith ) child rfl;
+        use i :: is;
+        cases is <;> simp_all +decide only [heq_eq_eq, ne_eq, Fin.getElem_fin, buildA,
+                         List.cons_ne_self, not_false_eq_true, nonempty_prop, exists_const,
+                         reduceCtorEq];
+        · contradiction
+        · expose_names; grind
+  | B => cases hn
 
 /-- Every `B`-rooted parse tree is `buildB is h` for some nonempty index list `is`. -/
 theorem ptB_char {n : PCPNonterm} (t : ParseTree (Stack.toGrammar P) n)
     (hn : n = PCPNonterm.B) :
     ∃ (is : List (Fin P.length)) (h : is ≠ []), HEq t (buildB is h) := by
-  induction' n with n ih;
-  · cases hn;
-  · cases hn;
-  · have h_ind : ∀ (n : ℕ) (t : ParseTree (Stack.toGrammar P) PCPNonterm.B),
+  induction n with
+  | S => cases hn;
+  | A => cases hn;
+  | B =>
+    have h_ind : ∀ (n : ℕ) (t : ParseTree (Stack.toGrammar P) PCPNonterm.B),
         t.yield.length = n → ∃ is : List (Fin P.length), ∃ h : is ≠ [], t ≍ buildB is h := by
       intro n
-      induction' n using Nat.strong_induction_on with n ih
-      intro t ht
-      rcases ptB_inv t rfl with ( ⟨ i, hi ⟩ | ⟨ i, child, hi ⟩ );
-      · use [i]; exact ⟨ by simp +decide, hi ⟩;
-      · have h_child : child.yield.length < n := by
-          have h_child : t.yield = P[i].bot.map Sum.inl ++ (child.yield ++ [Sum.inr i]) := by
-            convert liftForestRec_yield PCPNonterm.B i P[i].bot child using 1;
-            convert congr_arg ( fun x : ParseTree P.toGrammar PCPNonterm.B => x.yield )
-              ( eq_of_heq hi ) using 1;
-            exact List.toList_toArray
-          simp +arith +decide [ h_child ] at ht ⊢ ; linarith;
-        obtain ⟨ is, h, h_child_eq ⟩ := ih _ h_child child rfl;
-        rcases is with ( _ | ⟨ j, is ⟩ ) <;> simp_all +decide only [heq_eq_eq, ne_eq,
-                                                 Fin.getElem_fin];
-        · contradiction;
-        · exact ⟨ i :: j :: is, by simp +decide, eq_of_heq hi ⟩;
+      induction n using Nat.strong_induction_on with
+      | _ n ih =>
+        intro t ht
+        rcases ptB_inv t rfl with ( ⟨ i, hi ⟩ | ⟨ i, child, hi ⟩ );
+        · use [i]; exact ⟨ by simp +decide, hi ⟩;
+        · have h_child : child.yield.length < n := by
+            have h_child : t.yield = P[i].bot.map Sum.inl ++ (child.yield ++ [Sum.inr i]) := by
+              convert liftForestRec_yield PCPNonterm.B i P[i].bot child using 1;
+              convert congr_arg ( fun x : ParseTree P.toGrammar PCPNonterm.B => x.yield )
+                ( eq_of_heq hi ) using 1;
+              exact List.toList_toArray
+            simp +arith +decide [ h_child ] at ht ⊢ ; linarith;
+          obtain ⟨ is, h, h_child_eq ⟩ := ih _ h_child child rfl;
+          rcases is with ( _ | ⟨ j, is ⟩ ) <;> simp_all +decide only [heq_eq_eq, ne_eq,
+                                                   Fin.getElem_fin];
+          · contradiction;
+          · exact ⟨ i :: j :: is, by simp +decide, eq_of_heq hi ⟩;
     exact h_ind _ _ rfl
 
 /-- `A`-rooted trees with equal yields are equal: the `A`-grammar is unambiguous. -/
@@ -532,9 +540,10 @@ omit [DecidableEq α] in
 /-- Any sub-stack of `P` is `is.map (P[·])` for some index list `is`. -/
 theorem exists_indexList (L : Stack α) (hsub : ∀ t ∈ L, t ∈ P) :
     ∃ is : List (Fin P.length), is.map (fun i => P[i]) = L := by
-  induction' L with t L ih;
-  · exact ⟨ [ ], rfl ⟩;
-  · obtain ⟨ i, hi ⟩ := List.mem_iff_get.mp ( hsub t ( by simp +decide ) );
+  induction L with
+  | nil => exact ⟨ [ ], rfl ⟩;
+  | cons t L ih =>
+    obtain ⟨ i, hi ⟩ := List.mem_iff_get.mp ( hsub t ( by simp +decide ) );
     exact Exists.elim ( ih fun t ht => hsub t ( List.mem_cons_of_mem _ ht ) )
       fun is his => ⟨ i :: is, by aesop ⟩
 
@@ -543,7 +552,7 @@ theorem ambiguous_if_pcp (h : PCP.DecisionProblem P) :
     AmbigCFG.DecisionProblem (Stack.toGrammar P) := by
   obtain ⟨ L, hLne, hLsub, hLeq ⟩ := h
   obtain ⟨ is, hmap ⟩ := exists_indexList L hLsub
-  refine' ⟨ _, _, _, _ ⟩
+  refine ⟨ ?_, ?_, ?_, ?_ ⟩
   · exact @ParseTree.node _ ( Stack.toGrammar P ) ⟨ PCPNonterm.S,
     [ Symbol.nonterminal PCPNonterm.A ] ⟩ SA_mem ( .consN ( buildA is ( by grind ) ) .nil )
   · exact @ParseTree.node _ ( Stack.toGrammar P ) ⟨ PCPNonterm.S,
@@ -559,20 +568,20 @@ theorem pcp_if_ambiguous (h : AmbigCFG.DecisionProblem (Stack.toGrammar P)) :
     PCP.DecisionProblem P := by
   obtain ⟨t1, t2, hne, hyield⟩ := h
   rcases ptS_inv t1 rfl with ( ⟨cA1, heq1⟩ | ⟨cB1, heq1⟩ )
-  rcases ptS_inv t2 rfl with ( ⟨cA2, heq2⟩ | ⟨cB2, heq2⟩ )
-  · refine False.elim (hne ?_)
-    rw [eq_of_heq heq1, eq_of_heq heq2] at hyield ⊢
-    erw [yield_SA, yield_SA] at hyield
-    rw [ptA_yield_inj cA1 cA2 hyield]
-  · have h_yield_eq : cA1.yield = cB2.yield := by
-      erw [ eq_of_heq heq1, eq_of_heq heq2, yield_SA, yield_SB ] at hyield ; exact hyield;
-    obtain ⟨is1, his1, hcA1⟩ := ptA_char cA1 rfl
-    obtain ⟨is2, his2, hcB2⟩ := ptB_char cB2 rfl
-    have h_encode_eq : encodeA is1 = encodeB is2 := by
-      rw [ ← buildA_yield is1 his1, ← buildB_yield is2 his2, ← eq_of_heq hcA1,
-            ← eq_of_heq hcB2, h_yield_eq ];
-    obtain ⟨h_is1, h_τ⟩ := encodeA_eq_encodeB_cross h_encode_eq;
-    exact ⟨ List.map ( fun x => P[x] ) is1, by aesop ⟩;
+  · rcases ptS_inv t2 rfl with ( ⟨cA2, heq2⟩ | ⟨cB2, heq2⟩ )
+    · refine False.elim (hne ?_)
+      rw [eq_of_heq heq1, eq_of_heq heq2] at hyield ⊢
+      erw [yield_SA, yield_SA] at hyield
+      rw [ptA_yield_inj cA1 cA2 hyield]
+    · have h_yield_eq : cA1.yield = cB2.yield := by
+        erw [ eq_of_heq heq1, eq_of_heq heq2, yield_SA, yield_SB ] at hyield ; exact hyield;
+      obtain ⟨is1, his1, hcA1⟩ := ptA_char cA1 rfl
+      obtain ⟨is2, his2, hcB2⟩ := ptB_char cB2 rfl
+      have h_encode_eq : encodeA is1 = encodeB is2 := by
+        rw [ ← buildA_yield is1 his1, ← buildB_yield is2 his2, ← eq_of_heq hcA1,
+              ← eq_of_heq hcB2, h_yield_eq ];
+      obtain ⟨h_is1, h_τ⟩ := encodeA_eq_encodeB_cross h_encode_eq;
+      exact ⟨ List.map ( fun x => P[x] ) is1, by aesop ⟩;
   · rcases ptS_inv t2 rfl with ( ⟨ cA2, heq2 ⟩ | ⟨ cB2, heq2 ⟩ ) <;> simp_all +decide only [ne_eq];
     · cases heq1; cases heq2
       erw [ yield_SB, yield_SA ] at hyield;

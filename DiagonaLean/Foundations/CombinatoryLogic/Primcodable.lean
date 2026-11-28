@@ -75,8 +75,8 @@ theorem skcDec_skc (x : SKI) : skcDec (skc x) = some x :=
 theorem skcDec_primrec : Primrec skcDec :=
   TaggedCode.decode_primrec skcKids skcKids_lt skcBuild skcKids_primrec skcBuild_primrec
 
-/-- **`skc` is a correct encoding.** A function into SKI terms is primitive recursive exactly when it
-is so through `skc`. -/
+/-- **`skc` is a correct encoding.** A function into SKI terms is primitive recursive exactly when
+it is so through `skc`. -/
 theorem primrec_iff_skc {β : Type} [Primcodable β] {f : β → SKI} :
     Primrec f ↔ Primrec fun b => skc (f b) :=
   TaggedCode.primrec_iff skcKids skcKids_lt skcBuild skc_spec skc_primrec skcKids_primrec

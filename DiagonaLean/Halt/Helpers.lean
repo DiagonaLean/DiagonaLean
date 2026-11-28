@@ -56,8 +56,8 @@ theorem eq_of_reflTransGen_halted {tm : SingleTapeTM Symbol}
 theorem transitionRelation_deterministic {tm : SingleTapeTM Symbol} {a b c : tm.Cfg}
     (hab : tm.TransitionRelation a b) (hac : tm.TransitionRelation a c) : b = c := by
   grind
-omit [Inhabited Symbol] [Fintype Symbol] in
 
+omit [Inhabited Symbol] [Fintype Symbol] in
 /-- `BiTape.mk₁` is injective: distinct lists give distinct initial tapes. -/
 theorem mk₁_injective : Function.Injective (BiTape.mk₁ : List Symbol → BiTape Symbol) := by
   intro l₁ l₂ h

@@ -63,7 +63,13 @@ omit [DecidableEq Q] [DecidableEq Γ] in
 /-- The listed positions are the bounded ones. -/
 theorem mem_allPos {n : ℕ} (p : Pos Q Γ) : p ∈ allPos qs cs n ↔ Bounded n p := by
   rcases p with _ | b | ⟨i, b⟩ | ⟨a, b, c⟩ | _ | ⟨b, l, m, c⟩ | _ | _ | _ <;>
-    simp [allPos, Bounded, mem_allCells hqs hcs]
+    simp only [allPos, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
+        List.flatMap_cons, List.flatMap_nil, List.append_nil, List.append_assoc, List.mem_cons,
+        reduceCtorEq, List.mem_append, List.mem_flatMap, List.mem_range, Order.lt_add_one_iff,
+        List.not_mem_nil, or_self, and_false, exists_const, mem_allCells hqs hcs, List.mem_map,
+        exists_false, true_and, or_false, Bounded, Pos.wait.injEq, Bool.eq_false_or_eq_true_self,
+        or_true, Pos.init.injEq, false_or, Pos.eq.injEq, iff_true, Pos.succ.injEq, Bool.false_eq,
+        ↓existsAndEq, and_true, exists_and_left, exists_exists_eq_and, Bool.true_eq]
   · constructor
     · rintro ⟨a, ha, ⟨rfl, -⟩ | ⟨rfl, -⟩⟩ <;> exact ha
     · intro hi; cases b <;> simp [hi]
@@ -87,9 +93,10 @@ theorem bounded_succs (δ : Q → Γ → Act Q Γ) (bl : Γ) (c₀ : List (Cell 
   · rw [List.mem_singleton] at h; rw [h]; exact hp
   · rw [List.mem_singleton] at h; rw [h]; trivial
   · rw [List.mem_singleton] at h; rw [h]; trivial
-  · rcases p with _ | b <;> simp [natureMoves] at h
+  · rcases p with _ | b <;> simp only [natureMoves, List.mem_cons, List.not_mem_nil, or_false] at h
     · rcases h with rfl | rfl | rfl | rfl | rfl <;> simp [Bounded]
-    · cases b <;> simp at h <;> rcases h with rfl | rfl <;> trivial
+    · cases b <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at h <;>
+        rcases h with rfl | rfl <;> trivial
   · rw [List.mem_singleton] at h; rw [h]; exact bounded_chk δ bl c₀ hp a₀ a₁
 
 /-- **The listed positions are closed under successors**, for the length of the initial row. -/

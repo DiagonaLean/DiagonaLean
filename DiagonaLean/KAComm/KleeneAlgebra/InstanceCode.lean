@@ -372,7 +372,7 @@ theorem qc_nxOf (x : ℕ) : qc (nxOf (NN K l) x : Option (NM K l).State) = nxC (
   match x with
   | 0 => rfl
   | x + 1 =>
-    show (Fin.ofNat (NN K l + 1) x).val + 1 = _
+    change (Fin.ofNat (NN K l + 1) x).val + 1 = _
     simp [Fin.ofNat, nxC]
 
 /-- The rule for a state and a symbol code. -/
@@ -629,8 +629,8 @@ theorem ruleOf_prim : Primrec fun y : ℕ × ℕ × ℕ × ℕ × ℕ =>
   fun_prop
 
 /-- `ruleOf` applied to primitive recursive functions is primitive recursive. -/
-@[fun_prop] theorem prim_ruleOf {q h a qn m : α → ℕ} (hq : Primrec q) (hh : Primrec h) (ha : Primrec a)
-    (hn : Primrec qn) (hm : Primrec m) :
+@[fun_prop] theorem prim_ruleOf {q h a qn m : α → ℕ} (hq : Primrec q) (hh : Primrec h)
+    (ha : Primrec a) (hn : Primrec qn) (hm : Primrec m) :
     Primrec fun x => ruleOf (q x) (h x) (a x) (qn x) (m x) :=
   ruleOf_prim.comp (hq.pair (hh.pair (ha.pair (hn.pair hm))))
 

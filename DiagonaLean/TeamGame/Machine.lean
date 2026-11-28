@@ -123,6 +123,9 @@ theorem row_def (k : Cfg Q Γ) (j : ℕ) :
   · obtain ⟨i, rfl⟩ : ∃ i, j = k.l.length + 1 + i := ⟨j - k.l.length - 1, by omega⟩
     rw [row_gt, show k.l.length + 1 + i - k.l.length - 1 = i by omega]
 
+-- After `split_ifs`, each `simp_all` below acts on up to nine goals; the `simp_all only` forms
+-- that the flexible linter asks for list 56 and 59 lemmas.
+set_option linter.flexible false in
 /-- **A step of the machine applies the local rule to every cell of the row.** -/
 theorem row_next {δ : Q → Γ → Act Q Γ} {k k' : Cfg Q Γ} (h : next δ bl k = some k') (j : ℕ) :
     row bl k' j = stepRow δ (row bl k) j := by

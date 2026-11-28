@@ -105,7 +105,7 @@ theorem mem_readTape {M : EncodableTM Bool} {w l' : List Bool}
       iterate_absD _ k
     have hk' : ((sstep (rowsE M))^[k] (absD (initData w))).1 = 0 := hk
     rw [hit] at hk'
-    show outList ((sstep (rowsE M))^[k] (absD (initData w))) = _
+    change outList ((sstep (rowsE M))^[k] (absD (initData w))) = _
     rw [hit]
     generalize hD : (dstep M.toSingleTapeTM)^[k] (initData w : Data M.toSingleTapeTM) = D at hk' ⊢
     have hs : D.state = Option.none := by

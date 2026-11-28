@@ -83,7 +83,7 @@ theorem halt_iff_not_modelLe (p : EncodableTM Bool × List Bool) :
   obtain ⟨M, w⟩ := p
   let := M.stateEncodable
   let : DecidableEq M.State := Encodable.decidableEqOfEncodable _
-  show Halts M.toSingleTapeTM w ↔ _
+  change Halts M.toSingleTapeTM w ↔ _
   rw [Enc.halts_iff_not_pl_le_syntax]
   exact not_congr ⟨pl_map_le_of_le _, pl_le_of_map Encodable.encode_injective⟩
 

@@ -490,7 +490,7 @@ machines and list machines are recursively enumerable, so with their halting-har
 are exactly as hard as the halting problem. Generated on 2026-11-27 and 2026-11-28. -/
 
 example :
-    ∀ {T : Type} [Primcodable T] [DecidableEq T],
+    ∀ {T : Type} [Primcodable T],
       REPred (@DiagonaLean.SemiThue.DecisionProblem T) :=
   @DiagonaLean.SemiThue.rePred
 

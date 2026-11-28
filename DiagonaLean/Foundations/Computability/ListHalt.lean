@@ -266,8 +266,10 @@ theorem halts_iff_actN (w : List Bool) :
   have hcfg : start none (Nat.pair c.start 0) (tapeN w) = mapCfg (stIdx c.toTM)
       (ListMachine.cfgOf (normTM c.toTM.toSingleTapeTM) (normTM c.toTM.toSingleTapeTM).q₀
         (BiTape.mk₁ (encInput w))) := by
-    simp [start, tapeN, mapCfg, ListMachine.cfgOf, BiTape.mk₁, encInput, StackTape.mapSome,
-      stIdx, List.map_flatMap]
+    simp only [start, tapeN, List.headD_eq_head?_getD, List.head?_cons, Option.getD_some,
+      List.tail_cons, mapCfg, stIdx, ListMachine.cfgOf, normTM_State, BiTape.mk₁, encInput,
+      StackTape.empty_eq_nil, StackTape.mapSome, List.map_flatMap, List.map_cons, List.map_nil,
+      StackTape.nil_toList, Cfg.mk.injEq, Nat.pair_eq_pair, and_self, and_true]
     exact ⟨rfl, rfl⟩
   rw [halts_normTM_iff, halts_iff (normTM_noBlankWrites _) (normTM_noLeftBoundary _ _), hcfg,
     halts_mapCfg_iff (actN_stIdx c)]

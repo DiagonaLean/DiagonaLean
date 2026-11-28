@@ -104,7 +104,7 @@ theorem chkRun_sink {p : Pos Q Γ} {A₀ A₁ : ℕ → Move Q Γ} {j : ℕ}
 /-- The Eq check moves on when both players output the same cell. -/
 theorem chk_eq_out (f s seen : Bool) (x : Cell Q Γ) :
     chk δ bl c₀ (.eq f s seen) (.out x) (.out x) = .eq false s (seen || isHaltCellB δ x) := by
-  show (if x = x then _ else _) = _
+  change (if x = x then _ else _) = _
   simp
 
 /-- The Eq check ends when both players output `fin`. -/
@@ -735,7 +735,7 @@ theorem hist₁_trig (hf : IsPlayA δ bl c₀ var σ₀ σ₁ f) {m : ℕ}
   refine observe_stepC_snd δ bl c₀ var ?_ _ _
   intro hs
   induction k with
-  | zero => simp [chkRun] at hs; rw [hs] at ht; simp [observe] at ht
+  | zero => simp only [chkRun] at hs; rw [hs] at ht; simp [observe] at ht
   | succ k ih =>
     rw [chkRun] at hs
     have := observe_stepC_fst δ bl c₀ var (chkRun δ bl c₀ var (f m) (fun i => σ₀ (hist₀ f (m + i)))

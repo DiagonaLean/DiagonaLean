@@ -278,7 +278,7 @@ theorem mem_enumerate {α : Type} [Fintype α] [Encodable α] (a : α) : a ∈ e
 
 /-- Generates copy tiles for all tape symbols (including blanks) to propagate unmodified tape
   content between configurations. -/
-def copyTiles (tm : SingleTapeTM Symbol) [Encodable Symbol]:
+def copyTiles (tm : SingleTapeTM Symbol) [Encodable Symbol] :
     List (Tile (Alpha tm.State Symbol)) :=
   (enumerate (Option Symbol)).map (copyTile tm)
 
@@ -288,7 +288,7 @@ def absorbTilesFor (tm : SingleTapeTM Symbol) (a : Option Symbol) :
   [absorbLeftTile tm a, absorbRightTile tm a]
 
 /-- All halt-absorb tiles, two per tape symbol. -/
-def absorbTiles (tm : SingleTapeTM Symbol) [Encodable Symbol]:
+def absorbTiles (tm : SingleTapeTM Symbol) [Encodable Symbol] :
     List (Tile (Alpha tm.State Symbol)) :=
   (enumerate (Option Symbol)).flatMap (absorbTilesFor tm)
 
@@ -540,7 +540,7 @@ theorem stepTilesRightInterior_subset_haltTiles (tm : EncodableTM Symbol)
     (htr : tm.toSingleTapeTM.tr q a = (⟨w, some Turing.Dir.right⟩, qNew))
     (hhead : t.head = a)
     (tile : Tile (Alpha tm.toSingleTapeTM.State Symbol))
-    (htile : tile ∈ stepTilesRightInterior tm.toSingleTapeTM q qNew t w) [Encodable Symbol]:
+    (htile : tile ∈ stepTilesRightInterior tm.toSingleTapeTM q qNew t w) [Encodable Symbol] :
     tile ∈ haltTiles tm := by
   simp only [stepTilesRightInterior, List.mem_append, List.mem_cons,
              List.not_mem_nil, or_false] at htile
@@ -577,13 +577,13 @@ theorem encodeCfg_after_right_move_eq (tm : SingleTapeTM Symbol)
   have h_right : ((t.write w).moveRight).right.toList = t.right.tail.toList := rfl
   cases qNew with
   | none =>
-    show encodeHaltedCfg tm _ = _
+    change encodeHaltedCfg tm _ = _
     simp only [encodeHaltedCfg, h_left, h_head, h_right,
                List.reverse_cons, liftTape_append, liftTape_cons,
                liftTape_nil, stateMarker_none]
     rw [liftTape_head_cons_tail_toList _ _ h_right_ne]; simp [List.append_assoc]
   | some q' =>
-    show encodeRunningCfg tm q' _ = _
+    change encodeRunningCfg tm q' _ = _
     simp only [encodeRunningCfg, h_left, h_head, h_right,
                List.reverse_cons, liftTape_append, liftTape_cons,
                liftTape_nil, stateMarker_some]
@@ -686,13 +686,13 @@ theorem encodeCfg_after_right_move_boundary_eq (tm : SingleTapeTM Symbol)
     tail_toList_of_toList_eq_nil _ h_right_empty
   cases qNew with
   | none =>
-    show encodeHaltedCfg tm _ = _
+    change encodeHaltedCfg tm _ = _
     simp only [encodeHaltedCfg, h_left, h_head, h_right,
                List.reverse_cons, liftTape_append, liftTape_cons,
                liftTape_nil, stateMarker_none]
     simp [List.append_assoc]
   | some q' =>
-    show encodeRunningCfg tm q' _ = _
+    change encodeRunningCfg tm q' _ = _
     simp only [encodeRunningCfg, h_left, h_head, h_right,
                List.reverse_cons, liftTape_append, liftTape_cons,
                liftTape_nil, stateMarker_some]
@@ -772,7 +772,7 @@ theorem stepTilesLeftInterior_subset_haltTiles (tm : EncodableTM Symbol)
     (htr : tm.toSingleTapeTM.tr q a = (⟨w, some Turing.Dir.left⟩, qNew))
     (hhead : t.head = a)
     (tile : Tile (Alpha tm.toSingleTapeTM.State Symbol))
-    (htile : tile ∈ stepTilesLeftInterior tm.toSingleTapeTM q qNew t w)  [Encodable Symbol]:
+    (htile : tile ∈ stepTilesLeftInterior tm.toSingleTapeTM q qNew t w) [Encodable Symbol] :
     tile ∈ haltTiles tm := by
   simp only [stepTilesLeftInterior, List.mem_append, List.mem_cons,
              List.not_mem_nil, or_false] at htile
@@ -799,16 +799,16 @@ theorem encodeCfg_after_left_move_eq (tm : SingleTapeTM Symbol)
   have h_head : ((t.write w).moveLeft).head = t.left.head := rfl
   have h_right :
       ((t.write w).moveLeft).right.toList = w :: t.right.toList := by
-    show (StackTape.cons _ _).toList = _
+    change (StackTape.cons _ _).toList = _
     exact cons_toList_of_nondeg w t.right h_nondeg
   cases qNew with
   | none =>
-    show encodeHaltedCfg tm _ = _
+    change encodeHaltedCfg tm _ = _
     simp only [encodeHaltedCfg, h_left, h_head, h_right,
                liftTape_cons, stateMarker_none]
     simp [List.append_assoc]
   | some q' =>
-    show encodeRunningCfg tm q' _ = _
+    change encodeRunningCfg tm q' _ = _
     simp only [encodeRunningCfg, h_left, h_head, h_right,
                liftTape_cons, stateMarker_some]
     simp [List.append_assoc]
@@ -883,12 +883,12 @@ theorem encodeCfg_after_left_move_boundary_eq (tm : SingleTapeTM Symbol)
     cons_toList_of_nondeg w t.right h_nondeg
   cases qNew with
   | none =>
-    show encodeHaltedCfg tm _ = _
+    change encodeHaltedCfg tm _ = _
     simp only [encodeHaltedCfg, h_left, h_head, h_right,
                List.reverse_nil, liftTape_cons, liftTape_nil,
                stateMarker_none, List.nil_append, List.cons_append]
   | some q' =>
-    show encodeRunningCfg tm q' _ = _
+    change encodeRunningCfg tm q' _ = _
     simp only [encodeRunningCfg, h_left, h_head, h_right,
                List.reverse_nil, liftTape_cons, liftTape_nil,
                stateMarker_some, List.nil_append, List.cons_append]
@@ -996,7 +996,7 @@ theorem τ2_stepTilesAbsorbRight (tm : SingleTapeTM Symbol)
 theorem stepTilesAbsorbLeft_subset_haltTiles (tm : EncodableTM Symbol)
     (l : Option Symbol) (rest right : List (Option Symbol))
     (tile : Tile (Alpha tm.toSingleTapeTM.State Symbol))
-    (htile : tile ∈ stepTilesAbsorbLeft tm.toSingleTapeTM l rest right) [Encodable Symbol]:
+    (htile : tile ∈ stepTilesAbsorbLeft tm.toSingleTapeTM l rest right) [Encodable Symbol] :
     tile ∈ haltTiles tm := by
   simp only [stepTilesAbsorbLeft, List.mem_append, List.mem_cons,
              List.not_mem_nil, or_false] at htile
@@ -1052,7 +1052,7 @@ theorem absorbAndFinish_matching (tm : SingleTapeTM Symbol)
 theorem absorbAndFinish_subset_haltTiles (tm : EncodableTM Symbol)
     (left right : List (Option Symbol))
     (tile : Tile (Alpha tm.toSingleTapeTM.State Symbol))
-    (htile : tile ∈ absorbAndFinish tm.toSingleTapeTM left right) [Encodable Symbol]:
+    (htile : tile ∈ absorbAndFinish tm.toSingleTapeTM left right) [Encodable Symbol] :
     tile ∈ haltTiles tm := by
   induction left, right using absorbAndFinish.induct with
   | case1 =>
@@ -1129,7 +1129,7 @@ theorem stepTilesAux_subset_haltTiles (tm : EncodableTM Symbol) (q : tm.toSingle
     (htr : tm.toSingleTapeTM.tr q a = (⟨w, mov⟩, qNew)) (hhead : t.head = a)
     (h_no_lb : mov = some Turing.Dir.left → t.left.toList ≠ [])
     (tile : Tile (Alpha tm.toSingleTapeTM.State Symbol))
-    (htile : tile ∈ stepTilesAux tm.toSingleTapeTM q t w mov qNew) [Encodable Symbol]:
+    (htile : tile ∈ stepTilesAux tm.toSingleTapeTM q t w mov qNew) [Encodable Symbol] :
     tile ∈ haltTiles tm := by
   unfold stepTilesAux at htile
   cases mov with
@@ -1160,7 +1160,7 @@ theorem τ2_stepTilesAux (tm : SingleTapeTM Symbol) (q : tm.State)
   cases mov with
   | none =>
     rw [τ2_stepTilesNoMove]
-    show _ = encodeCfg tm ⟨qNew, t.write w⟩ ++ [#]
+    change _ = encodeCfg tm ⟨qNew, t.write w⟩ ++ [#]
     cases qNew with
     | none =>
       simp only [encodeCfg_halted, encodeHaltedCfg, BiTape.write,
@@ -1213,7 +1213,7 @@ theorem τ2_stepTiles (tm : SingleTapeTM Symbol) (h_nbw : NoBlankWrites tm)
 `A` drawn from `haltTiles tm` satisfies `τ1 A = encodeCfg cfg ++ [#] ++ τ2 A`. -/
 theorem forward_aux (tm : EncodableTM Symbol) (h_nbw : NoBlankWrites tm.toSingleTapeTM)
     (w : List Symbol) (h_nlb : NoLeftBoundary tm.toSingleTapeTM w) (target_tape : BiTape Symbol)
-    [Encodable Symbol]:
+    [Encodable Symbol] :
     ∀ (cfg : tm.toSingleTapeTM.Cfg) (n : ℕ),
       Relation.ReflTransGen tm.toSingleTapeTM.TransitionRelation
         (SingleTapeTM.initCfg tm.toSingleTapeTM w) cfg →
@@ -1254,7 +1254,7 @@ theorem forward_aux (tm : EncodableTM Symbol) (h_nbw : NoBlankWrites tm.toSingle
         have h_reach' : Relation.ReflTransGen tm.toSingleTapeTM.TransitionRelation
             (SingleTapeTM.initCfg tm.toSingleTapeTM w) (stepResult tm.toSingleTapeTM q tape) := by
           refine h_reach.tail ?_
-          show tm.toSingleTapeTM.step cfg = some (stepResult tm.toSingleTapeTM q tape)
+          change tm.toSingleTapeTM.step cfg = some (stepResult tm.toSingleTapeTM q tape)
           rw [hcfg]; exact tm_step_running tm.toSingleTapeTM q tape
         obtain ⟨A', hA'_mem, hA'_match⟩ := ih (stepResult tm.toSingleTapeTM q tape) h_reach' h_rest
         refine ⟨stepTiles tm.toSingleTapeTM q tape ++ A', ?_, ?_⟩
@@ -1269,7 +1269,8 @@ theorem forward_aux (tm : EncodableTM Symbol) (h_nbw : NoBlankWrites tm.toSingle
 /-- If `tm.toSingleTapeTM` halts on `w`, then the reduced MPCP instance has a solution. -/
 theorem mHasSolution_if_halt (tm : EncodableTM Symbol)
     (h_nbw : NoBlankWrites tm.toSingleTapeTM) (w : List Symbol)
-    (h_nlb : NoLeftBoundary tm.toSingleTapeTM w) (h : Halts tm.toSingleTapeTM w) [Encodable Symbol]:
+    (h_nlb : NoLeftBoundary tm.toSingleTapeTM w) (h : Halts tm.toSingleTapeTM w)
+    [Encodable Symbol] :
     MPCP.Solvable (startTile tm.toSingleTapeTM w) (haltTiles tm) := by
   obtain ⟨target_tape, h_chain⟩ := h
   obtain ⟨n, h_chain_n⟩ := h_chain.relatesInSteps
@@ -1412,7 +1413,7 @@ private theorem copy_prefix_forced (tm : EncodableTM Symbol) :
   not a left-move, the copy prefix extends all the way to `↟ₛq`. -/
 private theorem copy_prefix_forced_state_lead (tm : EncodableTM Symbol) [Encodable Symbol]
     (q : tm.toSingleTapeTM.State) (a : Option Symbol)
-    (h_not_left : ∀ (qNew : Option tm.toSingleTapeTM.State) (w : Option Symbol) ,
+    (h_not_left : ∀ (qNew : Option tm.toSingleTapeTM.State) (w : Option Symbol),
         tm.toSingleTapeTM.tr q a ≠ (⟨w, some Turing.Dir.left⟩, qNew)) :
     ∀ (L : List (Option Symbol)) (A : Stack (Alpha tm.toSingleTapeTM.State Symbol))
       (rest : List (Alpha tm.toSingleTapeTM.State Symbol)),
@@ -2145,7 +2146,8 @@ private theorem sep_forced_weak (tm : EncodableTM Symbol) (w_in : List Symbol)
 /-- `τ1 A` never contains `↟ₛq :: # :: …` as a sublist, for any `A ⊆ startTile :: haltTiles tm`.
   Used to discharge the alternative `rightMoveTile` path in the boundary step lemma. -/
 private theorem τ1_no_state_marker_then_sharp
-    (tm : EncodableTM Symbol) (w_in : List Symbol) (q : tm.toSingleTapeTM.State) [Encodable Symbol]:
+    (tm : EncodableTM Symbol) (w_in : List Symbol) (q : tm.toSingleTapeTM.State)
+    [Encodable Symbol] :
     ∀ (A : Stack (Alpha tm.toSingleTapeTM.State Symbol))
         (l1 l2 : List (Alpha tm.toSingleTapeTM.State Symbol)),
       (∀ s ∈ A, s ∈ startTile tm.toSingleTapeTM w_in :: haltTiles tm) →
@@ -2478,7 +2480,7 @@ private theorem backward_aux (tm : EncodableTM Symbol)
             (SingleTapeTM.initCfg tm.toSingleTapeTM w_in)
             (stepResult tm.toSingleTapeTM q tape) := by
           refine hReach.tail ?_
-          show tm.toSingleTapeTM.step cfg = some (stepResult tm.toSingleTapeTM q tape)
+          change tm.toSingleTapeTM.step cfg = some (stepResult tm.toSingleTapeTM q tape)
           rw [hcfg]; exact tm_step_running tm.toSingleTapeTM q tape
         cases mov with
         | none =>
@@ -2510,7 +2512,7 @@ private theorem backward_aux (tm : EncodableTM Symbol)
               | none =>
                 refine ⟨(tape.write w').moveRight, ?_⟩
                 refine Relation.ReflTransGen.single ?_
-                show tm.toSingleTapeTM.step ⟨some q, tape⟩ = some _
+                change tm.toSingleTapeTM.step ⟨some q, tape⟩ = some _
                 rw [← tm_step_running]
                 congr 1
                 simp [stepResult, h_tr, BiTape.optionMove, BiTape.move]
@@ -2839,7 +2841,7 @@ private theorem starts_with_stepTilesLeftInterior_weak_ext (tm : EncodableTM Sym
   configurations reachable from the initial one, then the machine halts on `w_in`. -/
 private theorem backward_aux_weak (tm : EncodableTM Symbol)
     (h_nbw : NoBlankWrites tm.toSingleTapeTM) (w_in : List Symbol)
-    (h_nlb : NoLeftBoundary tm.toSingleTapeTM w_in) [Encodable Symbol]:
+    (h_nlb : NoLeftBoundary tm.toSingleTapeTM w_in) [Encodable Symbol] :
     ∀ (n : ℕ) (A : Stack (Alpha tm.toSingleTapeTM.State Symbol))
        (queue : List tm.toSingleTapeTM.Cfg)
        (_chains : ∀ c ∈ queue, Relation.ReflTransGen tm.toSingleTapeTM.TransitionRelation
@@ -2941,7 +2943,7 @@ private theorem backward_aux_weak (tm : EncodableTM Symbol)
                 | none =>
                   refine ⟨(tape.write w').moveRight, ?_⟩
                   refine chain_cfg.tail ?_
-                  show tm.toSingleTapeTM.step cfg = some _
+                  change tm.toSingleTapeTM.step cfg = some _
                   rw [hcfg, ← tm_step_running]
                   congr 1
                   simp [stepResult, h_tr, BiTape.optionMove, BiTape.move]
@@ -3087,21 +3089,21 @@ theorem halt_if_mHasSolution (tm : EncodableTM Symbol)
 solution. -/
 theorem halt_iff_mpcp (tm : EncodableTM Symbol)
     (h_nbw : NoBlankWrites tm.toSingleTapeTM) (w : List Symbol)
-    (h_nlb : NoLeftBoundary tm.toSingleTapeTM w) [Encodable Symbol]:
+    (h_nlb : NoLeftBoundary tm.toSingleTapeTM w) [Encodable Symbol] :
     Halts tm.toSingleTapeTM w ↔
       MPCP.Solvable (startTile tm.toSingleTapeTM w) (haltTiles tm) :=
     by
     apply Iff.intro
     · intro h
       apply mHasSolution_if_halt
-      exact h_nbw
-      exact h_nlb
-      exact h
+      · exact h_nbw
+      · exact h_nlb
+      · exact h
     · intro hd
       apply halt_if_mHasSolution
-      exact h_nbw
-      exact h_nlb
-      exact hd
+      · exact h_nbw
+      · exact h_nlb
+      · exact hd
 
 /-- **The reduction.** The function witnessing `HaltProblem ⪯_s MPCP`: it normalizes the machine
 and input to satisfy `NoBlankWrites` and `NoLeftBoundary`, builds the MPCP instance of
@@ -3120,7 +3122,7 @@ theorem halt_reducesto_mpcp_spec :
     HaltProblem ⪯_s[haltToMpcpNorm]
       (@MPCP.DecisionProblem (Alpha ℕ Sym2)) := by
   rintro ⟨tm, w⟩
-  show Halts tm.toSingleTapeTM w ↔ _
+  change Halts tm.toSingleTapeTM w ↔ _
   let normTMEnc := normEnc tm
   let _ := normTMEnc.stateEncodable
   rw [halts_normTM_iff tm.toSingleTapeTM w,
