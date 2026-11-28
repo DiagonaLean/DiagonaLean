@@ -1,21 +1,36 @@
 name: Lean Action CI
 
 on:
+  # Branches are checked through their pull requests; pushes to main check the merged result.
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+
+# The workflow only reads the repository.
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the run of the previous one; runs on main all finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    # A run takes about 3 minutes with the Mathlib cache; the limit stops a hung run.
+    timeout-minutes: 60
 
     steps:
-      - uses: actions/checkout@v5
+      # Actions are pinned by commit; Dependabot (.github/dependabot.yml) proposes updates.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           # The style check compares with the merge base of origin/main.
           fetch-depth: 0
+          persist-credentials: false
       - name: Check style before building
         run: scripts/ci-local.sh --style-only
-      - uses: leanprover/lean-action@v1
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
       - name: Check style and run the checks of scripts/checks.txt
         run: scripts/ci-local.sh --no-lint
