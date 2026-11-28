@@ -1,3 +1,8 @@
+/-
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Aalok Thakkar, Prathamesh TVH, Claude Opus
+-/
+
 import DiagonaLean
 
 /-! # The headline statements, pinned

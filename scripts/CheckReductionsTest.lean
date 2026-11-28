@@ -1,9 +1,16 @@
+/-
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Prathamesh TVH, Aalok Thakkar, Claude Opus
+-/
+
 import DiagonaLean.Synthetic.ReductionCheck
 import DiagonaLean.Synthetic.HaltReduction
 import DiagonaLean.Synthetic.Tactics.ReduceFromPCP
 import DiagonaLean.Foundations.Computability.ComputableReduction
 
-/-! Negative tests for `#check_reductions`, run by CI. Each `bad*` declaration, `Bad*` structure,
+/-! # Tests of the reduction check
+
+Negative tests for `#check_reductions`, run by CI. Each `bad*` declaration, `Bad*` structure,
 `Hidden`, `dependent`, `classicalFn`, `badAxiom` and the declarations with generated-looking names
 produces or claims a reduction of `HaltProblem` (or PCP) to a
 decidable predicate (`Even`, or `b = true` on `Bool`) by a classical case split, possibly hidden
