@@ -42,3 +42,12 @@ metaprograms-test         lake env lean scripts/CheckMetaprogramsTest.lean
 layering                  lake env lean --run scripts/CheckLayering.lean
 # The layering check rejects a hidden dependency.
 layering-fixture          scripts/check-layering-fixture.sh
+# Every module is imported by the root; every file has the license header and a titled module
+# docstring; every problem folder has the expected files.
+layout                    lake env lean --run scripts/CheckLayout.lean
+# The layout check rejects a tree that breaks each rule.
+layout-fixture            scripts/check-layout-fixture.sh
+# Every headline result is pinned in `scripts/HeadlineTest.lean`.
+headlines                 lake env lean --run scripts/CheckHeadlines.lean
+# The headline check rejects a file that pins nothing.
+headlines-fixture         scripts/check-headlines-fixture.sh
