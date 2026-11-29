@@ -125,12 +125,14 @@ def testsNotRun (root : FilePath) : IO (Array String) := do
   let all := (← testDir.walkDir).filter (·.extension == some "lean")
   let nested := all.filter (·.parent != some testDir)
   let roots := testRoots (← IO.FS.readFile (root / "lakefile.toml"))
-  let missing := all.filter fun t => t.parent == some testDir && !roots.contains (t.fileStem.getD "")
+  let missing := all.filter fun t =>
+    t.parent == some testDir && !roots.contains (t.fileStem.getD "")
   let msgs := (missing.qsort (·.toString < ·.toString)).map fun t =>
     s!"{relativeTo root t} is not a root of DiagonaLeanTest in lakefile.toml, so `lake test` \
       skips it"
   return msgs ++ (nested.qsort (·.toString < ·.toString)).map fun t =>
-    s!"{relativeTo root t}: test files go directly in test/, as the roots of DiagonaLeanTest name them"
+    s!"{relativeTo root t}: test files go directly in test/, as the roots of DiagonaLeanTest \
+      name them"
 
 /-- Whether the lines of a file start with the license header. -/
 def hasHeader (lines : List String) : Bool :=
