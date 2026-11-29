@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 # Run the checks of `.github/workflows/lean_action_ci.yml`, locally or in CI.
 #
-#   scripts/ci-local.sh [--base REF] [--jobs N] [--no-lint] [--style-only]
+#   scripts/ci-local.sh [--jobs N] [--no-lint] [--style-only]
 #
-# 1. Style, before building: every line *added* since REF (default: the merge base with
-#    origin/main) in a `.lean` file is at most 100 characters. Only added lines are checked, since
-#    some existing files have longer lines, and `test/` is skipped, since its expected
-#    outputs (`#guard_msgs`) must match messages exactly.
+# 1. Style, before building (`scripts/check-style.py`): in every file, no trailing whitespace,
+#    tab or carriage return and one final line break; in `.lean` files outside `test/`, lines of
+#    at most 100 characters.
 # 2. `lake build`, once. A Lean warning (one with a file position) fails it, as in CI.
 # 3. The checks listed in `scripts/checks.txt`, in parallel (N at a time, default 4), and
 #    `lake lint` unless `--no-lint`. Each writes a log; failing logs are printed at the end.
@@ -17,48 +16,24 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-base=""
 jobs=4
 lint=1
 style_only=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --base) base="$2"; shift 2 ;;
     --jobs) jobs="$2"; shift 2 ;;
     --no-lint) lint=0; shift ;;
     --style-only) style_only=1; shift ;;
     *) echo "unknown option: $1"; exit 2 ;;
   esac
 done
-[ -n "$base" ] || base=$(git merge-base HEAD origin/main 2>/dev/null || echo HEAD)
 
 start=$(date +%s)
 logs=$(mktemp -d)
 
-# 1. Style: added lines longer than 100 characters, with file and line number.
-echo "== style (added lines since $(git rev-parse --short "$base"))"
-# Untracked files count as added in full (`git diff` alone does not list them).
-{ git diff -U0 "$base" -- '*.lean'
-  git ls-files -z --others --exclude-standard -- '*.lean' |
-    xargs -0 -r -n1 git diff -U0 --no-index /dev/null || true
-} | python3 -c '
-import re, sys
-bad, path, line = 0, None, 0
-for raw in sys.stdin:
-    raw = raw.rstrip("\n")
-    if raw.startswith("+++ "):
-        path = raw[6:] if raw.startswith("+++ b/") else None
-        if path and re.fullmatch(r"test/.*\.lean", path):
-            path = None
-    elif raw.startswith("@@"):
-        line = int(re.search(r"\+(\d+)", raw).group(1))
-    elif raw.startswith("+") and path:
-        if len(raw) - 1 > 100:
-            print(f"{path}:{line}: {len(raw) - 1} characters"); bad += 1
-        line += 1
-sys.exit(1 if bad else 0)
-' || { echo "style: fix the lines above"; exit 1; }
-echo "style: ok"
+# 1. Style of every file: line length of `.lean` files, whitespace, line breaks.
+echo "== style"
+scripts/check-style.py || { echo "style: fix the lines above"; exit 1; }
 [ "$style_only" = 1 ] && exit 0
 
 # 2. Build.

@@ -12,9 +12,6 @@ name = "DiagonaLean"
 [[lean_lib]]
 name = "DiagonaLeanTest"
 srcDir = "test"
-# Without Mathlib's linters: expected messages (`#guard_msgs`) have long lines, and the cheating
-# cases of the checkers' tests use `native_decide`.
-leanOptions = { weak.linter.mathlibStandardSet = false }
 roots = [
   "CheckAxiomsTest",
   "CheckMetaprogramsTest",
@@ -34,6 +31,16 @@ roots = [
   "UpgradeTest",
 ]
 
+# The tests run without the linters of `[leanOptions]` below: expected messages (`#guard_msgs`)
+# have long lines and would catch their warnings, the cheating cases of the checkers' tests use
+# `native_decide`, and test fixtures need no docstrings.
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = false
+weak.linter.haveLet = 0
+weak.linter.style.admit = false
+weak.linter.docPrime = false
+weak.linter.missingDocs = false
+
 [[require]]
 name = "cslib"
 scope = "leanprover"
@@ -49,3 +56,10 @@ rev = "v4.35.0"
 [leanOptions]
 weak.linter.mathlibStandardSet = true
 weak.linter.style.header = false
+# Linters beyond the standard set that are off by default: `have` and `let` forms that should be
+# the other one, `admit`, primes in names of documented declarations, and docstrings on every public
+# declaration, constructors and structure fields included (`missingDocs`, from Lean core).
+weak.linter.haveLet = 1
+weak.linter.style.admit = true
+weak.linter.docPrime = true
+weak.linter.missingDocs = true

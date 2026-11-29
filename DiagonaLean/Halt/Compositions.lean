@@ -94,10 +94,23 @@ theorem compComputer_seq_outputs {tm1 tm2 : SingleTapeTM Symbol}
 the write position; `ret1/2/3` scan back left to the hole; `fin2` and `finL` write the
 separator and walk left to halt. -/
 inductive PairSelfState where
+  /-- Reading the next input symbol, or the blank after the input once the copy is complete. -/
   | start
-  | fwd1 (c : Bool) | fwd2 (c : Bool) | fwd3 (c : Bool)
-  | ret1 (c : Bool) | ret2 (c : Bool) | ret3 (c : Bool)
+  /-- Carrying `c` right over the rest of the input to the gap. -/
+  | fwd1 (c : Bool)
+  /-- Carrying `c` right over the second cell of the gap. -/
+  | fwd2 (c : Bool)
+  /-- Carrying `c` right over the partial copy, to write `c` at its end. -/
+  | fwd3 (c : Bool)
+  /-- Moving left over the partial copy to the gap, to restore `c` at the hole. -/
+  | ret1 (c : Bool)
+  /-- Moving left over the first cell of the gap, to restore `c` at the hole. -/
+  | ret2 (c : Bool)
+  /-- Moving left over the rest of the input to the hole, to write `c` back there. -/
+  | ret3 (c : Bool)
+  /-- Writing `true` into the second cell of the gap. -/
   | fin2
+  /-- Moving left to the start of the tape, then halting. -/
   | finL
   deriving DecidableEq, Fintype, Inhabited
 

@@ -421,4 +421,3 @@ example {enc : Rabin.PayoffCode → List Bool} (henc : Computable enc) :
     ¬ MachineDecidable enc Rabin.DecisionProblem := by
   exact DiagonaLean.Foundations.Computability.not_machineDecidable_of_not_computablePred
     (by fun_prop) Rabin.not_computablePred
-

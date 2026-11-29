@@ -40,7 +40,9 @@ open Turing PartrecToTM2 ToPartrec StateTransition Function
 
 /-- Mathlib's labels, plus one label that reads the result. -/
 inductive L2 (uc : Code) where
+  /-- Mathlib's label `q`, with `halt` redirected to `check`. -/
   | orig (q : Λ')
+  /-- The extra label: copy the top of the main stack to the local variable and halt. -/
   | check
 
 /-- `L2 uc` is inhabited, by the label of the start of `uc`. -/

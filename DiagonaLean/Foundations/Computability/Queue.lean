@@ -32,23 +32,38 @@ open Cslib.Turing Turing
 
 /-- What is being written. -/
 inductive Src where
+  /-- The prefix word `P`. -/
   | pre
+  /-- A dropped block, which writes nothing. -/
   | drop
+  /-- A kept block with first bit `b`, which writes `w b`. -/
   | bit (b : Bool)
   deriving DecidableEq, Fintype
 
 /-- The states of the machine. -/
 inductive QS (s a M : ℕ) where
+  /-- Moving right to the end of the input, at the start. -/
   | toEnd
+  /-- Writing the cell `i` of the word of `src` at the end of the output, with `c` blocks still
+  to drop. -/
   | wr (src : Src) (c : Fin (s + 1)) (i : Fin (M + 1))
+  /-- Moving left over the output to the gap. -/
   | backOut (c : Fin (s + 1))
+  /-- Checking whether input is left, on the cell left of the gap. -/
   | stepIn (c : Fin (s + 1))
+  /-- Moving left over the input to its first cell. -/
   | backIn (c : Fin (s + 1))
+  /-- Reading and erasing the first bit of the next block. -/
   | rd (c : Fin (s + 1))
+  /-- Erasing the cell `i` of the current block, whose word is that of `src`. -/
   | rest (src : Src) (c : Fin (s + 1)) (i : Fin (a + 1))
+  /-- Moving right over the input to the gap. -/
   | toGap (src : Src) (c : Fin (s + 1))
+  /-- Moving right over the output to its end. -/
   | toOut (src : Src) (c : Fin (s + 1))
+  /-- Input exhausted: stepping right over the gap. -/
   | fin₁
+  /-- Halting on the first cell of the output. -/
   | fin₂
   deriving DecidableEq, Fintype
 

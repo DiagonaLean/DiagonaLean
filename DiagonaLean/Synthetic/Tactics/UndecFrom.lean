@@ -161,7 +161,11 @@ def delabEdge (e : ReductionEdge) : TermElabM (Option Term) := delabTermForScrip
 
 /-- A script to suggest: a tactic, or a `reduce_from` chain as its pieces of text, which are
 joined with spaces and wrapped at 100 columns. -/
-inductive Script | tactic (t : TSyntax `tactic) | text (pieces : List String)
+inductive Script
+  /-- The tactic `t`, suggested as syntax. -/
+  | tactic (t : TSyntax `tactic)
+  /-- A `reduce_from` chain given as its pieces of text. -/
+  | text (pieces : List String)
 
 /-- `t` printed for a script, in parentheses unless it is a name or `‹type›`, which `reduce_from`
 reads as one argument. -/

@@ -43,10 +43,22 @@ def HasWinningI (g : ℕ → ℕ) : Prop :=
 returns its input when the supplied simulation has halted within that many steps, and zero
 otherwise. -/
 inductive PayoffCode where
-  | zero | succ | left | right
+  /-- The constant function zero. -/
+  | zero
+  /-- The successor function. -/
+  | succ
+  /-- The first component of the unpairing of the input. -/
+  | left
+  /-- The second component of the unpairing of the input. -/
+  | right
+  /-- The pairing of the outputs of `f` and `g`. -/
   | pair (f g : PayoffCode)
+  /-- The composition of `f` after `g`. -/
   | comp (f g : PayoffCode)
+  /-- Primitive recursion with base case `base` and step `step`. -/
   | prec (base step : PayoffCode)
+  /-- The input `k` if the machine with transition table and start configuration `data` halts
+  within `k` steps, and zero otherwise. -/
   | bounded (data : List (ℕ × ℕ) × SC)
 
 end DiagonaLean.Rabin

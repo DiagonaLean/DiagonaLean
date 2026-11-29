@@ -33,7 +33,13 @@ abbrev PCPAlpha (P : Stack α) : Type := Sum α (Fin P.length)
 
 /-- Nonterminals of the combined PCP grammar. `S` is the fresh start symbol; `A` generates top-
   word encodings; `B` generates bottom-word encodings. -/
-inductive PCPNonterm | S | A | B
+inductive PCPNonterm
+  /-- The fresh start symbol. -/
+  | S
+  /-- The nonterminal generating the top words. -/
+  | A
+  /-- The nonterminal generating the bottom words. -/
+  | B
   deriving DecidableEq, Repr
 
 open PCPNonterm in
