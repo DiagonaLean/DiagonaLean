@@ -21,7 +21,7 @@ namespace DiagonaLean.KAComm.KleeneAlgebra
 
 namespace TD
 
-open FreePreKA Classical
+open FreePreKA
 
 variable {A : Type*}
 
@@ -121,6 +121,7 @@ theorem FiniteState.ofPair (t : W A) : FiniteState (ofPair t) :=
 /-- A finite sum of finite-state terms is finite-state. -/
 theorem FiniteState.sum {κ : Type*} (T : Finset κ) (g : κ → TD A)
     (h : ∀ i ∈ T, FiniteState (g i)) : FiniteState (∑ i ∈ T, g i) := by
+  classical
   induction T using Finset.induction_on with
   | empty => rw [Finset.sum_empty]; exact FiniteState.zero
   | insert i T hi ih =>

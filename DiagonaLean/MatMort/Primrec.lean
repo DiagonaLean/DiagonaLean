@@ -47,9 +47,11 @@ end Prim
 /-- `matImage K` is `toFinset` of an explicit list. -/
 theorem matImage_eq (K : Stack S23) : matImage K =
     ([S, T] ++ K.map (fun tile => stringPairToW (liftS23 tile.top) (liftS23 tile.bot)) ++
-      K.map (fun tile => stringPairToW (liftS23 tile.top) (one₁₂₃ :: liftS23 tile.bot))).toFinset := by
+      K.map (fun tile =>
+        stringPairToW (liftS23 tile.top) (one₁₂₃ :: liftS23 tile.bot))).toFinset := by
   ext M
-  simp [matImage, tileMats, markedW, markedBot, Prod.exists, Bool.exists_bool, and_or_left, exists_or]
+  simp [matImage, tileMats, markedW, markedBot, Prod.exists, Bool.exists_bool, and_or_left,
+    exists_or]
 
 /-- The alphabet lift `MatMort.synthS23FromPCP` is primitive recursive. -/
 @[fun_prop] theorem synthS23FromPCP_primrec : Primrec MatMort.synthS23FromPCP.f :=
@@ -59,7 +61,8 @@ theorem matImage_eq (K : Stack S23) : matImage K =
 @[fun_prop] theorem matImage_primrec : Primrec matImage := by
   have h : Primrec fun K : Stack S23 =>
       ([S, T] ++ K.map (fun tile => stringPairToW (liftS23 tile.top) (liftS23 tile.bot)) ++
-        K.map (fun tile => stringPairToW (liftS23 tile.top) (one₁₂₃ :: liftS23 tile.bot))).toFinset := by
+        K.map (fun tile =>
+          stringPairToW (liftS23 tile.top) (one₁₂₃ :: liftS23 tile.bot))).toFinset := by
     unfold liftS23
     fun_prop
   exact h.of_eq fun K => (matImage_eq K).symm

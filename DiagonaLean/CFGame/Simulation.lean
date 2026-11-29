@@ -788,7 +788,7 @@ theorem split_obj {u v u' v' : List (Letter Q Γ)} {o o' : Letter Q Γ} (ho : o.
     (hv : objCount v = 0) : u = u' ∧ o = o' ∧ v = v' := by
   refine split_eq_of_countP_eq_one (P := isObjB) (by simpa [isObjB] using ho)
     (by simpa [isObjB] using ho') h ?_
-  show objCount (u ++ o :: v) = 1
+  change objCount (u ++ o :: v) = 1
   rw [objCount_split_of_obj ho]
   omega
 

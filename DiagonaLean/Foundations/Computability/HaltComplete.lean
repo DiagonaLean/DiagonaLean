@@ -69,7 +69,7 @@ theorem manyOneReducible_haltCanon_of_rePred {p : α → Prop} (hp : REPred p) :
         (he.comp Primrec.snd).to₂)
   refine ⟨fun a => (parse (encodeBoolTM M), tape (Encodable.encode a)),
     (Computable.const _).pair ht.to_comp, fun a => ?_⟩
-  show p a ↔ Halts (parse (encodeBoolTM M)).toTM.toSingleTapeTM (tape (Encodable.encode a))
+  change p a ↔ Halts (parse (encodeBoolTM M)).toTM.toSingleTapeTM (tape (Encodable.encode a))
   rw [halts_parse_code M, ← hdom, ← htape]
   constructor
   · intro hd

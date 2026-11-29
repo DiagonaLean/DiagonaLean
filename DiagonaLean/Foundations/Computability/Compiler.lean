@@ -47,7 +47,7 @@ theorem g_step {q : T.State} {t : BiTape Bool} {stmt : SingleTapeTM.Stmt Bool}
     (hc : c' = (⟨q', (t.write stmt.symbol).optionMove stmt.movement⟩ : T.Cfg)) :
     T.TransitionRelation (⟨some q, t⟩ : T.Cfg) c' := by
   subst hc
-  show (match T.tr q t.head with
+  change (match T.tr q t.head with
     | (⟨wr, dir⟩, q'') => some (⟨q'', (t.write wr).optionMove dir⟩ : T.Cfg)) = _
   rw [h]
 
@@ -56,7 +56,7 @@ theorem g_right {q : T.State} {q' : Option T.State} {L C : List (Option Bool)} {
     (h : T.tr q (C.headD none) = (⟨x, some .right⟩, q')) :
     T.TransitionRelation (⟨some q, tq L C⟩ : T.Cfg) (⟨q', tq (x :: L) C.tail⟩ : T.Cfg) := by
   refine g_step h ?_
-  show _ = (⟨q', ((tq L C).write x).optionMove (some .right)⟩ : T.Cfg)
+  change _ = (⟨q', ((tq L C).write x).optionMove (some .right)⟩ : T.Cfg)
   rw [tq_right]
 
 /-- A transition that writes `x` and moves left takes `tq L C` to
@@ -66,7 +66,7 @@ theorem g_left {q : T.State} {q' : Option T.State} {L C : List (Option Bool)} {x
     T.TransitionRelation (⟨some q, tq L C⟩ : T.Cfg)
       (⟨q', tq L.tail (L.headD none :: x :: C.tail)⟩ : T.Cfg) := by
   refine g_step h ?_
-  show _ = (⟨q', ((tq L C).write x).optionMove (some .left)⟩ : T.Cfg)
+  change _ = (⟨q', ((tq L C).write x).optionMove (some .left)⟩ : T.Cfg)
   rw [tq_left]
 
 /-- A transition that writes `x` and stays takes `tq L C` to `tq L (x :: C.tail)`. -/
@@ -271,7 +271,7 @@ theorem clean_run (u j : ℕ) (d : Bool) (D X₀ : List Bool) (hX : (d :: D).rev
   have : (⟨none, tq (none :: List.replicate u none)
       (none :: sm (d :: D) ++ (List.replicate j none ++ [none])).tail⟩ : (WC M S hS enter).Cfg) =
       (WC M S hS enter).haltCfg (d :: D) := by
-    show (⟨none, tq (none :: List.replicate u none)
+    change (⟨none, tq (none :: List.replicate u none)
       (sm (d :: D) ++ (List.replicate j none ++ [none]))⟩ : (WC M S hS enter).Cfg) = _
     rw [hfinal]
     rfl
@@ -357,7 +357,7 @@ theorem exists_blockEnc :
     · subst ha
       have : ¬ (List.Vector.replicate (k + 2) false).toList.getLast? = some true := by
         simp [List.Vector.toList, List.Vector.replicate, List.getLast?_replicate]
-      show dec (enc default) = default
+      change dec (enc default) = default
       rw [show enc default = List.Vector.replicate (k + 2) false from ite_eq_left rfl]
       exact dite_eq_right this
     · have h₁ : (enc a).toList = mid a := by simp [enc, ha, List.Vector.toList]
@@ -474,7 +474,7 @@ theorem exists_compiled (g : ℕ →. ℕ) (hg : Partrec g) :
       fun x => (enc x).toList) := by
     subst hb₂
     subst hb₃
-    show TM1to1.trTape enc0 b₁.Tape = _
+    change TM1to1.trTape enc0 b₁.Tape = _
     rw [hfin, trTape_mk₁]
   obtain ⟨h, L, R, hr, hT⟩ := wrapG_reach M0 _ s0 (fun _ => CS.s0) cleanTr hb₃e
   have hflat : ∀ t, (TM2to1.trInit K'.main (trList [t])).flatMap (fun x => (enc x).toList) =

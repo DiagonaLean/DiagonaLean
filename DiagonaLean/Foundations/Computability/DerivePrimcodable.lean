@@ -123,7 +123,8 @@ def reserved : List String :=
 /-- Reads the parameters (their names) and the constructors of `T`. -/
 def readCtors (T : Name) : CommandElabM (Array (String × String) × Array Ctor) := do
   let env ← getEnv
-  let some (.inductInfo ind) := env.find? T | throwError "derive_primcodable: `{T}` is not an inductive type"
+  let some (.inductInfo ind) := env.find? T |
+    throwError "derive_primcodable: `{T}` is not an inductive type"
   unless ind.numIndices == 0 do
     throwError "derive_primcodable: `{T}` has indices, which are not supported"
   unless ind.all.length == 1 do
@@ -178,9 +179,11 @@ def sumStepLines (Q stepHead : String) (Ds : List String) (G : ℕ → String �
   let mut out : List String := []
   -- the branches, then the levels from the last summand up
   for i in List.range n do
-    out := out ++ [s!"  have hb{i} : Primrec fun z : ({Q}) × ({Ds[i]!}) => {G i "z.1" "z.2"} := {hb i}"]
+    out := out ++ [s!"  have hb{i} : Primrec fun z : ({Q}) × ({Ds[i]!}) => \
+      {G i "z.1" "z.2"} := {hb i}"]
   let lift (src tgt : String) : String :=
-    s!"((Primrec.fst.comp Primrec.fst).pair Primrec.snd : Primrec fun z : ({src}) × ({tgt}) => (z.1.1, z.2))"
+    s!"((Primrec.fst.comp Primrec.fst).pair Primrec.snd : \
+      Primrec fun z : ({src}) × ({tgt}) => (z.1.1, z.2))"
   for i in (List.range n).reverse do
     let zTy := s!"({Q}) × ({rests[i]!})"
     if i + 1 == n then
@@ -197,7 +200,8 @@ def sumStepLines (Q stepHead : String) (Ds : List String) (G : ℕ → String �
       Primrec fun q : {Q} => (q, q.2.1))"]
 
 /-- The source text of the declarations for `T`. -/
-def generate (T : Name) (pts : Array (String × String)) (cs : Array Ctor) (projNames : Array Name := #[]) :
+def generate (T : Name) (pts : Array (String × String)) (cs : Array Ctor)
+    (projNames : Array Name := #[]) :
     List String := Id.run do
   let params := pts.map (·.1)
   let t := toString T
@@ -239,7 +243,8 @@ def {ar} {implB} : {shTy} → ℕ\n" ++ "\n".intercalate arCases]
       e := s!"fun s => s.elim (fun _ => {m cs[i]!}) ({e})"
     return if n == 1 then s!"fun _ => {m cs[0]!}" else e
   let sPat := "rcases s with " ++ " | ".intercalate ((List.range n).map fun _ => "_")
-  out := out ++ [s!"instance {t}.factPrimrecAr {implB} {instB} : Fact (Primrec ({ar} : {shTy} → ℕ)) := ⟨by
+  out := out ++ [s!"instance {t}.factPrimrecAr {implB} {instB} : \
+    Fact (Primrec ({ar} : {shTy} → ℕ)) := ⟨by
   have h : Primrec (({elimForm}) : {shTy} → ℕ) := by fun_prop
   exact h.of_eq fun s => by {sPat} <;> rfl⟩"]
   -- the tree of a term, and back
@@ -251,9 +256,11 @@ def {ar} {implB} : {shTy} → ℕ\n" ++ "\n".intercalate arCases]
         for j in (List.range (rv.length - 1)).reverse do
           e := s!"if j.val = {j} then {t}.toTree {rv[j]!} else {e}"
         return e
-    s!"  | .{shortName c} {" ".intercalate (fieldVars c)} => .node ({inj n i (tuple (dataVars c))}) ({kids})"
+    s!"  | .{shortName c} {" ".intercalate (fieldVars c)} => \
+      .node ({inj n i (tuple (dataVars c))}) ({kids})"
   out := out ++ [s!"/-- A term as a tree. -/
-def {t}.toTree {implB} : {tyStr} → DiagonaLean.Foundations.Computability.PTree {shTy} {ar}\n" ++ "\n".intercalate toCases]
+def {t}.toTree {implB} : {tyStr} → DiagonaLean.Foundations.Computability.PTree {shTy} {ar}\n" ++
+    "\n".intercalate toCases]
   let ofCases := cs.toList.zipIdx.map fun (c, i) =>
     let args := (List.range c.fields.size).map fun l =>
       if c.fields[l]!.isRec then
@@ -262,8 +269,10 @@ def {t}.toTree {implB} : {tyStr} → DiagonaLean.Foundations.Computability.PTree
       else s!"x{l}"
     s!"  | .node ({inj n i (tuple (dataVars c))}) cs => {at_ (ctorName c)} {" ".intercalate args}"
   out := out ++ [s!"/-- A tree as a term. -/
-def {t}.ofTree {implB} : DiagonaLean.Foundations.Computability.PTree {shTy} {ar} → {tyStr}\n" ++ "\n".intercalate ofCases]
-  out := out ++ [s!"theorem {t}.ofTree_toTree {implB} (x : {tyStr}) : {t}.ofTree ({t}.toTree x) = x := by
+def {t}.ofTree {implB} : DiagonaLean.Foundations.Computability.PTree {shTy} {ar} → {tyStr}\n" ++
+    "\n".intercalate ofCases]
+  out := out ++ [s!"theorem {t}.ofTree_toTree {implB} (x : {tyStr}) : \
+    {t}.ofTree ({t}.toTree x) = x := by
   induction x <;> simp_all [{t}.toTree, {t}.ofTree]"]
   let rcPat := " | ".intercalate (cs.toList.map fun c => dataPat (dataVars c))
   let caseScripts := cs.toList.map fun c =>
@@ -273,7 +282,9 @@ def {t}.ofTree {implB} : DiagonaLean.Foundations.Computability.PTree {shTy} {ar}
       pre ++ s!"\n      rcases j with {alts}\n" ++
         String.join (List.replicate (m c) "      · simp [ih]\n") ++
         s!"      · first | omega | (revert hj; simp [{ar}]) | (revert hj; simp only [{ar}]; omega)"
-  out := out ++ [s!"theorem {t}.toTree_ofTree {implB} (t : DiagonaLean.Foundations.Computability.PTree {shTy} {ar}) : {t}.toTree ({t}.ofTree t) = t := by
+  out := out ++ [s!"theorem {t}.toTree_ofTree {implB} \
+    (t : DiagonaLean.Foundations.Computability.PTree {shTy} {ar}) : \
+    {t}.toTree ({t}.ofTree t) = t := by
   induction t with
   | node a cs ih =>
     rcases a with {rcPat}\n" ++ "\n".intercalate caseScripts]
@@ -295,12 +306,15 @@ instance {t}.primcodable {implB} {instB} : Primcodable {tyStr} :=
     let qTy := joinR "×" "Unit" tys
     let qp := projs "q" k
     let dataQ := ((List.range k).filter fun l => !c.fields[l]!.isRec).map fun l => qp[l]!
-    let recQ := ((List.range k).filter fun l => c.fields[l]!.isRec).map fun l => s!"{t}.toTree {qp[l]!}"
-    let built := s!"(DiagonaLean.Foundations.Computability.PTree.mkOpt (({inj n i (tuple dataQ)}) : {shTy}) [{", ".intercalate recQ}]).map {t}.ofTree"
+    let recQ := ((List.range k).filter fun l => c.fields[l]!.isRec).map fun l =>
+      s!"{t}.toTree {qp[l]!}"
+    let built := s!"(DiagonaLean.Foundations.Computability.PTree.mkOpt \
+      (({inj n i (tuple dataQ)}) : {shTy}) [{", ".intercalate recQ}]).map {t}.ofTree"
     out := out ++ [s!"theorem {t}.{shortName c}_primrec {implB} {instB} :
     Primrec fun q : {qTy} => {at_ (ctorName c)} {" ".intercalate qp} := by
   have hs : ∀ q : {qTy}, ({built}).isSome := fun q => by
-    rw [DiagonaLean.Foundations.Computability.PTree.mkOpt, dite_eq_left_of_eq_true (eq_true (by rfl))]; rfl
+    rw [DiagonaLean.Foundations.Computability.PTree.mkOpt, \
+      dite_eq_left_of_eq_true (eq_true (by rfl))]; rfl
   have h : Primrec fun q : {qTy} => {built} := by fun_prop
   exact (Primrec.option_get (h := hs) h).of_eq fun q => by
     simp [DiagonaLean.Foundations.Computability.PTree.mkOpt, {ar}, {t}.ofTree, {t}.ofTree_toTree]"]
@@ -312,7 +326,8 @@ instance {t}.primcodable {implB} {instB} : Primcodable {tyStr} :=
       for l in (List.range (k - 1)).reverse do
         e := s!"(h{l}.pair {e})"
       return e
-    out := out ++ [s!"@[fun_prop] theorem {t}.prim_{shortName c} {implB} {instB} \{β : Type*} [Primcodable β] {" ".intercalate fArgs}
+    out := out ++ [s!"@[fun_prop] theorem {t}.prim_{shortName c} {implB} {instB} \
+      \{β : Type*} [Primcodable β] {" ".intercalate fArgs}
     {" ".intercalate hyps} :
     Primrec fun x => {at_ (ctorName c)} {" ".intercalate (fs.map fun f => s!"({f} x)")} :=
   {t}.{shortName c}_primrec.comp {pairs}"]
@@ -322,7 +337,8 @@ instance {t}.primcodable {implB} {instB} : Primcodable {tyStr} :=
     for (pn, l) in projNames.toList.zipIdx do
       let fld := toString pn
       let comp := Id.run do
-        let mut e := s!"(DiagonaLean.Foundations.Computability.PTree.shape_primrec.comp {named (t ++ ".toTree_primrec")})"
+        let mut e := s!"(DiagonaLean.Foundations.Computability.PTree.shape_primrec.comp \
+          {named (t ++ ".toTree_primrec")})"
         if k == 1 then return e
         for _ in List.range l do
           e := s!"(Primrec.snd.comp {e})"
@@ -375,25 +391,30 @@ instance {t}.primcodable {implB} {instB} : Primcodable {tyStr} :=
     let rwl := ", ".intercalate ([s!"h_{shortName c}"] ++ ihs)
     s!"    | {shortName c} {" ".intercalate (fieldVars c ++ ihs)} =>
       rw [{rwl}]
-      try simp [{t}.toTree, DiagonaLean.Foundations.Computability.PTree.fold, List.ofFn, {ar}, Fin.foldr_succ, Fin.foldr_zero]"
+      try simp [{t}.toTree, DiagonaLean.Foundations.Computability.PTree.fold, List.ofFn, {ar}, \
+        Fin.foldr_succ, Fin.foldr_zero]"
   out := out ++ [s!"/-- **Structural recursion on `{t}` is primitive recursive.** -/
-theorem {t}.primrec_of_eqns {implB} {instB} \{P σ : Type*} [Primcodable P] [Primcodable σ] [Inhabited σ]
+theorem {t}.primrec_of_eqns {implB} {instB} \{P σ : Type*} [Primcodable P] [Primcodable σ] \
+    [Inhabited σ]
     \{f : P → {tyStr} → σ} {" ".intercalate gArgs}
     {"\n    ".intercalate hEqs}
     {"\n    ".intercalate hPrims} : Primrec₂ f := by
 {"\n".intercalate stepLines}
   have heq : ∀ p x, f p x =
-      DiagonaLean.Foundations.Computability.PTree.fold (fun (p : P) (s : {shTy}) (rs : List σ) => {stepBody}) p ({t}.toTree x) := by
+      DiagonaLean.Foundations.Computability.PTree.fold \
+        (fun (p : P) (s : {shTy}) (rs : List σ) => {stepBody}) p ({t}.toTree x) := by
     intro p x
     induction x with
 {"\n".intercalate indCases}
-  exact ((DiagonaLean.Foundations.Computability.PTree.fold_primrec hstep).comp Primrec.fst ({named (t ++ ".toTree_primrec")}.comp Primrec.snd)).of_eq
+  exact ((DiagonaLean.Foundations.Computability.PTree.fold_primrec hstep).comp Primrec.fst \
+    ({named (t ++ ".toTree_primrec")}.comp Primrec.snd)).of_eq
     fun q => (heq q.1 q.2).symm"]
   return out
 
 /-- The source text of the declarations for a nested `T`: some field has type `List T`. A node
 records the length of each such list in its shape, so every tree is the tree of a term. -/
-def generateNested (T : Name) (pts : Array (String × String)) (cs : Array Ctor) : List String := Id.run do
+def generateNested (T : Name) (pts : Array (String × String)) (cs : Array Ctor) :
+    List String := Id.run do
   let params := pts.map (·.1)
   let t := toString T
   let C := "DiagonaLean.Foundations.Computability"
@@ -459,7 +480,8 @@ def {ar} {implB} : {shTy} → ℕ\n" ++ "\n".intercalate arCases]
       e := s!"fun s => s.elim (fun d => {arD cs[i]! "d"}) ({e})"
     return e
   let sPat := "rcases s with " ++ " | ".intercalate ((List.range n).map fun _ => "_")
-  out := out ++ [s!"instance {t}.factPrimrecAr {implB} {instB} : Fact (Primrec ({ar} : {shTy} → ℕ)) := ⟨by
+  out := out ++ [s!"instance {t}.factPrimrecAr {implB} {instB} : \
+    Fact (Primrec ({ar} : {shTy} → ℕ)) := ⟨by
   have h : Primrec (({elimForm}) : {shTy} → ℕ) := by fun_prop
   exact h.of_eq fun s => by {sPat} <;> rfl⟩"]
   -- the tree of a term, with a helper for lists of terms, and back
@@ -467,12 +489,14 @@ def {ar} {implB} : {shTy} → ℕ\n" ++ "\n".intercalate arCases]
     if (rIdx c).isEmpty then "[]" else " ++ ".intercalate ((rIdx c).map fun l =>
       if isL c l then s!"({t}.toTreeL {v l}).toList"
       else if isO c l then s!"({t}.toTreeO {v l}).toList" else s!"[{t}.toTree {v l}]")
-  let lenTac := "simp only [List.length_append, List.length_singleton, List.Vector.toList_length, List.length_nil]"
+  let lenTac := "simp only [List.length_append, List.length_singleton, \
+    List.Vector.toList_length, List.length_nil]"
   let toCases := cs.toList.zipIdx.map fun (c, i) =>
     let comp (l : ℕ) : String := if isO c l then s!"{xv l}.isSome" else s!"{xv l}.length"
     let sh := inj n i (tuple ((dIdx c).map xv ++ (lIdx c).map comp))
     let ch := if (rIdx c).isEmpty then s!"fun j => absurd j.isLt (by simp [{ar}])" else
-      s!"fun j => ({kids c xv})[j.val]'(by have := j.isLt; simp only [{ar}] at this; (try {lenTac}); omega)"
+      s!"fun j => ({kids c xv})[j.val]'(by \
+        have := j.isLt; simp only [{ar}] at this; (try {lenTac}); omega)"
     s!"  | .{shortName c} {" ".intercalate ((idxs c).map xv)} => .node ({sh}) ({ch})"
   let helperL := if !anyL then "" else s!"
 /-- A list of terms as a vector of trees. -/
@@ -486,14 +510,17 @@ def {t}.toTreeO {implB} : (o : Option {tyStr}) → List.Vector ({tree}) o.isSome
   | some xh => {t}.toTree xh ::ᵥ List.Vector.nil"
   out := out ++ [s!"mutual
 /-- A term as a tree. -/
-def {t}.toTree {implB} : {tyStr} → {tree}\n" ++ "\n".intercalate toCases ++ helperL ++ helperO ++ "\nend"]
+def {t}.toTree {implB} : {tyStr} → {tree}\n" ++
+    "\n".intercalate toCases ++ helperL ++ helperO ++ "\nend"]
   if anyL then
-    out := out ++ [s!"theorem {t}.toTreeL_eq {implB} (xs : List {tyStr}) : ({t}.toTreeL xs).toList = xs.map {t}.toTree := by
+    out := out ++ [s!"theorem {t}.toTreeL_eq {implB} (xs : List {tyStr}) : \
+      ({t}.toTreeL xs).toList = xs.map {t}.toTree := by
   induction xs with
   | nil => rfl
   | cons xh xt ih => simp [{t}.toTreeL, ih]"]
   if anyO then
-    out := out ++ [s!"theorem {t}.toTreeO_eq {implB} (o : Option {tyStr}) : ({t}.toTreeO o).toList = o.toList.map {t}.toTree := by
+    out := out ++ [s!"theorem {t}.toTreeO_eq {implB} (o : Option {tyStr}) : \
+      ({t}.toTreeO o).toList = o.toList.map {t}.toTree := by
   cases o <;> rfl"]
   -- the simp lemmas for the helpers that exist
   let helperEqs : String := ", ".intercalate ((if anyL then [s!"{t}.toTreeL_eq"] else []) ++
@@ -502,7 +529,8 @@ def {t}.toTree {implB} : {tyStr} → {tree}\n" ++ "\n".intercalate toCases ++ he
   let boolTac := "simp only [" ++ ar ++ ", Bool.toNat_true, Bool.toNat_false]"
   let ofCases := cs.toList.zipIdx.flatMap fun (c, i) =>
     let oIdx := (lIdx c).filter (isO c)
-    let assigns : List (List Bool) := oIdx.foldr (fun _ acc => acc.flatMap fun a => [true :: a, false :: a]) [[]]
+    let assigns : List (List Bool) :=
+      oIdx.foldr (fun _ acc => acc.flatMap fun a => [true :: a, false :: a]) [[]]
     assigns.map fun bs =>
       let val (l : ℕ) : String := match oIdx.idxOf? l with
         | some j => if bs[j]! then "true" else "false"
@@ -511,9 +539,11 @@ def {t}.toTree {implB} : {tyStr} → {tree}\n" ++ "\n".intercalate toCases ++ he
       let fargs := (idxs c).map fun l =>
         if !c.fields[l]!.isRec then xv l
         else if isL c l then
-          s!"(List.ofFn fun i : Fin {nv l} => {t}.ofTree (cs ⟨{offE c val l} + i.val, by have := i.isLt; {boolTac} <;> omega⟩))"
+          s!"(List.ofFn fun i : Fin {nv l} => \
+            {t}.ofTree (cs ⟨{offE c val l} + i.val, by have := i.isLt; {boolTac} <;> omega⟩))"
         else if isO c l then
-          if val l == "true" then s!"(some ({t}.ofTree (cs ⟨{offE c val l}, by {boolTac} <;> omega⟩)))"
+          if val l == "true" then s!"(some ({t}.ofTree (cs ⟨{offE c val l}, \
+            by {boolTac} <;> omega⟩)))"
           else "none"
         else s!"({t}.ofTree (cs ⟨{offE c val l}, by {boolTac} <;> omega⟩))"
       s!"  | .node ({pat}) cs => {at_ (ctorName c)} {" ".intercalate fargs}"
@@ -547,16 +577,20 @@ def {t}.ofTree {implB} : {tree} → {tyStr}\n" ++ "\n".intercalate ofCases]
     all_goals congr 1
     all_goals try (apply List.ext_getElem (by simp); intro i h1 h2)
     all_goals
-      try simp only [{helperEqs}, Option.toList_some, Option.toList_none, List.map_cons, List.map_nil,
-        Option.isSome_some, Option.isSome_none, dite_true, dite_false, Bool.false_eq_true, ↓reduceDIte]
+      try simp only [{helperEqs}, Option.toList_some, Option.toList_none, List.map_cons, \
+        List.map_nil,
+        Option.isSome_some, Option.isSome_none, dite_true, dite_false, \
+          Bool.false_eq_true, ↓reduceDIte]
       try simp only [List.getElem_ofFn]
       try simp (disch := (simp [{helperEqs}]; try omega)) only
         [List.getElem_append_left, List.getElem_append_right]
       simp [{helperEqs}, *]"
-  out := out ++ [s!"theorem {t}.ofTree_toTree {implB} (x : {tyStr}) : {t}.ofTree ({t}.toTree x) = x := by
+  out := out ++ [s!"theorem {t}.ofTree_toTree {implB} (x : {tyStr}) : \
+    {t}.ofTree ({t}.toTree x) = x := by
   induction x using {t}.rec {motives s!"{t}.ofTree ({t}.toTree c) = c"}
 " ++ "\n".intercalate rtCases ++ "\n" ++ auxCases "  "]
-  let rcPat := " | ".intercalate (cs.toList.map fun c => dataPat ((dIdx c).map xv ++ (lIdx c).map nv))
+  let rcPat := " | ".intercalate (cs.toList.map fun c =>
+    dataPat ((dIdx c).map xv ++ (lIdx c).map nv))
   let trCases := cs.toList.map fun c =>
     if (rIdx c).isEmpty then
       s!"    · simp only [{t}.ofTree, {t}.toTree]; congr 1; funext ⟨j, hj⟩; simp [{ar}] at hj"
@@ -566,13 +600,20 @@ def {t}.ofTree {implB} : {tree} → {tyStr}\n" ++ "\n".intercalate ofCases]
         s!"all_goals refine {C}.PTree.node_congr (by simp) fun i hi => ?_",
         s!"all_goals
         try simp only [{helperEqs}, List.map_ofFn, dite_true, dite_false, ↓reduceDIte,
-          List.map_cons, List.map_nil, Option.toList_some, Option.toList_none, Option.isSome_some, Option.isSome_none, Bool.false_eq_true, Bool.toNat_true, Bool.toNat_false]
-        simp only [{ar}, List.length_ofFn, Option.toList_some, Option.toList_none, Option.isSome_some, Option.isSome_none, Bool.false_eq_true, Bool.toNat_true, Bool.toNat_false] at hi
+          List.map_cons, List.map_nil, Option.toList_some, Option.toList_none, \
+            Option.isSome_some, Option.isSome_none, Bool.false_eq_true, \
+            Bool.toNat_true, Bool.toNat_false]
+        simp only [{ar}, List.length_ofFn, Option.toList_some, Option.toList_none, \
+          Option.isSome_some, Option.isSome_none, Bool.false_eq_true, \
+          Bool.toNat_true, Bool.toNat_false] at hi
         try simp only [List.getElem_append, List.getElem_singleton, List.length_append,
           List.length_singleton, List.length_ofFn, List.length_map, List.getElem_ofFn,
-          List.getElem_map, Function.comp_apply, List.length_cons, List.length_nil, Option.toList_some, Option.toList_none, Option.isSome_some, Option.isSome_none, Bool.false_eq_true, Bool.toNat_true, Bool.toNat_false, ih]
+          List.getElem_map, Function.comp_apply, List.length_cons, List.length_nil, \
+            Option.toList_some, Option.toList_none, Option.isSome_some, Option.isSome_none, \
+            Bool.false_eq_true, Bool.toNat_true, Bool.toNat_false, ih]
         (try split_ifs) <;> (try congr 1) <;> (try ext) <;> (try simp) <;> omega"])
-  out := out ++ [s!"theorem {t}.toTree_ofTree {implB} (t : {tree}) : {t}.toTree ({t}.ofTree t) = t := by
+  out := out ++ [s!"theorem {t}.toTree_ofTree {implB} (t : {tree}) : \
+    {t}.toTree ({t}.ofTree t) = t := by
   induction t with
   | node a cs ih =>
     rcases a with {rcPat}\n" ++ "\n".intercalate trCases]
@@ -605,7 +646,8 @@ instance {t}.primcodable {implB} {instB} : Primcodable {tyStr} :=
     try simp only [{helperEqs}]
     fun_prop
   have hs : ∀ q : {qTy}, {built} = some ({ctorQ}) := fun q => by
-    rw [{C}.PTree.mkOpt, dite_eq_left_of_eq_true (eq_true (by simp only [{ar}]; (try {lenTac}); try omega))]
+    rw [{C}.PTree.mkOpt, \
+      dite_eq_left_of_eq_true (eq_true (by simp only [{ar}]; (try {lenTac}); try omega))]
     have := {t}.ofTree_toTree ({ctorQ})
     rw [{t}.toTree] at this
     exact congrArg some this
@@ -619,7 +661,8 @@ instance {t}.primcodable {implB} {instB} : Primcodable {tyStr} :=
       for l in (List.range (k - 1)).reverse do
         e := s!"(h{l}.pair {e})"
       return e
-    out := out ++ [s!"@[fun_prop] theorem {t}.prim_{shortName c} {implB} {instB} \{β : Type*} [Primcodable β] {" ".intercalate fArgs}
+    out := out ++ [s!"@[fun_prop] theorem {t}.prim_{shortName c} {implB} {instB} \
+      \{β : Type*} [Primcodable β] {" ".intercalate fArgs}
     {" ".intercalate hyps} :
     Primrec fun x => {at_ (ctorName c)} {" ".intercalate (fs.map fun f => s!"({f} x)")} :=
   {t}.{shortName c}_primrec.comp {pairs}"]
@@ -632,11 +675,13 @@ instance {t}.primcodable {implB} {instB} : Primcodable {tyStr} :=
     let res := (rIdx c).map fun l =>
       if isL c l || isO c l then s!"({xv l}.map (f p))" else s!"(f p {xv l})"
     let binders := if fv.isEmpty then "∀ p" else s!"∀ p {" ".intercalate fv}"
-    s!"(h_{shortName c} : {binders}, {lhs} = g_{shortName c} p {" ".intercalate ((dIdx c).map xv ++ res)})"
+    s!"(h_{shortName c} : {binders}, {lhs} = \
+      g_{shortName c} p {" ".intercalate ((dIdx c).map xv ++ res)})"
   let hPrims := cs.toList.map fun c =>
     let ts := dataTys c ++ resTys c
     let qTy := "P × (" ++ joinR "×" "Unit" ts ++ ")"
-    s!"(hg_{shortName c} : Primrec fun q : {qTy} => g_{shortName c} q.1 {" ".intercalate (projs "q.2" ts.length)})"
+    s!"(hg_{shortName c} : Primrec fun q : {qTy} => \
+      g_{shortName c} q.1 {" ".intercalate (projs "q.2" ts.length)})"
   -- the arguments of `g_c` in the step, from the shape `d` and the children's results `rs`
   let gArgsOf (c : Ctor) (d rs : String) : List String :=
     let k := (dIdx c).length + (lIdx c).length
@@ -648,7 +693,8 @@ instance {t}.primcodable {implB} {instB} : Primcodable {tyStr} :=
       if isL c l then s!"({ch}.getD {j} [])" else if isO c l then s!"({ch}.getD {j} []).head?"
       else s!"({ch}.getD {j} []).headI"
     dataP ++ res
-  let B (c : Ctor) (p d rs : String) : String := s!"g_{shortName c} {p} {" ".intercalate (gArgsOf c d rs)}"
+  let B (c : Ctor) (p d rs : String) : String :=
+    s!"g_{shortName c} {p} {" ".intercalate (gArgsOf c d rs)}"
   let stepBody : String := Id.run do
     if n == 1 then return B cs[0]! "p" "s" "rs"
     let mut e := s!"fun d => {B cs[n-1]! "p" "d" "rs"}"
@@ -659,7 +705,9 @@ instance {t}.primcodable {implB} {instB} : Primcodable {tyStr} :=
   let G (i : ℕ) (y d : String) : String := B cs[i]! s!"{y}.1" d s!"{y}.2.2"
   let hb (i : ℕ) : String :=
     let c := cs[i]!
-    s!"hg_{shortName c}.comp (by fun_prop : Primrec fun z : ({Q}) × ({D c}) => {tuple (["z.1.1"] ++ [tuple (gArgsOf c "z.2" "z.1.2.2")])})"
+    s!"hg_{shortName c}.comp (by fun_prop : \
+      Primrec fun z : ({Q}) × ({D c}) => \
+      {tuple (["z.1.1"] ++ [tuple (gArgsOf c "z.2" "z.1.2.2")])})"
   let stepLines := sumStepLines Q "step" (cs.toList.map D) G hb
   let indCases := cs.toList.map fun c =>
     let ihs := (rIdx c).map fun l => s!"ih{l}"
@@ -673,7 +721,8 @@ instance {t}.primcodable {implB} {instB} : Primcodable {tyStr} :=
       else s!"← ih{l}")
     head ++ s!"
       rw [h_{shortName c}, {t}.toTree, {C}.PTree.fold, {C}.ofFn_getElem_eq_map' _ _ _ (by
-        simp only [{ar}]; try simp only [{helperEqs}, List.length_append, List.length_singleton, List.length_map, {C}.length_toList_option]
+        simp only [{ar}]; try simp only [{helperEqs}, List.length_append, List.length_singleton, \
+          List.length_map, {C}.length_toList_option]
         try omega)]
       simp only [{helperEqs}, List.map_append, List.map_map, List.map_cons, List.map_nil,
         Function.comp_def, {backs}, List.append_assoc]
@@ -681,10 +730,12 @@ instance {t}.primcodable {implB} {instB} : Primcodable {tyStr} :=
       repeat rw [{C}.chunks_cons_append _ _ _ _ (by simp [{C}.length_toList_option])]
       try rw [{C}.chunks_singleton _ _ (by simp [{C}.length_toList_option])]
       first | rfl | simp [{C}.head?_map_toList]"
-  out := out ++ [s!"/-- **Structural recursion on `{t}` is primitive recursive.** The step of a constructor sees
+  out := out ++ [s!"/-- **Structural recursion on `{t}` is primitive recursive.** \
+    The step of a constructor sees
 its data and the results on its recursive fields: a value for a field of type `{t}`, a list of
 values for a field of type `List {t}`, an optional value for a field of type `Option {t}`. -/
-theorem {t}.primrec_of_eqns {implB} {instB} \{P σ : Type*} [Primcodable P] [Primcodable σ] [Inhabited σ]
+theorem {t}.primrec_of_eqns {implB} {instB} \{P σ : Type*} [Primcodable P] [Primcodable σ] \
+    [Inhabited σ]
     \{f : P → {tyStr} → σ} {" ".intercalate gArgs}
     {"\n    ".intercalate hEqs}
     {"\n    ".intercalate hPrims} : Primrec₂ f := by
@@ -695,7 +746,8 @@ theorem {t}.primrec_of_eqns {implB} {instB} \{P σ : Type*} [Primcodable P] [Pri
     induction x using {t}.rec {motives s!"f p c = {C}.PTree.fold step p ({t}.toTree c)"}
 {"\n".intercalate indCases}
 {auxCases "    "}
-  exact (({C}.PTree.fold_primrec hstep).comp Primrec.fst ({named (t ++ ".toTree_primrec")}.comp Primrec.snd)).of_eq
+  exact (({C}.PTree.fold_primrec hstep).comp Primrec.fst \
+    ({named (t ++ ".toTree_primrec")}.comp Primrec.snd)).of_eq
     fun q => (heq q.1 q.2).symm"]
   return out
 

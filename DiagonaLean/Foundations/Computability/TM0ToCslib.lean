@@ -149,7 +149,7 @@ theorem wrap_step {q : WState S Stop} {t : BiTape Bool} {stmt : SingleTapeTM.Stm
     (wrapG M S hS enter stopTr).TransitionRelation (⟨some q, t⟩ : (wrapG M S hS enter stopTr).Cfg)
       w' := by
   subst hw
-  show (match wrapTrG M S hS enter stopTr q t.head with
+  change (match wrapTrG M S hS enter stopTr q t.head with
     | (⟨wr, dir⟩, q'') =>
       some (⟨q'', (t.write wr).optionMove dir⟩ : (wrapG M S hS enter stopTr).Cfg)) = _
   rw [h]

@@ -24,7 +24,7 @@ namespace DiagonaLean.KAComm.KleeneAlgebra
 
 namespace TD
 
-open FreePreKA Classical
+open FreePreKA
 
 variable {A : Type*}
 
@@ -51,6 +51,7 @@ theorem eq_one_of_size_eq_zero {s : W A} (h : size s = 0) : s = 1 := by
 /-- A string is in the language of a finite sum iff it is in the language of some summand. -/
 theorem mem_pl_sum {ι : Type*} (T : Finset ι) (f : ι → TD A) (s : W A) :
     SetSemiring.Mem s (pl (∑ i ∈ T, f i)) ↔ ∃ i ∈ T, SetSemiring.Mem s (pl (f i)) := by
+  classical
   induction T using Finset.induction_on with
   | empty =>
     simp only [Finset.sum_empty, pl_zero, Finset.notMem_empty, false_and, exists_false,
@@ -75,6 +76,7 @@ theorem IsAutomaton.expansion {S : Finset (TD A)} (hS : IsAutomaton S) {e : TD A
     (k : ℕ) : ∃ (B T : Finset (W A)) (es : W A → TD A),
       (∀ s, s ∈ B ↔ ofPair s ≤ e ∧ size s < k) ∧ (∀ s ∈ T, size s = k) ∧ (∀ s, es s ∈ S) ∧
       e = ∑ s ∈ B, ofPair s + ∑ s ∈ T, ofPair s * es s := by
+  classical
   induction k with
   | zero =>
     refine ⟨∅, {1}, fun _ => e, fun s => by simp, fun s hs => by simp_all, fun _ => he, ?_⟩

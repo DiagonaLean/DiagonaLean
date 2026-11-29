@@ -181,7 +181,7 @@ theorem isPlay_enc [Inhabited A] (henc : Function.Injective enc)
     (goal := goal) henc hin k
   have e₀ := encA_decStrat (σ := σ₀) (h := history (fun p => (obs p).1) g k) (hl _).1
   have e₁ := encA_decStrat (σ := σ₁) (h := history (fun p => (obs p).2) g k) (hl _).2
-  show (enc (g k), σ₀ _, σ₁ _, enc (g (k + 1))) ∈ _
+  change (enc (g k), σ₀ _, σ₁ _, enc (g (k + 1))) ∈ _
   rw [h₀, h₁, ← e₀, ← e₁]
   exact (mem_edges_codeGame_enc henc hencA).2 ⟨hin k, hallA _, hallA _, hg.2 k⟩
 

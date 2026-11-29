@@ -266,7 +266,7 @@ with the start tile. The backward direction rests on this invariant. -/
 theorem match_start (c : Tile α) (R : Stack α)
     (d : Tile (Ext α)) (B : Stack (Ext α))
     (hmem : ∀ t ∈ d :: B, t ∈ mpcpToPcp c R)
-    (heq  : τ1 (d :: B) = τ2 (d :: B)) :
+    (heq : τ1 (d :: B) = τ2 (d :: B)) :
     d = tileStart c := by
   have hd : d ∈ mpcpToPcp c R := hmem d (List.mem_cons_self)
   have hB : ∀ t ∈ B, t ∈ mpcpToPcp c R :=
@@ -311,7 +311,7 @@ private theorem τ1_regsOf (A : Stack α) :
   induction A with
   | nil => rfl
   | cons s A ih =>
-    show τ1 (List.filterMap _ (s :: A)) = hashL (τ1 (s :: A))
+    change τ1 (List.filterMap _ (s :: A)) = hashL (τ1 (s :: A))
     rw [List.filterMap_cons, τ1_cons, hashL_append]
     by_cases h : s.top ≠ [] ∨ s.bot ≠ []
     · rw [ite_eq_left h]
@@ -328,7 +328,7 @@ private theorem τ2_regsOf (A : Stack α) :
   induction A with
   | nil => rfl
   | cons s A ih =>
-    show τ2 (List.filterMap _ (s :: A)) = hashR (τ2 (s :: A))
+    change τ2 (List.filterMap _ (s :: A)) = hashR (τ2 (s :: A))
     rw [List.filterMap_cons, τ2_cons, hashR_append]
     by_cases h : s.top ≠ [] ∨ s.bot ≠ []
     · rw [ite_eq_left h]
@@ -351,7 +351,7 @@ private theorem mem_regsOf (A : Stack α) (t : Tile (Ext α))
 /-- If `(c, R)` admits an MPCP solution `A`, then `mpcpToPcp c R` admits a PCP solution. -/
 theorem mpcp_to_pcp_solution (c : Tile α) (R : Stack α)
     (A : Stack α)
-    (hA  : ∀ t ∈ A, t ∈ c :: R)
+    (hA : ∀ t ∈ A, t ∈ c :: R)
     (heq : c.top ++ τ1 A = c.bot ++ τ2 A) :
     ∃ B : Stack (Ext α),
       B ≠ [] ∧
@@ -427,7 +427,7 @@ reduced instance, and a matching state `(u, v)` capturing accumulated tops and b
 reconstruct an MPCP-style match. This drives the inductive step of the backward direction. -/
 theorem pcp_to_mpcp_solution_gen (c : Tile α) (R : Stack α)
     (B : Stack (Ext α)) (u v : List α)
-    (hB  : ∀ t ∈ B, t ∈ mpcpToPcp c R)
+    (hB : ∀ t ∈ B, t ∈ mpcpToPcp c R)
     (hmatch : hashL u ++ τ1 B = ⋕ :: hashR v ++ τ2 B) :
     ∃ A : Stack α, (∀ t ∈ A, t ∈ c :: R) ∧
       u ++ τ1 A = v ++ τ2 A := by
@@ -476,9 +476,9 @@ theorem pcp_to_mpcp_solution_gen (c : Tile α) (R : Stack α)
 /-- If the reduced PCP instance has a solution, the original MPCP instance has a solution. -/
 theorem pcp_to_mpcp_solution (c : Tile α) (R : Stack α)
     (B : Stack (Ext α))
-    (hne  : B ≠ [])
-    (hB   : ∀ t ∈ B, t ∈ mpcpToPcp c R)
-    (heq  : τ1 B = τ2 B) :
+    (hne : B ≠ [])
+    (hB : ∀ t ∈ B, t ∈ mpcpToPcp c R)
+    (heq : τ1 B = τ2 B) :
     ∃ A : Stack α, (∀ t ∈ A, t ∈ c :: R) ∧
       c.top ++ τ1 A = c.bot ++ τ2 A := by
   cases B with

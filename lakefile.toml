@@ -15,3 +15,9 @@ rev = "v4.35.0"
 name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.35.0"
+
+# Mathlib's standard linters. The header linter is off: it asks for Mathlib's copyright line and
+# for the module docstring before `@[expose] public section`, and the library uses neither.
+[leanOptions]
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false

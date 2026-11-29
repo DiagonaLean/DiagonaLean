@@ -28,7 +28,7 @@ namespace DiagonaLean.KAComm.KleeneAlgebra
 
 namespace TD
 
-open FreePreKA Classical
+open FreePreKA
 
 variable {A : Type*}
 

@@ -27,9 +27,10 @@ open DiagonaLean.Foundations.Computability
 of `S` and each `g a` is primitive recursive, then so is `fun x => g (s x) x` for a primitive
 recursive `s`. -/
 theorem prim_cases {S X Y : Type} [Primcodable S] [Primcodable X] [Primcodable Y]
-    [DecidableEq S] [Inhabited Y] (all : List S) (hall : ∀ a, a ∈ all) {s : X → S}
+    [Inhabited Y] (all : List S) (hall : ∀ a, a ∈ all) {s : X → S}
     (hs : Primrec s) {g : S → X → Y} (hg : ∀ a, Primrec (g a)) :
     Primrec fun x => g (s x) x := by
+  classical
   have key : ∀ l : List S, Primrec fun x =>
       l.foldr (fun a acc => if s x = a then g a x else acc) default := by
     intro l

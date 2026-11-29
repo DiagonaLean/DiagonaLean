@@ -143,7 +143,7 @@ theorem pl_lW (u : List B) : pl (mk (lW u) : TD B) = single (FreeMonoid.ofList u
   | cons a u ih =>
     have : (mk (lW (a :: u)) : TD B) = mk (sym (.inl a)) * mk (lW u) := rfl
     rw [this, pl_mul, ih]
-    show gen (.inl a) * _ = _
+    change gen (.inl a) * _ = _
     simp only [gen, single_mul]
     congr 1
 
@@ -154,7 +154,7 @@ theorem pl_rW (u : List B) : pl (mk (rW u) : TD B) = single (1, FreeMonoid.ofLis
   | cons a u ih =>
     have : (mk (rW (a :: u)) : TD B) = mk (sym (.inr a)) * mk (rW u) := rfl
     rw [this, pl_mul, ih]
-    show gen (.inr a) * _ = _
+    change gen (.inr a) * _ = _
     simp only [gen, single_mul]
     congr 1
 
@@ -461,13 +461,13 @@ theorem subC_rc (e : RExp (ℕ ⊕ ℕ)) : subC (rc e) = rc (toNat (sbB e)) := b
     · exact (subC_cs _).trans (rc_lW a).symm
     · exact (subC_cs _).trans (rc_rW a).symm
   | plus e f ihe ihf =>
-    show subC (cp (rc e) (rc f)) = cp (rc (toNat (sbB e))) (rc (toNat (sbB f)))
+    change subC (cp (rc e) (rc f)) = cp (rc (toNat (sbB e))) (rc (toNat (sbB f)))
     rw [subC_cp, ihe, ihf]
   | mul e f ihe ihf =>
-    show subC (cm (rc e) (rc f)) = cm (rc (toNat (sbB e))) (rc (toNat (sbB f)))
+    change subC (cm (rc e) (rc f)) = cm (rc (toNat (sbB e))) (rc (toNat (sbB f)))
     rw [subC_cm, ihe, ihf]
   | star e ih =>
-    show subC (ct (rc e)) = ct (rc (toNat (sbB e)))
+    change subC (ct (rc e)) = ct (rc (toNat (sbB e)))
     rw [subC_ct, ih]
 
 /-- `wC` is primitive recursive. -/

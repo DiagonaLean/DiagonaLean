@@ -62,7 +62,7 @@ theorem eval_reduction {w : Code} (hw : IsWaiter w) (cT : Code)
     (reduction w cT p).eval x =
       Nat.rfind ((fun k => decide (Test (dataOf p) k) : ℕ → Bool) : ℕ →. Bool) >>=
         fun _ => cT.eval x := by
-  show (Code.curry w _).eval x >>= cT.eval = _
+  change (Code.curry w _).eval x >>= cT.eval = _
   rw [Code.eval_curry, hw, wait, Denumerable.ofNat_encode]
   exact Part.bind_map _ _ _
 
@@ -93,10 +93,10 @@ theorem halt_reducesto_rice_spec {C : Set (ℕ →. ℕ)} {w cT : Code} (hw : Is
     HaltProblem ⪯_s[reduction w cT] RiceProblem C := fun p => by
   by_cases h : HaltProblem p
   · refine iff_of_true h ?_
-    show (reduction w cT p).eval ∈ C
+    change (reduction w cT p).eval ∈ C
     rwa [eval_reduction_of_halts hw cT h]
   · refine iff_of_false h ?_
-    show (reduction w cT p).eval ∉ C
+    change (reduction w cT p).eval ∉ C
     rwa [eval_reduction_of_not_halts hw cT h]
 
 end DiagonaLean.Rice.Reduction

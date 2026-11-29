@@ -177,7 +177,7 @@ theorem exists_computer (f : List Bool → List Bool) (hf : Computable f) :
   have hgl : g (numOf l) = numOf (f l) := by simp [g, listOf_numOf]
   refine compComputer_seq_outputs (hE l)
     (compComputer_seq_outputs (hW (numOf l) (numOf (f l)) ?_) (hC (f l)))
-  show numOf (f l) ∈ Part.some (g (numOf l))
+  change numOf (f l) ∈ Part.some (g (numOf l))
   rw [hgl]
   exact Part.mem_some _
 

@@ -155,7 +155,7 @@ theorem halt_iff_test (p : EncodableTM Bool × List Bool) :
     rw [← cfgOf_initData] at ht
     obtain ⟨k, hk⟩ := exists_iterate_of_reflTransGen _ ht
     refine ⟨k, ?_⟩
-    show ((sstep (rowsE M))^[k] (absD (initData w))).1 = 0
+    change ((sstep (rowsE M))^[k] (absD (initData w))).1 = 0
     rw [iterate_absD]
     have : ((dstep M.toSingleTapeTM)^[k] (initData w : Data M.toSingleTapeTM)).state = none :=
       congrArg SingleTapeTM.Cfg.state hk
@@ -190,7 +190,8 @@ theorem lookup_prim : Primrec fun y : List (ℕ × ℕ) × ℕ => lookup y.1 y.2
   unfold lookup; fun_prop
 
 /-- `lookup` of primitive recursive functions is primitive recursive. -/
-@[fun_prop] theorem prim_lookup {f : α → List (ℕ × ℕ)} {g : α → ℕ} (hf : Primrec f) (hg : Primrec g) :
+@[fun_prop] theorem prim_lookup {f : α → List (ℕ × ℕ)} {g : α → ℕ} (hf : Primrec f)
+    (hg : Primrec g) :
     Primrec fun x => lookup (f x) (g x) := lookup_prim.comp (hf.pair hg)
 
 end Prim

@@ -34,7 +34,7 @@ namespace DiagonaLean.KAComm.KleeneAlgebra
 
 namespace TD
 
-open FreePreKA Classical
+open FreePreKA
 
 variable {A : Type*}
 
@@ -75,6 +75,7 @@ theorem hasDerivs_zero : HasDerivs (0 : TD A) 0 := by
 theorem hasDerivs_one : HasDerivs (1 : TD A) 0 := by
   simp [HasDerivs, nul_one]
 
+open Classical in
 /-- **Lemma 24.** A generator `y` has derivative `1` at `y` and `0` elsewhere. -/
 theorem hasDerivs_of (y : A ⊕ A) : HasDerivs (of y : TD A) (fun x => if x = y then 1 else 0) := by
   simp only [HasDerivs, nul_of, zero_add, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
@@ -140,6 +141,7 @@ include hS
 /-- An automaton is closed under finite sums. -/
 theorem sum_mem {ι : Type*} (T : Finset ι) (f : ι → TD A) (hf : ∀ i ∈ T, f i ∈ S) :
     ∑ i ∈ T, f i ∈ S := by
+  classical
   induction T using Finset.induction_on with
   | empty => rw [Finset.sum_empty]; exact hS.zero_mem
   | insert i T hi ih =>
@@ -158,6 +160,7 @@ theorem nul_mul_mem (e : TD A) {a : TD A} (ha : a ∈ S) : nul e * a ∈ S := by
 
 end IsAutomaton
 
+open Classical in
 /-- The sum closure `S̄` of `P ∪ {1}`. -/
 noncomputable def cl (P : Finset (TD A)) : Finset (TD A) :=
   (insert 1 P).powerset.image fun U => ∑ u ∈ U, u
@@ -171,6 +174,7 @@ theorem sum_union_idem {ι : Type*} [DecidableEq ι] (U V : Finset ι) (f : ι �
   exact sum_le_of_forall _ _ fun i hi =>
     le_sum_of_mem f (Finset.mem_union_left V (Finset.mem_inter.1 hi).1)
 
+open Classical in
 omit [Fintype A] in
 /-- `e ∈ cl P` iff `e` is the sum of some subset of `P ∪ {1}`. -/
 theorem mem_cl_iff {P : Finset (TD A)} {e : TD A} :
@@ -196,6 +200,7 @@ omit [Fintype A] in
 /-- `cl P` is closed under `+`. -/
 theorem add_mem_cl {P : Finset (TD A)} {a b : TD A} (ha : a ∈ cl P) (hb : b ∈ cl P) :
     a + b ∈ cl P := by
+  classical
   obtain ⟨U, hU, rfl⟩ := mem_cl_iff.1 ha
   obtain ⟨V, hV, rfl⟩ := mem_cl_iff.1 hb
   exact mem_cl_iff.2 ⟨U ∪ V, Finset.union_subset hU hV, sum_union_idem U V id⟩
@@ -204,6 +209,7 @@ omit [Fintype A] in
 /-- `cl P` is closed under finite sums. -/
 theorem sum_mem_cl {P : Finset (TD A)} {ι : Type*} (T : Finset ι) (f : ι → TD A)
     (hf : ∀ i ∈ T, f i ∈ cl P) : ∑ i ∈ T, f i ∈ cl P := by
+  classical
   induction T using Finset.induction_on with
   | empty => rw [Finset.sum_empty]; exact zero_mem_cl P
   | insert i T hi ih =>
@@ -218,6 +224,7 @@ def IsPreAutomaton (P : Finset (TD A)) : Prop :=
 theorem hasDerivs_sum {ι : Type*} (T : Finset ι) (f : ι → TD A) (δ : ι → A ⊕ A → TD A)
     (h : ∀ i ∈ T, HasDerivs (f i) (δ i)) :
     HasDerivs (∑ i ∈ T, f i) (fun x => ∑ i ∈ T, δ i x) := by
+  classical
   induction T using Finset.induction_on with
   | empty => simp only [Finset.sum_empty]; exact hasDerivs_zero
   | insert i T hi ih =>
@@ -233,6 +240,7 @@ theorem IsPreAutomaton.cl {P : Finset (TD A)} (hP : IsPreAutomaton P) : IsAutoma
   zero_mem := zero_mem_cl P
   add_mem _ ha _ hb := add_mem_cl ha hb
   deriv e he := by
+    classical
     obtain ⟨U, hU, rfl⟩ := mem_cl_iff.1 he
     have hd : ∀ u ∈ insert 1 P, ∃ δ : A ⊕ A → TD A, (∀ x, δ x ∈ TD.cl P) ∧ HasDerivs u δ := by
       intro u hu
@@ -253,6 +261,7 @@ def FiniteStateLe (e b : TD A) : Prop := ∃ S : Finset (TD A), IsAutomaton S �
 omit [Fintype A] in
 /-- If every element of `P` lies below `b`, every element of `cl P` lies below `1 + b`. -/
 theorem cl_le {P : Finset (TD A)} {b : TD A} (h : ∀ p ∈ P, p ≤ b) : ∀ x ∈ cl P, x ≤ 1 + b := by
+  classical
   intro x hx
   obtain ⟨U, hU, rfl⟩ := mem_cl_iff.1 hx
   refine sum_le_of_forall _ _ fun u hu => ?_
@@ -308,6 +317,7 @@ theorem of (y : A ⊕ A) : FiniteStateLe (FreePreKA.of y : TD A) (1 + FreePreKA.
 finite-state with bound `1 + (b₁ + b₂)`. -/
 theorem add {a c b₁ b₂ : TD A} (ha : FiniteStateLe a b₁) (hc : FiniteStateLe c b₂) :
     FiniteStateLe (a + c) (1 + (b₁ + b₂)) := by
+  classical
   obtain ⟨S₁, h₁, ha, hb₁⟩ := ha
   obtain ⟨S₂, h₂, hc, hb₂⟩ := hc
   refine of_preAutomaton (P := Finset.image₂ (· + ·) S₁ S₂) ?_ (Finset.mem_image₂_of_mem ha hc) ?_
@@ -325,6 +335,7 @@ theorem add {a c b₁ b₂ : TD A} (ha : FiniteStateLe a b₁) (hc : FiniteState
 finite-state with bound `1 + b₁ b₂`. -/
 theorem mul {a c b₁ b₂ : TD A} (ha : FiniteStateLe a b₁) (hc : FiniteStateLe c b₂) :
     FiniteStateLe (a * c) (1 + b₁ * b₂) := by
+  classical
   obtain ⟨S₁, h₁, ha, hb₁⟩ := ha
   obtain ⟨S₂, h₂, hc, hb₂⟩ := hc
   refine of_preAutomaton (P := Finset.image₂ (· * ·) S₁ S₂) ?_ (Finset.mem_image₂_of_mem ha hc) ?_
@@ -343,6 +354,7 @@ theorem mul {a c b₁ b₂ : TD A} (ha : FiniteStateLe a b₁) (hc : FiniteState
 finite-state with bound `1 + b e∗`. -/
 theorem kstar {e b : TD A} (he : FiniteStateLe e b) (h0 : ¬ Nullable e) :
     FiniteStateLe e∗ (1 + b * e∗) := by
+  classical
   obtain ⟨S, hS, heS, hSb⟩ := he
   obtain ⟨δ, hδS, hδ⟩ := hS.deriv e heS
   have hstar := hδ.kstar h0

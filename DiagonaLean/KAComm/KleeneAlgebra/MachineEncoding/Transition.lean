@@ -201,7 +201,7 @@ theorem rel_RM_le {b : TD (Letter Sym M.State)} (hb : FiniteStateLe (RM M) b) :
     exact ⟨dstep M d, rfl⟩
   · intro s hs
     obtain ⟨d, -, rfl⟩ := (mem_RM s).1 hs
-    show (wd (dstep M d)).length ≤ ((wd d).length + 1) * 1
+    change (wd (dstep M d)).length ≤ ((wd d).length + 1) * 1
     have := length_wd_dstep d
     omega
 

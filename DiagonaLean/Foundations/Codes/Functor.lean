@@ -145,8 +145,9 @@ variable {Good : ∀ {α β : Type}, (α → List β) → Prop} (F : CodeFunctor
 /-- **Naturality on the letters used.** A code whose restriction to the letters of an instance is
 good preserves and reflects the problem on that instance. The instance is moved to the subtype of
 its letters by a code (`a ↦ [⟨a, h⟩]` on its letters), where `natural` applies. -/
-theorem CodeFunctor.natural_on [LiftableCodes Good] [DecidableEq α] {c : α → List β} (x : F.Inst α)
+theorem CodeFunctor.natural_on [LiftableCodes Good] {c : α → List β} (x : F.Inst α)
     (hc : Good fun a : {a // a ∈ F.supp x} => c a.1) : F.Prob (F.map c x) ↔ F.Prob x := by
+  classical
   let ρ : α → List {a // a ∈ F.supp x} := fun a => if h : a ∈ F.supp x then [⟨a, h⟩] else []
   have hval : Good fun a : {a // a ∈ F.supp x} => unit a.1 :=
     LiftableCodes.comp_inj LiftableCodes.unit_good Subtype.val_injective

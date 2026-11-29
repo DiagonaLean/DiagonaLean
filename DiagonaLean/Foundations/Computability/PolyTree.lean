@@ -145,7 +145,8 @@ def validStep (n : ℕ) (T : List Bool) : Bool :=
 
 /-- Whether `n` is a code satisfies the course-of-values equation of `validStep`. -/
 theorem isSome_decodeT (n : ℕ) : (decodeT (α := α) (ar := ar) n).isSome =
-    validStep (α := α) (ar := ar) n ((List.range n).map fun m => (decodeT (α := α) (ar := ar) m).isSome) := by
+    validStep (α := α) (ar := ar) n
+      ((List.range n).map fun m => (decodeT (α := α) (ar := ar) m).isSome) := by
   rw [decodeT, validStep]
   split
   · rename_i a l ha hl'
@@ -220,7 +221,8 @@ theorem mkOpt_eq_decodeT (a : α) (l : List (PTree α ar)) :
 
 omit [Encodable α] in
 /-- Building a node from the list of its children. -/
-theorem mkOpt_ofFn (a : α) (cs : Fin (ar a) → PTree α ar) : mkOpt a (List.ofFn cs) = some (node a cs) := by
+theorem mkOpt_ofFn (a : α) (cs : Fin (ar a) → PTree α ar) :
+    mkOpt a (List.ofFn cs) = some (node a cs) := by
   rw [mkOpt, dite_eq_left_of_eq_true (eq_true (List.length_ofFn))]
   simp
 
@@ -237,7 +239,7 @@ theorem encode_decodeT (n : ℕ) :
   cases h : decodeT (α := α) (ar := ar) n with
   | none => rfl
   | some t =>
-    show code t + 1 = _
+    change code t + 1 = _
     rw [code_of_decodeT n h]
     rfl
 
@@ -299,7 +301,7 @@ theorem children_primrec [Fact (Primrec ar)] : Primrec (children (α := α) (ar 
   refine h.of_eq fun t => ?_
   cases t with
   | node a cs =>
-    show ((decode₂ (List ℕ) (code (node a cs)).unpair.2).getD []).filterMap decodeT = _
+    change ((decode₂ (List ℕ) (code (node a cs)).unpair.2).getD []).filterMap decodeT = _
     simp only [code, Nat.unpair_pair, encodek₂, Option.getD_some, children]
     have hc : (fun i => code (cs i)) = code ∘ cs := rfl
     rw [hc, ← List.map_ofFn, List.filterMap_map]
@@ -387,7 +389,8 @@ end Fold
 
 /-- Two nodes are equal when their shapes are, and their children are, index by index. -/
 theorem node_congr {a a' : α} (h : a = a') {cs : Fin (ar a) → PTree α ar}
-    {cs' : Fin (ar a') → PTree α ar} (hc : ∀ (i : ℕ) (hi : i < ar a), cs ⟨i, hi⟩ = cs' ⟨i, h ▸ hi⟩) :
+    {cs' : Fin (ar a') → PTree α ar}
+    (hc : ∀ (i : ℕ) (hi : i < ar a), cs ⟨i, hi⟩ = cs' ⟨i, h ▸ hi⟩) :
     node a cs = node a' cs' := by
   subst h
   congr 1
