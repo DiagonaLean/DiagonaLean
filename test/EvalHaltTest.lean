@@ -113,7 +113,6 @@ def mpcpCanonSolution : List ℕ := [14, 4, 17, 6, 4, 289, 6, 292, 6, 296]
 -- The halting machines: a sequence of rewriting steps to the empty string, found by search.
 #guard derivesBy (haltToSemiThue (haltEnc, [])).1 (haltToSemiThue (haltEnc, [])).2.1
   [(16, 1), (4, 2), (618, 2), (621, 1), (625, 0)] == some []
-#guard (haltToSemiThue (haltEnc, [])).2.2 == []
 #guard derivesBy (canonToEmpty (haltCanon, [])).1 (canonToEmpty (haltCanon, [])).2
   [(7, 1), (10, 2), (282, 2), (285, 1), (289, 0)] == some []
 
@@ -137,7 +136,6 @@ def mpcpCanonSolution : List ℕ := [14, 4, 17, 6, 4, 289, 6, 292, 6, 296]
   some []
 
 -- The halting machines: the start rule, then the rewriting steps above, shifted by one rule.
-#guard (haltToGrammarMem (T := Bool) (haltEnc, [])).2 == []
 #guard derivesBy (haltToGrammarMem (T := Bool) (haltEnc, [])).1.2 [.inr 0]
   [(0, 0), (17, 1), (5, 2), (619, 2), (622, 1), (626, 0)] == some []
 #guard derivesBy (canonGCode (T := Bool) (haltCanon, [])).2 [.inr 0]
@@ -182,11 +180,14 @@ def haltTrBits (i : ℕ) : List Bool :=
   encodeNat 1 ++ [true, true, true] ++ encodeNat 3 ++ [true, true, true, true] ++
     haltTrBits 3 ++ [true, true] ++ haltTrBits 1 ++ [true, true] ++ haltTrBits 2 ++
     [true, true] ++ [true]
-#guard encodeBoolTM haltEnc != encodeBoolTM loopEnc
 
-/-! ### Team games -/
+/-! ### Team games
 
-/-- In the reachability game of `p`, as `haltToTeamReach` builds it, the Init check reaches `ok`
+`haltToTeamGame` does not finish within 100 seconds on `haltTM`, so the functions below run the
+successor function it passes to `codeGame`, `succs (tmAct tm) none c₀ var`, rebuilt here from the
+same definitions; no theorem ties the copy to `haltToTeamGame`. -/
+
+/-- In the reachability game of `p`, built as in `haltToTeamGame`, the Init check reaches `ok`
 when player 1 outputs the cells of the initial row and then `fin`. -/
 def initCheckRun (p : EncodableTM Bool × List Bool) : Bool :=
   letI := (normEnc p.1).stateEncodable

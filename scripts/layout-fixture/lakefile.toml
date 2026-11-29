@@ -1,5 +1,8 @@
-# The test library lists `Listed` but not `Unlisted`.
+# The test library lists `Listed`; `Commented` is commented out and `Unlisted` is missing.
 [[lean_lib]]
 name = "DiagonaLeanTest"
 srcDir = "test"
-roots = ["Listed"]
+roots = [
+  "Listed",
+  # "Commented",
+]

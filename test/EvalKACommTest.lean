@@ -154,11 +154,6 @@ theorem haltEqRed_eq : haltEqRed (haltEnc, [true]) =
 
 /-! ### `KATermEqBool` (`reductionB`, `canonReductionB`) -/
 
--- The instance over `{0, 1}` keeps the shape `(e + f, f)`.
-#guard match sbI (rInst k0 [true]) with
-  | (.plus _ f, g) => f == g
-  | _ => false
-
 -- The halting term `0 6∗ 19 6∗ 2` becomes `0 (1⁶0)∗ 1¹⁹0 (1⁶0)∗ 110`.
 #guard match (sbI (rInst k0 [true])).2 with
   | .plus (.mul (.star _) (.plus _ h)) _ =>

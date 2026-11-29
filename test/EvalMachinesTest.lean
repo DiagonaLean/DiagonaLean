@@ -20,7 +20,8 @@ reduction is wrong.
   that gets stuck at the left end, the program repeats a configuration without halting, which
   proves it never halts.
 * `listToCFGame`: on list machines that halt, Juliet wins the game by the strategy that follows the
-  run (`stratWins`); a `true` result is a winning strategy, every leaf checked against the target.
+  run (`stratWins`), under the test's statement of a round (`playAt`), with every leaf checked
+  against the target.
   On machines that do not halt, an exhaustive search (`solveWins`) finds no strategy that wins
   within six rounds. The start word of one instance is compared with its value computed by hand.
 * SKI convertibility and β-conversion: the reductions `canonRed U C` cannot be run on any
@@ -120,13 +121,14 @@ def playAt (G : Game ℕ) (w : List ℕ) (i : ℕ) (k : List ℕ → Bool) : Boo
   !rs.isEmpty && rs.all fun r => k (replaceAt w i r)
 
 /-- `stratReach n G w` holds when `w` is in the target of `G`, or Juliet reaches the target within
-`n` rounds by playing at `julietPos`. It implies `Reach G w`. -/
+`n` rounds by playing at `julietPos`, under the rules of a round as `playAt` states them; no
+theorem here connects it to `Reach`. -/
 def stratReach : ℕ → Game ℕ → List ℕ → Bool
   | 0, G, w => G.2.rmatch w
   | n + 1, G, w => G.2.rmatch w || playAt G w (julietPos w) (stratReach n G)
 
 /-- `stratWins n G w` holds when Juliet, playing at `julietPos`, reaches the target within `n + 1`
-rounds, with at least one round. It implies `Wins G w`. -/
+rounds, with at least one round, under the rules of a round as `playAt` states them. -/
 def stratWins (n : ℕ) (G : Game ℕ) (w : List ℕ) : Bool :=
   playAt G w (julietPos w) (stratReach n G)
 

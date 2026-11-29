@@ -102,17 +102,35 @@ def notImported (root : FilePath) : IO (Array String) := do
   return (missing.qsort (·.toString < ·.toString)).map fun m =>
     s!"{m} is not imported by DiagonaLean.lean"
 
-/-- The files of `test/` whose module name does not occur quoted, as a root of the test library,
-in `lakefile.toml`. -/
+/-- The quoted strings of `line` before any `#` comment. -/
+def quotedStrings (line : String) : List String :=
+  let code := (line.splitOn "#").headD ""
+  ((code.splitOn "\"").zipIdx.filterMap fun (part, i) => if i % 2 == 1 then some part else none)
+
+/-- The entries of the `roots` array of the library `DiagonaLeanTest` in the lakefile text `text`:
+the quoted strings, outside comments, from the line `roots = [` after `name = "DiagonaLeanTest"`
+to the closing `]`. -/
+def testRoots (text : String) : List String :=
+  let lines := (text.splitOn "\n").dropWhile (·.trimAscii.toString != "name = \"DiagonaLeanTest\"")
+  let fromRoots := lines.dropWhile (!·.trimAscii.toString.startsWith "roots")
+  let body := fromRoots.take ((fromRoots.findIdx? (·.contains ']')).getD 0 + 1)
+  body.flatMap quotedStrings
+
+/-- The test files that `lake test` would skip: files of `test/` that are not roots of the test
+library in `lakefile.toml`, and `.lean` files in subfolders of `test/`, which the flat list of
+roots cannot name. -/
 def testsNotRun (root : FilePath) : IO (Array String) := do
-  let tests ← leanFilesIn (root / "test")
-  if tests.isEmpty then return #[]
-  let lakefile ← IO.FS.readFile (root / "lakefile.toml")
-  let missing := tests.filter fun t =>
-    (lakefile.splitOn s!"\"{t.fileStem.getD ""}\"").length ≤ 1
-  return (missing.qsort (·.toString < ·.toString)).map fun t =>
+  let testDir := root / "test"
+  unless ← testDir.isDir do return #[]
+  let all := (← testDir.walkDir).filter (·.extension == some "lean")
+  let nested := all.filter (·.parent != some testDir)
+  let roots := testRoots (← IO.FS.readFile (root / "lakefile.toml"))
+  let missing := all.filter fun t => t.parent == some testDir && !roots.contains (t.fileStem.getD "")
+  let msgs := (missing.qsort (·.toString < ·.toString)).map fun t =>
     s!"{relativeTo root t} is not a root of DiagonaLeanTest in lakefile.toml, so `lake test` \
       skips it"
+  return msgs ++ (nested.qsort (·.toString < ·.toString)).map fun t =>
+    s!"{relativeTo root t}: test files go directly in test/, as the roots of DiagonaLeanTest name them"
 
 /-- Whether the lines of a file start with the license header. -/
 def hasHeader (lines : List String) : Bool :=
