@@ -15,7 +15,7 @@ sides have the same language in the model `TD.pl`, that is, whether they are equ
 `Σ = {0, 1}`. `LangEqBoolProblem` names it.
 
 To audit the definition, read `decisionProblem_mk`: the problem on a pair `(e, f)` in its curried
-form. It is pinned in `scripts/HeadlineTest.lean`.
+form. It is pinned in `test/HeadlineTest.lean`.
 
 ## References
 

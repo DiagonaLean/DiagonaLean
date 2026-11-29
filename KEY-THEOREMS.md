@@ -195,8 +195,8 @@ machines (`SKIConv.fromHaltWith U C …`, through `dataCanon` and `ProofRace.hal
 
 ## 8. Checking your work
 
-* `lake build` for the library; `lake env lean scripts/ReduceFromTest.lean` (and the other
-  `scripts/*Test.lean`) for the tests.
+* `lake build` for the library; `lake test` for the tests in `test/`, or
+  `lake env lean test/ReduceFromTest.lean` for one of them.
 * `scripts/ci-local.sh` runs everything CI runs (about 4 minutes: build, metaprogram and layering
   checks, lint, `fun_prop` tests, `#check_reductions` and its tests); `--style-only` checks the
   100-character limit on added lines in seconds.

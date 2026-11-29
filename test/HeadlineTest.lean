@@ -7,11 +7,11 @@ import DiagonaLean
 
 /-! # The headline statements, pinned
 
-Run by CI with `lake env lean scripts/HeadlineTest.lean`. Each `example` states a headline result
-of the library with its exact statement, and proves it by the theorem itself. A change that weakens
-a headline (an extra hypothesis, a weaker conclusion, a different problem or encoding) makes the
-`example` fail, although every other check would still pass. A deliberate change of a headline
-updates its `example` here, in the same commit.
+Run by `lake test`, or alone by `lake env lean test/HeadlineTest.lean`. Each `example` states a
+headline result of the library with its exact statement, and proves it by the theorem itself. A
+change that weakens a headline (an extra hypothesis, a weaker conclusion, a different problem or
+encoding) makes the `example` fail, although every other check would still pass. A deliberate change
+of a headline updates its `example` here, in the same commit.
 
 The statements were generated on 2026-11-27 from the theorems' types, with full names.
 -/

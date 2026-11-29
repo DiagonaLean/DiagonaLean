@@ -15,7 +15,7 @@ sides are provably equal in pre-Kleene algebra with these commutations (`RExp.Eq
 is, equal in `T Σ̈` for `Σ = {0, 1}`. `TermEqBoolProblem` names it.
 
 To audit the definition, read `decisionProblem_mk`: the problem on a pair `(e, f)` in its curried
-form. It is pinned in `scripts/HeadlineTest.lean`.
+form. It is pinned in `test/HeadlineTest.lean`.
 
 ## References
 

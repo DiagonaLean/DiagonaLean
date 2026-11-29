@@ -7,12 +7,12 @@ import DiagonaLean
 
 /-! # The library makes no new keyword by accident
 
-Run by CI with `lake env lean scripts/ReservedWordsTest.lean`. A word in a `syntax`, `macro`,
-`elab` or `notation` declaration, such as `" unfold"`, becomes a *reserved* keyword: no file that
-imports the library can then use it as a name, so `fun unfold => …` or `| unfold =>` fails to
-parse far from the cause (this broke a `match` in `KAComm` once). A word that should stay usable
-as a name is written as a non-reserved token, `&"unfold"`. (Lean does this itself for the first
-word of a tactic, which is why `reduce_from` is not reported.)
+Run by `lake test`, or alone by `lake env lean test/ReservedWordsTest.lean`. A word in a `syntax`,
+`macro`, `elab` or `notation` declaration, such as `" unfold"`, becomes a *reserved* keyword: no
+file that imports the library can then use it as a name, so `fun unfold => …` or `| unfold =>` fails
+to parse far from the cause (this broke a `match` in `KAComm` once). A word that should stay usable
+as a name is written as a non-reserved token, `&"unfold"`. (Lean does this itself for the first word
+of a tactic, which is why `reduce_from` is not reported.)
 
 The check reads every symbol of the library's syntax declarations (their `ParserDescr` values),
 keeps the word-like ones, and reports each that no longer parses as an identifier and is not in

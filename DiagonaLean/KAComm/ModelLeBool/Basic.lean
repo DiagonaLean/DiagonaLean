@@ -15,7 +15,7 @@ language of the first side is contained in the language of the second in the mod
 whether `e ≤ f` holds in `L Σ̈` for `Σ = {0, 1}`. `ModelLeBoolProblem` names it.
 
 To audit the definition, read `decisionProblem_mk`: the problem on a pair `(e, f)` in its curried
-form. It is pinned in `scripts/HeadlineTest.lean`.
+form. It is pinned in `test/HeadlineTest.lean`.
 
 ## References
 

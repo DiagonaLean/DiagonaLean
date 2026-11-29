@@ -20,7 +20,7 @@ computability statements are about predicates on one type; `decisionProblem_mk` 
 by `Iff.rfl`. `SKIConvProblem` names it.
 
 To audit the definition, read `Convertible`, `decisionProblem_mk` and `convertible_iff`, which
-states the problem in Cslib's and Mathlib's terms; all are pinned in `scripts/HeadlineTest.lean`.
+states the problem in Cslib's and Mathlib's terms; all are pinned in `test/HeadlineTest.lean`.
 
 ## Main definitions
 

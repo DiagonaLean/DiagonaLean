@@ -33,7 +33,7 @@ least set of positions that contains zero and is closed under "some move of Eve 
 reply of Adam stays in the set" (`ForceZero`, `decisionProblem_iff_forceZero` in `Attractor.lean`).
 
 To audit the definition, read `play`, `WinsFrom`, `EveWins`, `eveWins_iff` and
-`decisionProblem_mk`; the last two are pinned in `scripts/HeadlineTest.lean`.
+`decisionProblem_mk`; the last two are pinned in `test/HeadlineTest.lean`.
 
 ## Main definitions
 

@@ -25,7 +25,7 @@ The decision problem takes one argument, a pair (`DecisionProblem`); `decisionPr
 curried, by `Iff.rfl`. `BetaConvProblem` names it.
 
 To audit the definition, read `Convertible`, `decisionProblem_mk` and `convertible_iff`, which
-states the problem in Cslib's and Mathlib's terms; all are pinned in `scripts/HeadlineTest.lean`.
+states the problem in Cslib's and Mathlib's terms; all are pinned in `test/HeadlineTest.lean`.
 
 ## Main definitions
 

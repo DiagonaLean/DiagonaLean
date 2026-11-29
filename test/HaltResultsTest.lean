@@ -8,8 +8,8 @@ import DiagonaLean
 /-! # Tests of `halt_results`
 
 Tests of `halt_results` on the library's halting reductions: the statements of the three
-theorems, every form of the command, and the sources it must reject. Run by CI as
-`lake env lean scripts/HaltResultsTest.lean`. -/
+theorems, every form of the command, and the sources it must reject. Run by `lake test`, or
+alone by `lake env lean test/HaltResultsTest.lean`. -/
 
 open DiagonaLean DiagonaLean.PCP DiagonaLean.Foundations.Computability
   DiagonaLean.Foundations.Grammar DiagonaLean.GrammarMem DiagonaLean.Synthetic.Definitions

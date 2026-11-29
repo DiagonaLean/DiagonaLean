@@ -5,7 +5,7 @@
 #
 # 1. Style, before building: every line *added* since REF (default: the merge base with
 #    origin/main) in a `.lean` file is at most 100 characters. Only added lines are checked, since
-#    some existing files have longer lines, and `scripts/*Test.lean` is skipped, since its expected
+#    some existing files have longer lines, and `test/` is skipped, since its expected
 #    outputs (`#guard_msgs`) must match messages exactly.
 # 2. `lake build`, once. A Lean warning (one with a file position) fails it, as in CI.
 # 3. The checks listed in `scripts/checks.txt`, in parallel (N at a time, default 4), and
@@ -48,7 +48,7 @@ for raw in sys.stdin:
     raw = raw.rstrip("\n")
     if raw.startswith("+++ "):
         path = raw[6:] if raw.startswith("+++ b/") else None
-        if path and re.fullmatch(r"scripts/.*Test\.lean", path):
+        if path and re.fullmatch(r"test/.*\.lean", path):
             path = None
     elif raw.startswith("@@"):
         line = int(re.search(r"\+(\d+)", raw).group(1))

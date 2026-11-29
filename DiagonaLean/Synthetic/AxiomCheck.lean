@@ -23,7 +23,7 @@ the declarations of those files only: a declaration elsewhere that uses one of t
 `sorry` in a synthetic reduction, wherever it is.
 
 `scripts/CheckAxioms.lean` runs the check over the library in CI, and
-`scripts/CheckAxiomsTest.lean` tests it.
+`test/CheckAxiomsTest.lean` tests it.
 
 ## Main declarations
 

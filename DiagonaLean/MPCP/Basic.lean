@@ -15,7 +15,7 @@ MPCP serves as the intermediate step in the reduction chain `Halt ⪯_s MPCP ⪯
 
 The problem is `Solvable c P`, curried; `DecisionProblem` is the same problem on an instance
 `(c, P)`. To audit the definition, read `Solvable` and `decisionProblem_mk`, which is pinned in
-`scripts/HeadlineTest.lean`.
+`test/HeadlineTest.lean`.
 
 ## References
 
