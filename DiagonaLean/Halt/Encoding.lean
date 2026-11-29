@@ -71,8 +71,8 @@ private theorem decodeNat_encodeNat (n : ℕ) : decodeNat (encodeNat n) = some n
 
 /-- Encodes a pair of binary strings as a single string, separating them with `[true, true]`.
 The pair is recovered from the string when `a` has no `true` bits, which `decodePair` assumes
-(`encodePair_injective`), or when `a` is self-delimiting, as the code `encodeBoolTM tm` of a
-machine is (`encodePair_encodeBoolTM_inj`). -/
+(`encodePair_injective`), or when both first components are machine codes `encodeBoolTM tm`
+(`encodePair_encodeBoolTM_inj`). -/
 def encodePair (a b : List Bool) : List Bool :=
   a ++ [true, true] ++ b
 
@@ -553,8 +553,8 @@ theorem skipTr_encodeBoolTr (tm : EncodableTM Bool) (ts : List (BoolTransData tm
           exact ih
 
 /-- Skips the code of a machine, as written by `encodeBoolTMData`, off the front of a binary
-string and returns the remaining string. It reads the header fields and the transition count
-`n`, then skips `n` transitions, so it does not depend on the machine's state type. -/
+string and returns the remaining string. It reads the initial-state field and the transition
+count `n`, then skips `n` transitions, so it does not depend on the machine's state type. -/
 def skipCode (l : List Bool) : Option (List Bool) := do
   let (_, l) ← readField l
   match l with
