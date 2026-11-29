@@ -3,7 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 ```
 # `KAComm.LangEqBool.Reductions`: Equality on `L Σ̈` over `{0, 1}` Reductions
-1. [`Halt ⪯_s ¬LangEqBool`](#halt-ₘ-langeqbool)
+1. [`Halt ⪯_s ¬LangEqBool`](#halt-_s-langeqbool)
 
 ## `Halt ⪯_s ¬LangEqBool`
 `haltEqRedB` replaces each letter `n` of the equality `haltEqRed (M, w)` of `LangEq` by the word `1ⁿ0` (`sbI`, `KAComm/KleeneAlgebra/BinarySubst.lean`). An injective substitution preserves and reflects language equality (`pl_sb_eq_iff`).

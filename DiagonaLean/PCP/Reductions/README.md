@@ -3,8 +3,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Akhilesh Balaji
 ```
 # `PCP.Reductions`: Post's Correspondence Problem Reductions
-1. [`MPCP ⪯_s PCP`](#mpcp-ₘ-pcp)
-2. [`Halt ⪯_s PCP`](#halt-ₘ-pcp)
+1. [`MPCP ⪯_s PCP`](#mpcp-_s-pcp)
+2. [`Halt ⪯_s PCP`](#halt-_s-pcp)
 
 ## `MPCP ⪯_s PCP`
 Given an MPCP instance `(c, R)` (a distinguished tile `c` and a stack `R`), we construct a PCP instance `mpcpToPcp c R` such that `MPCP.Solvable c R ↔ PCP.DecisionProblem (mpcpToPcp c R)` (`mpcp_iff_pcp`). `mpcp_reducesto_pcp_spec` restates it as the many-one reduction `MPCP.DecisionProblem ⪯_s[fun x => mpcpToPcp x.1 x.2] PCP.DecisionProblem` on pairs `(c, R)`.
