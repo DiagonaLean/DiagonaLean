@@ -1,0 +1,23 @@
+name: New problem
+description: Propose an undecidable problem to formalise.
+labels: [feat]
+body:
+  - type: textarea
+    id: statement
+    attributes:
+      label: Problem
+      description: The decision problem, its instances and when an instance is a yes-instance.
+    validations:
+      required: true
+  - type: textarea
+    id: reduction
+    attributes:
+      label: Reduction
+      description: The problem the reduction starts from (halting, PCP, ...) and an outline of it.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Papers or books with the proof, with the theorem number.
