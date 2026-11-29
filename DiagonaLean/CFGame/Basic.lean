@@ -22,7 +22,7 @@ Juliet must move at least once: the word itself does not count, even when it is 
 Renaming letters injectively does not change the winner (`wins_map_iff`).
 
 To audit the definition, read `Reach`, `Wins` and `decisionProblem_mk`; the last is pinned in
-`scripts/HeadlineTest.lean`.
+`test/HeadlineTest.lean`.
 
 ## Main definitions
 

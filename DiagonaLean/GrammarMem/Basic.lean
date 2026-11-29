@@ -20,7 +20,7 @@ The membership problem asks whether a word belongs to the language (`DecisionPro
 `EmptyWordProblem` is the special case of the empty word.
 
 To audit the definition, read `GrammarCode.language` and `decisionProblem_mk` (membership
-`w ∈ g.language`), which is pinned in `scripts/HeadlineTest.lean`.
+`w ∈ g.language`), which is pinned in `test/HeadlineTest.lean`.
 
 ## References
 

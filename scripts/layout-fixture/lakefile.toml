@@ -1,0 +1,5 @@
+# The test library lists `Listed` but not `Unlisted`.
+[[lean_lib]]
+name = "DiagonaLeanTest"
+srcDir = "test"
+roots = ["Listed"]

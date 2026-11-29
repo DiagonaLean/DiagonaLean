@@ -7,8 +7,8 @@ import DiagonaLean
 
 /-! # Tests of `derive_primcodable` and `primrec_rec` on inductive types
 
-Run by CI: `derive_primcodable` and `primrec_rec` on inductive types, including
-paramorphisms. Split from `scripts/FunPropTest.lean` (2026-11-26) so that CI can run the slow
+Run by `lake test`: `derive_primcodable` and `primrec_rec` on inductive types, including
+paramorphisms. Split from `test/FunPropTest.lean` (2026-11-26) so that CI can run the slow
 sections in parallel; the sections do not depend on each other. -/
 
 open DiagonaLean.Foundations.Computability

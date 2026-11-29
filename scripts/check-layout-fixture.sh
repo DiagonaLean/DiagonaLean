@@ -7,6 +7,7 @@ out=$(lake env lean --run scripts/CheckLayout.lean scripts/layout-fixture) &&
   { echo "the layout check accepted the fixture"; exit 1; }
 for expected in \
     "DiagonaLean.Orphan is not imported by DiagonaLean.lean" \
+    "test/Unlisted.lean is not a root of DiagonaLeanTest" \
     "DiagonaLean/Bad/Basic.lean: does not start with the license header" \
     "DiagonaLean/Bad/Basic.lean: has no module docstring starting with a title" \
     "DiagonaLean/Bad: has no Undecidable.lean" \
@@ -17,6 +18,6 @@ for expected in \
     "DiagonaLean/KAComm/Sub: has no README.md"; do
   grep -qF "$expected" <<< "$out" || { echo "not reported: $expected"; exit 1; }
 done
-if grep -q "Good" <<< "$out"; then
-  echo "reported the well-formed folder Good/:"; echo "$out"; exit 1
+if grep -q "Good\|test/Listed.lean" <<< "$out"; then
+  echo "reported the well-formed folder Good/ or the listed test:"; echo "$out"; exit 1
 fi

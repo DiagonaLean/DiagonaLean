@@ -2,9 +2,33 @@ name = "DiagonaLean"
 version = "0.1.0"
 defaultTargets = ["DiagonaLean"]
 lintDriver = "batteries/runLinter"
+# `lake test` builds the library `DiagonaLeanTest`, so it elaborates every file of `test/`.
+testDriver = "DiagonaLeanTest"
 
 [[lean_lib]]
 name = "DiagonaLean"
+
+# The tests. A new file in `test/` is added to `roots`; `scripts/CheckLayout.lean` checks this.
+[[lean_lib]]
+name = "DiagonaLeanTest"
+srcDir = "test"
+# Without Mathlib's linters: expected messages (`#guard_msgs`) have long lines, and the cheating
+# cases of the checkers' tests use `native_decide`.
+leanOptions = { weak.linter.mathlibStandardSet = false }
+roots = [
+  "CheckAxiomsTest",
+  "CheckMetaprogramsTest",
+  "CheckReductionsTest",
+  "FunPropDeriveTest",
+  "FunPropNestedTest",
+  "FunPropTest",
+  "HaltResultsTest",
+  "HeadlineTest",
+  "ReduceFromTest",
+  "ReservedWordsTest",
+  "UndecFromTest",
+  "UpgradeTest",
+]
 
 [[require]]
 name = "cslib"
