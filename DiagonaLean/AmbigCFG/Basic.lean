@@ -31,14 +31,18 @@ variable {T : Type u}
 mutual
   /-- A parse tree for the grammar `G` rooted at the nonterminal `n`. -/
   inductive ParseTree (G : ContextFreeGrammar T) : G.NT → Type u
+    /-- A tree whose root applies the rule `r` of `G` to the forest `children` of its output. -/
     | node (r : ContextFreeRule T G.NT) (hr : r ∈ G.rules) (children : Forest G r.output) :
         ParseTree G r.input
 
   /-- A sequence of subtrees corresponding to the symbol list `ss`. Terminals are stored
     directly. -/
   inductive Forest (G : ContextFreeGrammar T) : List (Symbol T G.NT) → Type u
+    /-- The empty forest, for the empty symbol list. -/
     | nil : Forest G []
+    /-- The terminal `t` followed by the forest `rest`. -/
     | consT (t : T) (rest : Forest G ss) : Forest G (Symbol.terminal t :: ss)
+    /-- A parse tree `tree` for the nonterminal `n` followed by the forest `rest`. -/
     | consN {n : G.NT} (tree : ParseTree G n) (rest : Forest G ss) :
         Forest G (Symbol.nonterminal n :: ss)
 end

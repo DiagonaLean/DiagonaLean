@@ -123,7 +123,11 @@ namespace DiagonaLean.Foundations.Computability.ReduceFrom
 open Lean Meta Elab Tactic
 
 /-- Whether a reduction is synthetic or proved. -/
-inductive Layer | synth | proved
+inductive Layer
+  /-- A synthetic reduction (`SynthReduction`). -/
+  | synth
+  /-- A proved reduction (`ComputableReduction`). -/
+  | proved
   deriving BEq
 
 /-- The layer of a reduction, from its type. -/
@@ -134,7 +138,17 @@ def layerOf? (ty : Expr) : MetaM (Option Layer) := do
   return none
 
 /-- The shapes of goal `reduce_from` accepts. -/
-inductive Goal | synth | proved | hard | notComputable | notMachine
+inductive Goal
+  /-- `SynthHaltReduction q`. -/
+  | synth
+  /-- `HaltReduction q`. -/
+  | proved
+  /-- `HaltHard q`. -/
+  | hard
+  /-- `¬ ComputablePred q`. -/
+  | notComputable
+  /-- `¬ MachineDecidable enc q`. -/
+  | notMachine
 
 /-- The shape of the goal, if `reduce_from` accepts it. -/
 def goalOf? (tgt : Expr) : MetaM (Option Goal) := do
@@ -167,7 +181,11 @@ def layerOfTerm (stx : Term) (role : String) : TacticM Layer := withoutModifying
 
 /-- The source of `reduce_from`: a reduction of one of the two layers, or a negative result
 `¬ ComputablePred p`. -/
-inductive Source | red (l : Layer) | neg
+inductive Source
+  /-- A reduction of the layer `l`. -/
+  | red (l : Layer)
+  /-- A negative result `¬ ComputablePred p`. -/
+  | neg
 
 /-- The source `stx`: a negative result `¬ ComputablePred p`, or a reduction (as `layerOfTerm`). -/
 def sourceOfTerm (stx : Term) : TacticM Source := withoutModifyingState do
@@ -364,7 +382,14 @@ def checkLinkFunction (f : Term) : TacticM Unit := do
 (`open_`), the same with both problems unfolded (`unfold`), as a whole statement (`spec`), or as
 the two directions (`lemmas`). -/
 inductive LinkProof
-  | open_ | unfold | spec (s : Term) | lemmas (a b : Term)
+  /-- Left open, as the goals `forward` and `backward`. -/
+  | open_
+  /-- Left open, with both problems unfolded one step. -/
+  | unfold
+  /-- Given by the statement `s : p ⪯_s[f] q`. -/
+  | spec (s : Term)
+  /-- Given by the forward direction `a` and the backward direction `b`. -/
+  | lemmas (a b : Term)
 
 /-- One unfolding of the head definition of a problem applied to an instance, beta first; a problem
 that is an alias (`abbrev`) is unfolded through to its definition. Kept folded (with a message)
@@ -396,7 +421,9 @@ def unfoldSplitGoal (g : MVarId) (hyp : Name) : MetaM MVarId := g.withContext do
 /-- One link of a chain: a function with its correctness (`with f …`), or a bundled link
 (`via r`). -/
 inductive ChainLink
+  /-- The function `f`, with its correctness given as `how` (`with f …`). -/
   | fn (f : Term) (how : LinkProof)
+  /-- The bundled link `r` (`via r`). -/
   | via (r : Term)
 
 /-- The correctness of a link before the last must be given (`using`): the problem it reduces to
@@ -484,7 +511,13 @@ def runWithChain (h : Term) (links : List ChainLink) : TacticM Unit := withMainC
 def runWith (h f : Term) (how : LinkProof) : TacticM Unit := runWithChain h [.fn f how]
 
 /-- The kinds of source of a hard goal. -/
-inductive HardSource | red | hard | neg
+inductive HardSource
+  /-- A proved halting reduction. -/
+  | red
+  /-- The fact `HaltHard p`. -/
+  | hard
+  /-- A negative result `¬ ComputablePred p`. -/
+  | neg
 
 /-- The kind of the source `stx` of a hard goal: a proved halting reduction, the fact `HaltHard p`,
 or a negative result `¬ ComputablePred p`. A synthetic halting reduction is an error. -/

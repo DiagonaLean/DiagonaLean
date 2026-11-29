@@ -45,7 +45,10 @@ namespace DiagonaLean.MatrixGame
 /-- `ForceZero G p`: Eve can force zero from `p`, inductively. Either `p` is zero, or Eve has a move
 `a` after which she can force zero from `p * a * b` for every reply `b` of Adam. -/
 inductive ForceZero (G : Arena) : Position → Prop where
+  /-- Zero is in the attractor. -/
   | target : ForceZero G 0
+  /-- `p` is in the attractor if Eve has a move `a` such that every reply `b` of Adam leads to
+  `p * a * b` in the attractor. -/
   | move {p : Position} (a : Position) (ha : a ∈ G.1)
       (next : ∀ b ∈ G.2, ForceZero G (p * a * b)) : ForceZero G p
 

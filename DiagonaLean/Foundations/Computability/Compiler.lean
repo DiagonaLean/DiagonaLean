@@ -23,7 +23,18 @@ namespace DiagonaLean.Foundations.Computability
 
 /-- The states of the cleanup stage. -/
 inductive CS where
-  | s0 | lft | toD | toR | trim | home
+  /-- Entering the stage: stepping left, keeping the current cell. -/
+  | s0
+  /-- Erasing cells leftward up to the first blank. -/
+  | lft
+  /-- Moving right over blanks to the first cell of the data. -/
+  | toD
+  /-- Moving right to the end of the data. -/
+  | toR
+  /-- Erasing the stray `some false` cells at the right end, back to the last `true`. -/
+  | trim
+  /-- Moving left back to the first cell of the data. -/
+  | home
   deriving DecidableEq
 
 /-- `CS` is finite. -/
