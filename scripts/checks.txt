@@ -1,0 +1,44 @@
+# The checks that CI runs after `lake build` and `lake lint`, read by `scripts/ci-local.sh`.
+# One check per line: a name, then the command, run from the repository root with `bash -c`.
+# A check fails when its command exits nonzero. Lines starting with `#` describe the next check.
+
+# Every reduction is a compiled definition.
+reductions                lake env lean scripts/CheckReductions.lean
+# The reduction checker rejects classical witnesses.
+reductions-test           lake env lean scripts/CheckReductionsTest.lean
+# `undec from` finds and composes reduction paths.
+undec-from-test           lake env lean scripts/UndecFromTest.lean
+# The declarations tagged for `undec from` are well formed.
+undec-tags                lake env lean scripts/CheckUndecTags.lean
+# The examples elaborate.
+palindrome-example        lake env lean examples/PalindromeGrammar.lean
+game-example              lake env lean examples/GameReductions.lean
+automation-example        lake env lean examples/Automation.lean
+# `fun_prop` proves `Primrec` and `Computable` goals.
+fun-prop-test             lake env lean scripts/FunPropTest.lean
+# `derive_primcodable` and `primrec_rec` handle inductive types.
+fun-prop-derive-test      lake env lean scripts/FunPropDeriveTest.lean
+# `derive_primcodable` and `primrec_rec` handle nested types.
+fun-prop-nested-test      lake env lean scripts/FunPropNestedTest.lean
+# `reduce_from` composes reductions in both layers.
+reduce-from-test          lake env lean scripts/ReduceFromTest.lean
+# `upgrade` makes a synthetic halting reduction proved.
+upgrade-test              lake env lean scripts/UpgradeTest.lean
+# `halt_results` states the consequences of a halting reduction.
+halt-results-test         lake env lean scripts/HaltResultsTest.lean
+# The library makes no new keyword by accident.
+reserved-words-test       lake env lean scripts/ReservedWordsTest.lean
+# The headline results keep their statements.
+headline-test             lake env lean scripts/HeadlineTest.lean
+# Every declaration uses only the standard axioms.
+axioms                    lake env lean --run scripts/CheckAxioms.lean
+axioms-test               lake env lean scripts/CheckAxiomsTest.lean
+# No metaprogram changes the environment.
+metaprograms              lake env lean --run scripts/CheckMetaprograms.lean
+# The metaprogram check rejects an injected reduction.
+metaprograms-fixture      scripts/check-metaprogram-fixture.sh
+metaprograms-test         lake env lean scripts/CheckMetaprogramsTest.lean
+# `Foundations` depends on no problem folder.
+layering                  lake env lean --run scripts/CheckLayering.lean
+# The layering check rejects a hidden dependency.
+layering-fixture          scripts/check-layering-fixture.sh
