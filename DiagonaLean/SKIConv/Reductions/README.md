@@ -3,7 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 ```
 # `SKIConv.Reductions`: Convertibility of SKI Terms Reductions
-1. [`Halt ⪯_s SKIConv`](#halt-ₘ-skiconv)
+1. [`Halt ⪯_s SKIConv`](#halt-_s-skiconv)
 
 ## `Halt ⪯_s SKIConv`
 Fix a universal code `u` and its SKI translation `U = u.toSKI` (Cslib's `Nat.Partrec.Code.toSKI_correct`). For a program `c` and input `n`, the instance `inst U c n = U ⬝ toChurch ⟪c, n⟫ ⬝ (K ⬝ FF) ⬝ TT` reduces to `FF` when `c` outputs `1` on `n`, and to `TT` when `c` outputs `0`. `TT` and `FF` are not convertible (Cslib's `TF_nequiv`).

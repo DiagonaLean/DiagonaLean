@@ -3,7 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 ```
 # `CM2.Reductions`: Halting of Two-Counter Machines Reductions
-1. [`ListHalt ⪯_s CM2`](#listhalt-ₘ-cm2)
+1. [`ListHalt ⪯_s CM2`](#listhalt-_s-cm2)
 
 ## `ListHalt ⪯_s CM2`
 An instance of `ListHalt` (`Foundations/Computability/ListHalt.lean`) is a program `p` of a list machine on numeric states, a start state `q` and a tape. A configuration of the list machine is a state, the head cell `c`, and the stacks `l` and `r` of cells left and right of the head. `val cs l` is the number of the stack `l` in base `cs.length + 1`, where `cs` lists the tape symbols and the digit of a symbol is its position in `cs` plus one. The counters of a configuration are `(2 ^ val cs l * 3 ^ val cs r, 0)` (`counters`).

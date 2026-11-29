@@ -3,7 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Claude Sonnet 4.6, Akhilesh Balaji
 ```
 # `MatMort.Reductions`: The `3 × 3` Matrix Mortality Problem
-1. [`PCP ⪯_s MatMort`](#pcp-ₘ-matmort)
+1. [`PCP ⪯_s MatMort`](#pcp-_s-matmort)
 
 ## `PCP ⪯_s MatMort`
 Given a PCP instance `K : Stack S23` (tiles over `{2, 3} = Fin 2`), define the matrix set

@@ -3,7 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Claude Sonnet 4.6, Akhilesh Balaji
 ```
 # `EmpCFG.Reductions`: Deciding the Emptiness of the Intersection of CFGs
-1. [`PCP ⪯_s EmpCFG`](#pcp-ₘ-empcfg)
+1. [`PCP ⪯_s EmpCFG`](#pcp-_s-empcfg)
 
 ## `PCP ⪯_s EmpCFG`
 Given a PCP instance `P : Stack α`, construct two single-nonterminal grammars `topCFG P` and `botCFG P` over the terminal alphabet `α ⊕ Tile α`, where `α`-symbols sit on the `.inl` side and tile markers on the `.inr` side.

@@ -3,7 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 ```
 # `SemiThue.Reductions`: The Word Problem for String Rewriting Systems Reductions
-1. [`Halt ⪯_s SemiThue`](#halt-ₘ-semithue)
+1. [`Halt ⪯_s SemiThue`](#halt-_s-semithue)
 
 ## `Halt ⪯_s SemiThue`
 The transition tiles of the MPCP reduction (`MPCP/Reductions/Halt_to_MPCP.lean`) pair a window of a configuration with its successor; read as rules `top → bot`, they rewrite the configuration string `# … q a … #` (`block`) one machine step at a time. With the absorb tiles (`a h⊥ → h⊥`, `h⊥ a → h⊥`), which let the halting marker swallow the tape around it, and a final rule `# h⊥ # → []`, they form the string rewriting system `tmRules tm`. For a machine that never writes a blank and never moves left at the left end, `tm` halts on `w` iff `block (initCfg w)` rewrites to the empty string (`halt_iff_derives`).
