@@ -40,3 +40,5 @@ text                      lake env lean --run scripts/CheckText.lean
 text-fixture              scripts/check-text-fixture.sh
 # The pull request title check (`.github/workflows/pr_title.yml`) accepts the commit format only.
 pr-title-test             scripts/check-pr-title-test.sh
+# The build-time report reads Lake's job lines and reports only modules that got much slower.
+build-times-test          scripts/build-times-test.sh

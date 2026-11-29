@@ -15,6 +15,8 @@ Pull requests are merged by squashing, so the title becomes the commit message o
 
 A pull request fills in the checklist of `.github/pull_request_template.md`. It merges into `main` once one maintainer other than its author approves it (`.github/CODEOWNERS` asks the maintainers for review) and the checks `build` and `pr-title` pass on a branch that is up to date with `main`; GitHub then deletes the branch. These settings are kept in `.github/rulesets/main.json`, and `scripts/repo-settings.sh check` reports where GitHub differs from them; a change to them is made by a pull request, and a maintainer then runs `scripts/repo-settings.sh apply`, once the workflows of the required checks are on `main`. The script also sets GitHub Pages to be built by GitHub Actions, for the API documentation.
 
+The `Build times` workflow (`.github/workflows/build_times.yml`) builds the library from scratch and records the time of each module (`scripts/build-times.py`). On `main` the times are kept as the artifact `build-times` for 90 days; on a pull request the run's summary lists the modules at least 1.5 times and 10 seconds slower than on the last run on `main`. It is a report and never fails, since build times on CI runners vary.
+
 ## Types
 
 | Type | When to use |
