@@ -1,0 +1,24 @@
+name: Bug
+description: A proof, a check, a tactic or the build fails or behaves wrongly.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: The command or file, and the error message or the wrong behaviour.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: The commit of `main` or the branch where it happens (`git rev-parse HEAD`).
+    validations:
+      required: true
