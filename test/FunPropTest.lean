@@ -7,10 +7,10 @@ import DiagonaLean
 
 /-! # Tests of `fun_prop` on `Primrec` and `Computable` goals
 
-Run by CI: `fun_prop` proves `Primrec` and `Computable` goals. The `derive_primcodable` tests
-are in `scripts/FunPropDeriveTest.lean` and the nested types in `scripts/FunPropNestedTest.lean`,
-so that CI runs the three files in parallel.
-See `DiagonaLean.Foundations.Computability.Prim` for the setup. -/
+Run by `lake test`: `fun_prop` proves `Primrec` and `Computable` goals. The `derive_primcodable`
+tests are in `test/FunPropDeriveTest.lean` and the nested types in `test/FunPropNestedTest.lean`,
+so that CI runs the three files in parallel. See `DiagonaLean.Foundations.Computability.Prim` for
+the setup. -/
 
 open DiagonaLean.Foundations.Computability
 

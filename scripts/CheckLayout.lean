@@ -13,7 +13,10 @@ about files rather than declarations:
 
 * every module under `ROOT/DiagonaLean/` is imported by `ROOT/DiagonaLean.lean`, since the other
   checks only see modules that the root imports (`notImportedAllowed` lists the exceptions);
-* every Lean file of the library, `scripts/` and `examples/` starts with the license header;
+* every file of `ROOT/test/` is a root of the test library in `ROOT/lakefile.toml`, so that
+  `lake test` runs it;
+* every Lean file of the library, `scripts/`, `examples/` and `test/` starts with the license
+  header;
 * every such file has a module docstring whose first line is a Markdown title (`# Title`);
 * every problem folder has `Basic.lean`, `Undecidable.lean` and `README.md`, and, except `Halt`, a
   `Reductions/` folder holding `README.md` and files `Y_to_X.lean` with `X` starting with the
@@ -61,13 +64,14 @@ def leanFilesIn (dir : FilePath) : IO (Array FilePath) := do
   return (entries.map (·.path)).filter (·.extension == some "lean")
 
 /-- The `.lean` files whose header and module docstring are checked: the library, the root module,
-and the files directly in `scripts/` and `examples/` (the fixtures are left out). -/
+and the files directly in `scripts/`, `examples/` and `test/` (the fixtures are left out). -/
 def checkedFiles (root : FilePath) : IO (Array FilePath) := do
   let lib ← (root / "DiagonaLean").walkDir
   let mut files := lib.filter (·.extension == some "lean")
   if ← (root / "DiagonaLean.lean").pathExists then
     files := files.push (root / "DiagonaLean.lean")
-  files := files ++ (← leanFilesIn (root / "scripts")) ++ (← leanFilesIn (root / "examples"))
+  for dir in ["scripts", "examples", "test"] do
+    files := files ++ (← leanFilesIn (root / dir))
   return files.qsort (·.toString < ·.toString)
 
 /-- The modules imported by the file at `path`. Fails if the header does not parse. -/
@@ -87,6 +91,18 @@ def notImported (root : FilePath) : IO (Array String) := do
   let missing := mods.filter fun m => !imported.contains m && !notImportedAllowed.contains m
   return (missing.qsort (·.toString < ·.toString)).map fun m =>
     s!"{m} is not imported by DiagonaLean.lean"
+
+/-- The files of `test/` whose module name does not occur quoted, as a root of the test library,
+in `lakefile.toml`. -/
+def testsNotRun (root : FilePath) : IO (Array String) := do
+  let tests ← leanFilesIn (root / "test")
+  if tests.isEmpty then return #[]
+  let lakefile ← IO.FS.readFile (root / "lakefile.toml")
+  let missing := tests.filter fun t =>
+    (lakefile.splitOn s!"\"{t.fileStem.getD ""}\"").length ≤ 1
+  return (missing.qsort (·.toString < ·.toString)).map fun t =>
+    s!"{relativeTo root t} is not a root of DiagonaLeanTest in lakefile.toml, so `lake test` \
+      skips it"
 
 /-- Whether the lines of a file start with the license header. -/
 def hasHeader (lines : List String) : Bool :=
@@ -162,6 +178,7 @@ def problemFolders (root : FilePath) : IO (Array FilePath) := do
 def main (args : List String) : IO UInt32 := do
   let root : FilePath := args.headD "."
   let mut errors ← notImported root
+  errors := errors ++ (← testsNotRun root)
   let files ← checkedFiles root
   for path in files do
     errors := errors ++ (← fileErrors root path)

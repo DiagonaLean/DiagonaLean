@@ -8,7 +8,7 @@ import DiagonaLean.Synthetic.MetaprogramCheck
 
 /-! # Tests for the metaprogram check
 
-Run by CI with `lake env lean scripts/CheckMetaprogramsTest.lean`. Each test runs
+Run by `lake test`, or alone by `lake env lean test/CheckMetaprogramsTest.lean`. Each test runs
 `violationsInSource` on a small source text, as the file `T.lean` unless stated, and compares its
 report lines with `#guard_msgs`. The sources are only parsed, never elaborated, so the forbidden
 commands in them do not run.

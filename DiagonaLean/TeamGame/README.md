@@ -6,7 +6,7 @@ Authors: Aalok Thakkar, Claude Opus
 ## Problem Statement
 A team game over a type `α` is a finite game graph: an initial position, a list of actions, edges `(v, a₀, a₁, v')` labelled by a pair of actions, one per player, an observation of each position for each player, and a list of goal positions (`Game`); positions, actions and observations all live in `α`, and the reductions use `α = ℕ`. In each round both players choose an action at the same time and Nature picks any successor along an edge labelled with the pair. The first listed observation of a position counts, and an unlisted position gets the default observation `d`. A strategy of player `i` maps the list of its observations of the positions so far, the current one included, to an action (`IsPlay`), and must choose listed actions (`Legal`). The reachability problem asks whether the two players have such strategies that make every play visit a goal position (`DecisionProblem` in `Basic.lean`); the safety problem asks whether they have strategies such that no play visits one, the goal positions being the bad ones (`DecisionProblemSafety`). A play cannot continue from a position with no edge for the chosen actions, so a dead end counts for the team; the games built by the reduction have no dead ends.
 
-To audit the definitions, read `Game`, `IsPlay`, `Legal`, `decisionProblem_mk` and `decisionProblemSafety_mk` in `Basic.lean`; the last two are pinned in `scripts/HeadlineTest.lean`.
+To audit the definitions, read `Game`, `IsPlay`, `Legal`, `decisionProblem_mk` and `decisionProblemSafety_mk` in `Basic.lean`; the last two are pinned in `test/HeadlineTest.lean`.
 
 ## Layout
 * `Basic.lean`: games, plays, legal strategies, and the two problems (`TeamWinsReach`, `TeamWinsSafety`).

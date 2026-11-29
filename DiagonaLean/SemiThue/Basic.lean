@@ -23,7 +23,7 @@ companions state them curried, by `Iff.rfl`. The answer depends only on the set 
 (`wordProblem_congr`).
 
 To audit the definition, read `WordProblem`, `decisionProblem_mk` and `wordProblem_iff`, which
-states the word problem in Mathlib's terms; all are pinned in `scripts/HeadlineTest.lean`.
+states the word problem in Mathlib's terms; all are pinned in `test/HeadlineTest.lean`.
 
 ## Main definitions
 

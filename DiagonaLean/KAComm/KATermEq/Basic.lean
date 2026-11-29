@@ -15,7 +15,7 @@ provably equal in Kleene algebra with these commutations (`RExp.KAEquiv DComm`),
 `K Σ̈` for `Σ = ℕ`. `KATermEqProblem` names it.
 
 To audit the definition, read `decisionProblem_mk`: the problem on a pair `(e, f)` in its curried
-form. It is pinned in `scripts/HeadlineTest.lean`.
+form. It is pinned in `test/HeadlineTest.lean`.
 
 ## References
 

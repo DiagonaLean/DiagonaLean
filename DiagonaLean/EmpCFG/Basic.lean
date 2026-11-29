@@ -19,7 +19,7 @@ This is one of the standard problems shown undecidable by reduction from PCP
 (see [HopcroftMotwaniUllman2006] Theorem 9.22).
 
 To audit the definition, read `IntersectionNonempty` and `decisionProblem_mk`, which is pinned in
-`scripts/HeadlineTest.lean`.
+`test/HeadlineTest.lean`.
 
 ## References
 

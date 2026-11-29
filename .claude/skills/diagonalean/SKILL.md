@@ -99,7 +99,7 @@ the context (where), and the closure (what the question asks).
   that unfolds the problem (tested 2026-11-27).
 * A transparency theorem states the curried problem in upstream terms, by `Iff.rfl`
   (`wordProblem_iff`, `convertible_iff`). Pin it and `decisionProblem_mk` in
-  `scripts/HeadlineTest.lean`, generated from the compiled types; the module docstring names them as
+  `test/HeadlineTest.lean`, generated from the compiled types; the module docstring names them as
   the way to audit the definition.
 * **Results are stated on the one-argument problem only.** A partially applied curried problem
   type-checks as a different, weaker claim: `Undecidable (DecisionProblem x)` for a curried
@@ -118,7 +118,7 @@ the context (where), and the closure (what the question asks).
 
 1. **The problem.** `X/Basic.lean`, following §2: the curried problem first, then the one-argument
    predicate `X.DecisionProblem : Inst → Prop` in one line, with `decisionProblem_mk` and the
-   transparency theorem pinned in `scripts/HeadlineTest.lean`. Never write `fun x => … x.1 x.2` at
+   transparency theorem pinned in `test/HeadlineTest.lean`. Never write `fun x => … x.1 x.2` at
    use sites.
 2. **The link.** `X/Reductions/Src_to_X.lean`:
    * the function, a `def` (not an `abbrev`, see §6), e.g. `srcToX`;
@@ -182,8 +182,8 @@ Three limits:
 around it silently.** A hand-written proof hides the gap, and the next problem hits it again. The
 tactics are tested by being used: two bugs of `reduce_from` were found that way on 2026-11-27 (a
 problem as the source of one link on a proved goal; an `Undecidable p` source). The fix comes
-with a regression test (`scripts/ReduceFromTest.lean`, `UndecFromTest.lean`); for `fun_prop`, the
-missing lemma goes in the matching `*Prim.lean` with a test in `scripts/FunPropTest.lean`.
+with a regression test (`test/ReduceFromTest.lean`, `UndecFromTest.lean`); for `fun_prop`, the
+missing lemma goes in the matching `*Prim.lean` with a test in `test/FunPropTest.lean`.
 
 * **`reduce_from h via r`** reads the goal to choose the layer. It leaves `Computable r.f` (when it
   upgrades a synthetic link) and `Computable enc` only if `assumption` and `fun_prop` fail. Before
@@ -259,7 +259,7 @@ missing lemma goes in the matching `*Prim.lean` with a test in `scripts/FunPropT
   before trying a lemma, and it unfolds reducible definitions. Coverage: `Prim.lean` (lists,
   options, `ℕ`, `Bool`, folds, `Nat.iterate`), `IntPrim.lean`, `MatrixPrim.lean`, `FinsetPrim.lean`.
   When it fails, its message names the operation without a lemma; add the lemma in compositional
-  form to the matching `*Prim.lean` file, with a test in `scripts/FunPropTest.lean`.
+  form to the matching `*Prim.lean` file, with a test in `test/FunPropTest.lean`.
 * **`derive_primrec f [instances]`** is a command: it states the uncurried
   `Primrec fun x : A × B => f x.1 x.2`, proves it by `unfold f; fun_prop`, and registers `f_prim`
   with `@[fun_prop]`. Derive the helpers first (the definitions `f` calls), then `f`.
@@ -344,7 +344,7 @@ end DiagonaLean.X
   (`not_computablePred_pcp` and the like) were deleted, not aliased; do not add new ones.
 
 The generated docstrings are generic. Put the citation for the result on the `HaltReduction`
-`def`. Tests: `scripts/HaltResultsTest.lean`.
+`def`. Tests: `test/HaltResultsTest.lean`.
 
 ## 5. Compliance: what the checks reject
 
@@ -359,7 +359,7 @@ mean something:
 * no existence claims about synthetic reductions, no reductions wrapped in another type;
 * every module imported from `DiagonaLean.lean`;
 * a new reduction structure or relation registered in `reductionStructs` / `reductionRelations`
-  (`⪯_s[f]` is there, `⪯[f]` must not be), with a cheating case in `scripts/CheckReductionsTest.lean`;
+  (`⪯_s[f]` is there, `⪯[f]` must not be), with a cheating case in `test/CheckReductionsTest.lean`;
 * every declaration depends only on `propext`, `Classical.choice`, `Quot.sound`
   (`scripts/CheckAxioms.lean`): no `axiom`, `sorry` or `native_decide`, in the proved layer too.
   A work-in-progress file may use `sorry` only if listed in `sorryAllowances`
@@ -406,7 +406,7 @@ When wrapping prose, never split a backticked code span across lines.
 
 ## 7. Checking, economically
 
-* While editing: `lake build <Module>` for the file at hand; `lake env lean scripts/XTest.lean`
+* While editing: `lake build <Module>` for the file at hand; `lake env lean test/XTest.lean`
   for a test file.
 * Before committing a batch: `scripts/ci-local.sh` (about 4 minutes; build, metaprogram and
   layering checks, lint, `fun_prop` tests, `#check_reductions` and its tests).

@@ -20,7 +20,7 @@ play avoid the bad positions (`TeamWinsSafety`, `DecisionProblemSafety`). Strate
 listed actions (`Legal`). Positions, actions and observations are all of one type `α`.
 
 To audit the definitions, read `IsPlay`, `Legal`, `decisionProblem_mk` and
-`decisionProblemSafety_mk`; the last two are pinned in `scripts/HeadlineTest.lean`.
+`decisionProblemSafety_mk`; the last two are pinned in `test/HeadlineTest.lean`.
 
 ## Main definitions
 

@@ -12,7 +12,7 @@ Run by CI, after the library is built, as
 and defaults to the current directory. It checks the `.lean` files under `ROOT/DiagonaLean/` and
 `ROOT/DiagonaLean.lean`, parsing each in the environment of the built library; the rules and the
 allowlist are in `DiagonaLean.Synthetic.MetaprogramCheck`. The fixture
-`scripts/metaprogram-fixture` must be rejected, and `scripts/CheckMetaprogramsTest.lean` tests the
+`scripts/metaprogram-fixture` must be rejected, and `test/CheckMetaprogramsTest.lean` tests the
 parser-based checks on small inputs.
 -/
 

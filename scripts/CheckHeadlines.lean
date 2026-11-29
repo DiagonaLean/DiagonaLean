@@ -8,9 +8,9 @@ import Lean
 /-! # Checking that every headline result is pinned
 
 Run by CI as `lake env lean --run scripts/CheckHeadlines.lean [FILE]`, where `FILE` defaults to
-`scripts/HeadlineTest.lean`.
+`test/HeadlineTest.lean`.
 
-`scripts/HeadlineTest.lean` states the headline results with their exact statements, so that a
+`test/HeadlineTest.lean` states the headline results with their exact statements, so that a
 change that weakens one fails CI (CONTRIBUTING.md, convention 12). That only protects the results
 it lists, so this check fails when a headline result of the library is missing from `FILE`. A
 headline result is a theorem of the library that is
@@ -67,7 +67,7 @@ def unpinned (text : String) : MetaM (Array Name × Nat) := do
 /-- Checks the file given as the first argument, prints every headline result missing from it, and
 returns `1` if there is one. -/
 unsafe def main (args : List String) : IO UInt32 := do
-  let file : System.FilePath := args.headD "scripts/HeadlineTest.lean"
+  let file : System.FilePath := args.headD "test/HeadlineTest.lean"
   let text ← IO.FS.readFile file
   initSearchPath (← findSysroot)
   enableInitializersExecution
