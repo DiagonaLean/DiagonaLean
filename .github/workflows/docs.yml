@@ -1,0 +1,56 @@
+name: Docs
+
+# Builds the API documentation with doc-gen4 and publishes it to GitHub Pages. The website
+# (https://diagonalean.vercel.app) serves it under /docs/ through a rewrite in its vercel.json.
+# Mathlib's own pages are pruned from the output (scripts/prune-docs.py); links into them go to the
+# official Mathlib docs through a redirect in that same vercel.json.
+#
+# One-time setup: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # Installs the toolchain, fetches the Mathlib cache and builds the library, so that
+      # doc-gen4 only has to document it. Tests and the linter run in lean_action_ci.yml.
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+          test: false
+          lint: false
+
+      - name: Build the documentation
+        run: bash scripts/build-docs.sh --website-theme
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docbuild/.lake/build/doc
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
