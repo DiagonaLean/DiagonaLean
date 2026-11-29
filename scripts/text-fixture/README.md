@@ -12,6 +12,16 @@ Links to [a file](Doc.md), [a heading](Doc.md#a-heading), [its repeat](Doc.md#a-
 [a link in a fenced block](nowhere.md)
 ```
 
+A percent-encoded anchor, [as GitHub writes it](Doc.md#halt-%E2%82%98-y), and indexing in prose, xs[i][j], are valid too.
+
+````markdown
+```
+[a link in a longer fence, after a shorter one](nowhere.md)
+```
+````
+
 ## Broken
 
 Links to [a missing file](missing.md), [a missing heading](Doc.md#no-such-heading) and [an anchor with the symbol kept](Doc.md#halt-ₘ-x). A citation of [a missing entry][Unknown1999].
+
+After the longer fence, links are checked again: [a missing file](after-fence.md).

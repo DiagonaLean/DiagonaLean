@@ -53,19 +53,38 @@ def slug (text : String) : String :=
   String.ofList <| (text.trimAscii.toString.toList.filter (!isRemovedFromAnchor ·)).map fun c =>
     if c == ' ' then '-' else lowerForAnchor c
 
-/-- Whether `line` opens or closes a fenced code block. -/
-def isFence (line : String) : Bool :=
-  let t := line.trimAscii.toString
-  t.startsWith "```" || t.startsWith "~~~"
+/-- The fence of `line`, if it starts a fence: its character (`` ` `` or `~`), the length of its
+run (at least three), and whether only spaces follow the run. Up to three spaces may precede it. -/
+def fenceOf (line : String) : Option (Char × Nat × Bool) :=
+  let indent := line.toList.takeWhile (· == ' ')
+  let rest := line.toList.drop indent.length
+  match rest.head? with
+  | some c =>
+    let run := rest.takeWhile (· == c)
+    if indent.length ≤ 3 && (c == '`' || c == '~') && run.length ≥ 3 then
+      some (c, run.length, (rest.drop run.length).all (· == ' '))
+    else none
+  | none => none
+
+/-- Whether `line` closes a code block opened by the fence `opening`: a fence of the same character,
+at least as long, with nothing after it. -/
+def closes (opening : Char × Nat) (line : String) : Bool :=
+  match fenceOf line with
+  | some (c, n, bare) => c == opening.1 && n ≥ opening.2 && bare
+  | none => false
 
 /-- The lines of `text` outside fenced code blocks, numbered from `1`; fence lines are dropped. -/
 def linesOutsideFences (text : String) : List (Nat × String) :=
   let numbered := (text.splitOn "\n").zipIdx.map fun (l, i) => (i + 1, l)
-  let step := fun ((inFence, acc) : Bool × List (Nat × String)) ((i, l) : Nat × String) =>
-    if isFence l then (!inFence, acc)
-    else if inFence then (inFence, acc)
-    else (inFence, (i, l) :: acc)
-  (numbered.foldl step (false, [])).2.reverse
+  let step := fun ((fence, acc) : Option (Char × Nat) × List (Nat × String))
+      ((i, l) : Nat × String) =>
+    match fence with
+    | some f => (if closes f l then none else some f, acc)
+    | none =>
+      match fenceOf l with
+      | some (c, n, _) => (some (c, n), acc)
+      | none => (none, (i, l) :: acc)
+  (numbered.foldl step (none, [])).2.reverse
 
 /-- The text of the heading `line`, if it is an ATX heading `# ...` to `###### ...`. -/
 def headingText (line : String) : Option String :=
@@ -100,10 +119,30 @@ def isExternal (target : String) : Bool :=
 def relativeTo (root path : FilePath) : FilePath :=
   ⟨(path.toString.drop (root.toString.length + 1)).toString⟩
 
+/-- The value of the hexadecimal digit `c`, if it is one. -/
+def hexValue (c : Char) : Option Nat :=
+  if c.isDigit then some (c.toNat - '0'.toNat)
+  else if 'a' ≤ c.toLower && c.toLower ≤ 'f' then some (c.toLower.toNat - 'a'.toNat + 10)
+  else none
+
+/-- The UTF-8 bytes of `cs` with every `%XX` replaced by the byte it encodes. -/
+def percentBytes : List Char → List UInt8
+  | '%' :: h :: l :: rest =>
+    match hexValue h, hexValue l with
+    | some a, some b => (16 * a + b).toUInt8 :: percentBytes rest
+    | _, _ => '%'.toString.toUTF8.toList ++ percentBytes (h :: l :: rest)
+  | c :: rest => c.toString.toUTF8.toList ++ percentBytes rest
+  | [] => []
+
+/-- `s` with its percent-encoded bytes decoded, as GitHub decodes link targets, or `s` itself if
+the result is not UTF-8. -/
+def percentDecode (s : String) : String :=
+  (String.fromUTF8? ⟨(percentBytes s.toList).toArray⟩).getD s
+
 /-- The error of the link to `target` on line `i` of the Markdown file `file`, if it is broken. -/
 def linkError (root file : FilePath) (i : Nat) (target : String) : IO (Option String) := do
   if target.isEmpty || isExternal target then return none
-  let (path, anchor) := match target.splitOn "#" with
+  let (path, anchor) := match (percentDecode target).splitOn "#" with
     | [p] => (p, none)
     | p :: a => (p, some ("#".intercalate a))
     | [] => (target, none)
@@ -118,22 +157,44 @@ def linkError (root file : FilePath) (i : Nat) (target : String) : IO (Option St
     return some s!"{at_}: broken link `{target}`: no heading with anchor `{a}`"
   | none => return none
 
-/-- The keys `Key` of the citations `[text][Key]` in `line`, outside code spans. -/
+/-- The keys `Key` of the citations `[text][Key]` in `line`, outside code spans. A key has at least
+two characters and a letter, so indexing such as `xs[i][j]` or `m[0][1]` is not a citation. -/
 def citedKeys (line : String) : List String :=
   (((outsideCodeSpans line).splitOn "][").drop 1).filterMap fun after =>
     let key := after.toList.takeWhile fun c => c.isAlphanum || c == '_' || c == '-' || c == ':'
-    if !key.isEmpty && (after.toList.drop key.length).head? == some ']' then
+    if key.length ≥ 2 && key.any Char.isAlpha &&
+        (after.toList.drop key.length).head? == some ']' then
       some (String.ofList key)
     else none
 
+/-- What the scanner of `commentChars` is reading outside block comments. -/
+inductive Scan where
+  /-- Code. -/
+  | code
+  /-- A string literal, after its opening quote. -/
+  | str
+  /-- A line comment `-- ...`, up to the end of the line. -/
+  | line
+
 /-- The characters of `cs` inside block comments `/- ... -/`, which nest, where `depth` is the
-current nesting depth; the line breaks outside comments are kept, so lines keep their numbers. -/
-def commentChars : List Char → Nat → List Char → List Char
-  | '/' :: '-' :: rest, depth, acc => commentChars rest (depth + 1) (' ' :: acc)
-  | '-' :: '/' :: rest, depth + 1, acc => commentChars rest depth (' ' :: acc)
-  | c :: rest, depth, acc =>
-    commentChars rest depth (if depth > 0 || c == '\n' then c :: acc else acc)
-  | [], _, acc => acc.reverse
+current nesting depth and `mode` what is read outside them; the line breaks are kept, so lines
+keep their numbers. Outside comments, string literals (with escapes), the character literal `'"'`
+and line comments are skipped, so that a comment opener inside them opens no comment. -/
+def commentChars : List Char → Nat → Scan → List Char → List Char
+  | '\n' :: rest, depth, .line, acc => commentChars rest depth .code ('\n' :: acc)
+  | _ :: rest, depth, .line, acc => commentChars rest depth .line acc
+  | '\\' :: _ :: rest, depth, .str, acc => commentChars rest depth .str acc
+  | '"' :: rest, depth, .str, acc => commentChars rest depth .code acc
+  | '\n' :: rest, depth, .str, acc => commentChars rest depth .str ('\n' :: acc)
+  | _ :: rest, depth, .str, acc => commentChars rest depth .str acc
+  | '/' :: '-' :: rest, depth, .code, acc => commentChars rest (depth + 1) .code (' ' :: acc)
+  | '-' :: '/' :: rest, depth + 1, .code, acc => commentChars rest depth .code (' ' :: acc)
+  | '\'' :: '"' :: '\'' :: rest, 0, .code, acc => commentChars rest 0 .code acc
+  | '"' :: rest, 0, .code, acc => commentChars rest 0 .str acc
+  | '-' :: '-' :: rest, 0, .code, acc => commentChars rest 0 .line acc
+  | c :: rest, depth, .code, acc =>
+    commentChars rest depth .code (if depth > 0 || c == '\n' then c :: acc else acc)
+  | [], _, _, acc => acc.reverse
 
 /-- The keys defined in the Markdown lines `lines` by reference definitions `[Key]: ...`. -/
 def definedKeys (lines : List (Nat × String)) : List String :=
@@ -178,7 +239,7 @@ def markdownErrors (root file : FilePath) (keys : List String) : IO (Array Strin
 
 /-- The errors of the Lean file `file`, given the bibliography keys `keys`. -/
 def leanErrors (root file : FilePath) (keys : List String) : IO (Array String) := do
-  let comments := String.ofList (commentChars (← IO.FS.readFile file).toList 0 [])
+  let comments := String.ofList (commentChars (← IO.FS.readFile file).toList 0 .code [])
   let lines := (comments.splitOn "\n").zipIdx.map fun (l, i) => (i + 1, l)
   return citationErrors root file keys [] lines
 
