@@ -13,7 +13,7 @@ Commit any changes made at logical intervals (e.g., don't commit incomplete feat
 
 Pull requests are merged by squashing, so the title becomes the commit message on `main` and follows the same format; the `PR title` workflow checks it (`scripts/check-pr-title.sh`).
 
-A pull request fills in the checklist of `.github/pull_request_template.md`. It merges into `main` once one maintainer other than its author approves it (`.github/CODEOWNERS` asks the maintainers for review) and the checks `build` and `pr-title` pass on a branch that is up to date with `main`; GitHub then deletes the branch. These settings are kept in `.github/rulesets/main.json`, and `scripts/repo-settings.sh check` reports where GitHub differs from them; a change to them is made by a pull request, and a maintainer then runs `scripts/repo-settings.sh apply`.
+A pull request fills in the checklist of `.github/pull_request_template.md`. It merges into `main` once one maintainer other than its author approves it (`.github/CODEOWNERS` asks the maintainers for review) and the checks `build` and `pr-title` pass on a branch that is up to date with `main`; GitHub then deletes the branch. These settings are kept in `.github/rulesets/main.json`, and `scripts/repo-settings.sh check` reports where GitHub differs from them; a change to them is made by a pull request, and a maintainer then runs `scripts/repo-settings.sh apply`, once the workflows of the required checks are on `main`. The script also sets GitHub Pages to be built by GitHub Actions, for the API documentation.
 
 ## Types
 
