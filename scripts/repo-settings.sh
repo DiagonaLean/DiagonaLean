@@ -7,7 +7,8 @@
 # The ruleset on the default branch is `.github/rulesets/main.json`: pull requests only, squash
 # merge only, one approving review, the checks `build` and `pr-title` passing on a branch that is
 # up to date with main, and no force push or deletion. The repository deletes the head branch of a
-# merged pull request (`delete_branch_on_merge`). Needs `gh` and `jq`.
+# merged pull request (`delete_branch_on_merge`), and GitHub Pages is built by GitHub Actions
+# (`.github/workflows/docs.yml`). Needs `gh` and `jq`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -35,13 +36,23 @@ case "${1-}" in
       echo "delete_branch_on_merge is $delete, should be true"
       status=1
     fi
+    pages=$(gh api "repos/$repo/pages" --jq .build_type 2>/dev/null) || pages=none
+    if [ "$pages" != workflow ]; then
+      echo "GitHub Pages is built by '$pages', should be 'workflow'"
+      status=1
+    fi
     [ "$status" = 0 ] && echo "repo settings: GitHub matches the files"
     exit "$status"
     ;;
   apply)
     gh api -X PUT "repos/$repo/rulesets/$id" --input "$file" > /dev/null
     gh api -X PATCH "repos/$repo" -F delete_branch_on_merge=true > /dev/null
-    echo "repo settings: applied $file and delete_branch_on_merge to $repo"
+    if gh api "repos/$repo/pages" > /dev/null 2>&1; then
+      gh api -X PUT "repos/$repo/pages" -f build_type=workflow > /dev/null
+    else
+      gh api -X POST "repos/$repo/pages" -f build_type=workflow > /dev/null
+    fi
+    echo "repo settings: applied $file, delete_branch_on_merge and GitHub Pages to $repo"
     ;;
   *)
     echo "usage: scripts/repo-settings.sh check|apply"; exit 2 ;;

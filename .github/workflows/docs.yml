@@ -1,0 +1,43 @@
+name: API docs
+
+on:
+  # The docs follow main; a run can also be started by hand from the Actions tab.
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Deploying to GitHub Pages needs `pages: write` and `id-token: write`.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer push waits for the running one instead of cancelling it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    # The first run also documents the Mathlib and Cslib modules the library imports; later runs
+    # restore them from the cache of `docgen-action`.
+    timeout-minutes: 240
+
+    steps:
+      # Actions are pinned by commit; Dependabot (.github/dependabot.yml) proposes updates.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      # Builds the library only; the build, tests and checks run in `lean_action_ci.yml`.
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: false
+          build: true
+      # Generates the docs with doc-gen4 at the tag of `lean-toolchain`, citations resolved from
+      # `bibliography.bib`, and deploys the folder `docs/` to GitHub Pages, with the API docs in
+      # `docs/docs` and `docs/index.html` redirecting to them.
+      - uses: leanprover-community/docgen-action@dacc1acc2a3f532cc577266979ba9c36c7593f7c # main
+        with:
+          references: bibliography.bib
+          build-page: false
