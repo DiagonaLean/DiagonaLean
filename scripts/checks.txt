@@ -42,3 +42,5 @@ text-fixture              scripts/check-text-fixture.sh
 pr-title-test             scripts/check-pr-title-test.sh
 # The build-time report reads Lake's job lines and reports only modules that got much slower.
 build-times-test          scripts/build-times-test.sh
+# The style check reports each kind of problem, and nothing in valid files.
+style-test                scripts/check-style-test.sh
