@@ -36,16 +36,9 @@ roots = [
 # `native_decide`, and test fixtures need no docstrings.
 [lean_lib.leanOptions]
 weak.linter.mathlibStandardSet = false
-weak.linter.style.nameCheck = false
 weak.linter.haveLet = 0
-weak.linter.unusedTactic = false
 weak.linter.style.admit = false
-weak.linter.unicodeLinter = false
-weak.linter.whitespaceBeforeSemicolon = false
 weak.linter.docPrime = false
-weak.linter.style.haveILetI = false
-weak.linter.dupNamespace = false
-weak.linter.overlappingInstances = false
 weak.linter.missingDocs = false
 
 [[require]]
@@ -63,18 +56,10 @@ rev = "v4.35.0"
 [leanOptions]
 weak.linter.mathlibStandardSet = true
 weak.linter.style.header = false
-# Linters beyond the standard set: names, `have`/`let` forms, unused tactics, `admit`, unusual
-# Unicode, spacing before `;`, primes in documented names, `haveI`/`letI`, repeated namespace
-# components, overlapping instances, and docstrings on every public declaration, constructors and
-# structure fields included (`missingDocs`, from Lean core).
-weak.linter.style.nameCheck = true
+# Linters beyond the standard set that are off by default: `have` and `let` forms that should be
+# the other one, `admit`, primes in names of documented declarations, and docstrings on every public
+# declaration, constructors and structure fields included (`missingDocs`, from Lean core).
 weak.linter.haveLet = 1
-weak.linter.unusedTactic = true
 weak.linter.style.admit = true
-weak.linter.unicodeLinter = true
-weak.linter.whitespaceBeforeSemicolon = true
 weak.linter.docPrime = true
-weak.linter.style.haveILetI = true
-weak.linter.dupNamespace = true
-weak.linter.overlappingInstances = true
 weak.linter.missingDocs = true

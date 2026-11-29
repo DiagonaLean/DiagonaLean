@@ -11,7 +11,7 @@ the current directory), which must be in a git repository:
 * a text file has no trailing whitespace, no carriage return, no tab (except `.tsv` files), and
   ends with exactly one line break unless it is empty.
 
-Files that are not UTF-8 text are skipped. Exits 1 and prints `path:line: problem` for each
+Files that are not UTF-8 text, or that contain a NUL byte, are skipped as binary. Exits 1 and prints `path:line: problem` for each
 problem.
 """
 
@@ -58,7 +58,10 @@ def main(args: list) -> int:
     found, checked = [], 0
     for path in files(root):
         try:
-            text = (root / path).read_bytes().decode("utf-8")
+            data = (root / path).read_bytes()
+            if b"\0" in data:
+                continue
+            text = data.decode("utf-8")
         except (UnicodeDecodeError, OSError):
             continue
         checked += 1
@@ -66,7 +69,7 @@ def main(args: list) -> int:
     for p in found:
         print(p)
     if found:
-        print(f"style: {len(found)} problems in {checked} files")
+        print(f"style: {len(found)} problem{'' if len(found) == 1 else 's'} in {checked} files")
         return 1
     print(f"style: ok ({checked} files)")
     return 0
