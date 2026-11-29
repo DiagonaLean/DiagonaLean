@@ -71,7 +71,9 @@ fi
 # A warning with a position comes from Lean, including Mathlib's linters, and fails the check.
 # Lake's own warnings carry no position: "consider adding `module`" (the library does not use
 # the module system yet) and, locally, "repository has local changes".
-if grep -E '^warning: [^ ]+\.lean:[0-9]+:[0-9]+:' "$logs/build.log" > "$logs/warnings.log"; then
+# Only the repository's own files count: a warning in a dependency (`.lake/packages/...`) does not.
+if grep -E '^warning: [^ ]+\.lean:[0-9]+:[0-9]+:' "$logs/build.log" |
+    grep -vE '^warning: [^ ]*\.lake/packages/' > "$logs/warnings.log"; then
   sort -u "$logs/warnings.log" | head -40
   echo "build: $(sort -u "$logs/warnings.log" | wc -l | tr -d ' ') distinct warnings; fix them"
   exit 1
