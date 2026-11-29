@@ -1,3 +1,8 @@
+/-
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Prathamesh TVH, Claude Opus
+-/
+
 import DiagonaLean.Foundations.Computability.ReduceFrom
 import DiagonaLean.MPCP.Undecidable
 import DiagonaLean.MPCP.SynthHardness
@@ -13,7 +18,9 @@ import DiagonaLean.SemiThue.SynthHardness
 import DiagonaLean.SKIConv.Undecidable
 import DiagonaLean.BetaConv.Undecidable
 
-/-! Tests for `reduce_from`, run by CI: one case per goal shape, the link upgrade, and the errors. -/
+/-! # Tests of `reduce_from`
+
+Tests for `reduce_from`, run by CI: one case per goal shape, the link upgrade, and the errors. -/
 
 open DiagonaLean.Foundations.Computability DiagonaLean.Synthetic.Definitions DiagonaLean.PCP.Reduction DiagonaLean.MPCP.Reduction
 

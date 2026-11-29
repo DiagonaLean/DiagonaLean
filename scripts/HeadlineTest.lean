@@ -1,3 +1,8 @@
+/-
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Aalok Thakkar, Prathamesh TVH, Claude Opus
+-/
+
 import DiagonaLean
 
 /-! # The headline statements, pinned
@@ -869,3 +874,9 @@ example :
       {M | DiagonaLean.MatMort.DecisionProblem M} :=
   @DiagonaLean.MatrixGame.setOf_signGame_eq_mortal
 
+
+example :
+    ∀ {U : Cslib.Turing.SingleTapeTM Bool},
+      DiagonaLean.UTMHalt.UniversalTuringMachine.IsWeaklyUniversal U →
+        ¬ ∃ D : Cslib.Turing.SingleTapeTM Bool, DiagonaLean.UTMHalt.IsHaltDeciderFor U D :=
+  @DiagonaLean.UTMHalt.Reduction.not_exists_haltDeciderFor_of_isWeaklyUniversal

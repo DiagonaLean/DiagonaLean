@@ -1,6 +1,13 @@
+/-
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Prathamesh TVH, Claude Opus
+-/
+
 import DiagonaLean
 
-/-! Tests of the axiom check (`DiagonaLean.Synthetic.AxiomCheck`), run by CI: an `axiom`, `sorry`,
+/-! # Tests of the axiom check
+
+Tests of the axiom check (`DiagonaLean.Synthetic.AxiomCheck`), run by CI: an `axiom`, `sorry`,
 `native_decide`, the allowance for `sorry`, and a declaration that builds on an allowed `sorry`.
 The attacks of 2026-11-25 are the first cases: an axiom registered as `HaltHardFact`, and one
 stated through `halt_results`. -/

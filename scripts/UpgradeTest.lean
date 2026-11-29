@@ -1,3 +1,8 @@
+/-
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Prathamesh TVH, Claude Opus
+-/
+
 import DiagonaLean.Foundations.Computability.Upgrade
 import DiagonaLean.MPCP.Undecidable
 import DiagonaLean.MPCP.SynthHardness
@@ -8,7 +13,9 @@ import DiagonaLean.MatMort.SynthHardness
 import DiagonaLean.SKIConv.SynthHardness
 import DiagonaLean.Foundations.CombinatoryLogic.Primcodable
 
-/-! Tests for `upgrade`, run by CI: the cut by name, by hypothesis and by `HaltSource`, the goals
+/-! # Tests of `upgrade`
+
+Tests for `upgrade`, run by CI: the cut by name, by hypothesis and by `HaltSource`, the goals
 left on the links after the cut, and the errors. -/
 
 open DiagonaLean.Foundations.Computability DiagonaLean.Synthetic.Definitions

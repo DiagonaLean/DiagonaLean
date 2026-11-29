@@ -1,6 +1,13 @@
+/-
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Prathamesh TVH, Claude Opus
+-/
+
 import DiagonaLean
 
-/-! Run by CI: `derive_primcodable` and `primrec_rec` on nested types (fields of type `List T` and
+/-! # Tests of `derive_primcodable` and `primrec_rec` on nested types
+
+Run by CI: `derive_primcodable` and `primrec_rec` on nested types (fields of type `List T` and
 `Option T`). Split from `scripts/FunPropTest.lean` (2026-11-26) so that CI can run the slow
 sections in parallel; the sections do not depend on each other. -/
 
