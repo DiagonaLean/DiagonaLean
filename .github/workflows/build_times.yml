@@ -32,6 +32,8 @@ jobs:
           build: false
       # The library is built from scratch, so that Lake reports the time of every module.
       - name: Build the library and record the time of each module
+        # `bash` (not the default `bash -e`) adds `pipefail`, so a failed build fails the step.
+        shell: bash
         run: |
           rm -rf .lake/build
           lake build 2>&1 | tee build.log
@@ -48,7 +50,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           run=$(gh run list -R "$GITHUB_REPOSITORY" --workflow build_times.yml --branch main \
-            --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            --event push --status success --limit 1 --json databaseId \
+            --jq '.[0].databaseId // empty') || run=""
           if [ -z "$run" ] || ! gh run download "$run" -R "$GITHUB_REPOSITORY" -n build-times -D base
           then
             echo "No build times of main to compare with yet." >> "$GITHUB_STEP_SUMMARY"

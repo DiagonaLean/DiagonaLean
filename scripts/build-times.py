@@ -19,7 +19,7 @@ import re
 import sys
 
 # A job line of Lake: `✔ [3478/3480] Built DiagonaLean.CFGame.Undecidable (14s)`.
-BUILT = re.compile(r"\bBuilt (DiagonaLean(?:\.\S+)?) \(([^)]+)\)")
+BUILT = re.compile(r"\bBuilt (DiagonaLean(?:\.[\w.]+)?) \(([^)]+)\)")
 # One part of a duration as Lake prints it: `850ms`, `2.3s`, `1m`.
 PART = re.compile(r"(\d+(?:\.\d+)?)(ms|s|m|h)")
 UNIT = {"ms": 0.001, "s": 1.0, "m": 60.0, "h": 3600.0}
