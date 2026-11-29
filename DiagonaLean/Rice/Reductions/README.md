@@ -5,7 +5,7 @@ Authors: Kshitij Salunke, Aalok Thakkar, Claude Opus
 
 # `Rice.Reductions`: Rice's Problem Reductions
 
-1. [`Halt ⪯_s Rice`](#halt-ₘ-rice)
+1. [`Halt ⪯_s Rice`](#halt-_s-rice)
 
 ## `Halt ⪯_s Rice`
 

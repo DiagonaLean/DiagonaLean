@@ -3,7 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Claude Sonnet 4.6, Akhilesh Balaji
 ```
 # `AmbigCFG.Reductions`: Deciding the ambiguity of CFGs
-1. [`PCP ⪯_s AmbigCFG`](#pcp-ₘ-ambigcfg)
+1. [`PCP ⪯_s AmbigCFG`](#pcp-_s-ambigcfg)
 
 ## `PCP ⪯_s AmbigCFG`
 Given a PCP instance `P : Stack α`, construct a context-free grammar `P.toGrammar` such that `PCP.DecisionProblem P ↔ AmbigCFG.DecisionProblem P.toGrammar` (`pcp_iff_ambigcfg`).

@@ -3,7 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Claude Sonnet 4.6, Akhilesh Balaji
 ```
 # `UTMHalt.Reductions`: Universal Turing Machine Halting Problem Reductions
-1. [`Halt ⪯_s UTMHalt`](#halt-ₘ-utmhalt)
+1. [`Halt ⪯_s UTMHalt`](#halt-_s-utmhalt)
 
 ## `Halt ⪯_s UTMHalt`
 The reduction follows from the definition of universality. For a weakly universal machine `U` (`IsWeaklyUniversal U`), `halt_iff_weakutmhalt` uses `hU M w` to show that `M` halts on `w` exactly when `WeakUTMHalts U hU M w`. For a universal machine `U` (`IsUniversal U`), `halt_iff_utmhalt` uses `(hU M w).left` to show that `M` halts on `w` exactly when `UTMHalts U hU M w`.

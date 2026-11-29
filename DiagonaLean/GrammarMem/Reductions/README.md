@@ -3,7 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 ```
 # `GrammarMem.Reductions`: Membership for Grammar Codes Reductions
-1. [`Halt ⪯_s GrammarMem`](#halt-ₘ-grammarmem)
+1. [`Halt ⪯_s GrammarMem`](#halt-_s-grammarmem)
 
 ## `Halt ⪯_s GrammarMem`
 The reduction goes through the word problem for string rewriting systems (`SemiThue/Reductions/Halt_to_SemiThue.lean`): `SemiThue.Reduction.haltToSemiThue` sends a machine and an input to a rewriting system over `Alpha ℕ Sym2` and a start string that rewrites to the empty string iff the machine halts (`halt_reducesto_semiThue_spec`).

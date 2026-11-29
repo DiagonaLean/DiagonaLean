@@ -3,7 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 ```
 # `KAComm.LangEq.Reductions`: Equality on `L Σ̈` Reductions
-1. [`Halt ⪯_s ¬LangEq`](#halt-ₘ-langeq)
+1. [`Halt ⪯_s ¬LangEq`](#halt-_s-langeq)
 
 ## `Halt ⪯_s ¬LangEq`
 Since `e ≤ f` iff `e + f = f`, `haltEqRed` turns the inequality `haltRed (M, w)` of `ModelLe` into an equality instance (`modelLe_iff_langEq`). Equality in the language model is co-r.e., so the reduction lands in the complement.

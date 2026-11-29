@@ -3,7 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 ```
 # `BetaConv.Reductions`: β-Conversion of λ-Terms Reductions
-1. [`Halt ⪯_s BetaConv`](#halt-ₘ-betaconv)
+1. [`Halt ⪯_s BetaConv`](#halt-_s-betaconv)
 
 ## `Halt ⪯_s BetaConv`
 The translation `tr` (`Foundations/LambdaCalculus/Translation.lean`) sends an SKI term to a λ-term, with `S`, `K` and `I` as the closed terms `λxyz.xz(yz)`, `λxy.x` and `λx.x`. SKI reduction becomes β-reduction (`tr_mRed`), and `tr TT` and `tr FF` are not β-convertible (`not_betaConv_tr_TT_FF`). The translation does not reflect convertibility (`tr_not_reflect`: `S ⬝ K` and `K ⬝ I` have no common SKI reduct, while their translations both β-reduce to `λyz.z`), so translating the `SKIConv` reduction does not directly give a reduction to β-conversion.
