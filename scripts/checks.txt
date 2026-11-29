@@ -51,3 +51,10 @@ layout-fixture            scripts/check-layout-fixture.sh
 headlines                 lake env lean --run scripts/CheckHeadlines.lean
 # The headline check rejects a file that pins nothing.
 headlines-fixture         scripts/check-headlines-fixture.sh
+# Every relative Markdown link and its anchor resolve; every citation `[text][Key]` is in
+# `bibliography.bib`.
+text                      lake env lean --run scripts/CheckText.lean
+# The text check rejects a tree with broken links and citations.
+text-fixture              scripts/check-text-fixture.sh
+# The pull request title check (`.github/workflows/pr_title.yml`) accepts the commit format only.
+pr-title-test             scripts/check-pr-title-test.sh
