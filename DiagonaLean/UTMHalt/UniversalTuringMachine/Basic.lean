@@ -36,6 +36,13 @@ abbrev InstanceEncoding := List Bool → List Bool → List Bool
 noncomputable def instanceEncoding (tm : EncodableTM Bool)
     (w : List Bool) : List Bool := encodePair (encodeBoolTM tm) w
 
+/-- If `instanceEncoding tm₁ w₁ = instanceEncoding tm₂ w₂`, then the two machine codes are equal
+and the two inputs are equal. -/
+theorem instanceEncoding_inj {tm₁ tm₂ : EncodableTM Bool} {w₁ w₂ : List Bool}
+    (h : instanceEncoding tm₁ w₁ = instanceEncoding tm₂ w₂) :
+    encodeBoolTM tm₁ = encodeBoolTM tm₂ ∧ w₁ = w₂ :=
+  encodePair_encodeBoolTM_inj h
+
 /-- `U` is *weakly universal* with respect to the pairing `pair` if, for every machine
 `tm` and input `w`, it halts on `pair ⟪tm⟫ w` exactly when `tm` halts on `w`. -/
 def IsWeaklyUniversalWrt (pair : InstanceEncoding) (U : SingleTapeTM Bool) : Prop :=

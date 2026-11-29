@@ -70,7 +70,9 @@ private theorem decodeNat_encodeNat (n : ℕ) : decodeNat (encodeNat n) = some n
   simp [decodeNat, encodeNat, List.all_replicate, List.length_replicate]
 
 /-- Encodes a pair of binary strings as a single string, separating them with `[true, true]`.
-Requires `a` to contain no `true` bits for the encoding to be unambiguous. -/
+The pair is recovered from the string when `a` has no `true` bits, which `decodePair` assumes
+(`encodePair_injective`), or when both first components are machine codes `encodeBoolTM tm`
+(`encodePair_encodeBoolTM_inj`). -/
 def encodePair (a b : List Bool) : List Bool :=
   a ++ [true, true] ++ b
 
@@ -503,5 +505,92 @@ namespace DiagonaLean.Halt.Encoding
 def encodeBoolTM (tm : EncodableTM Bool) :
     List Bool :=
   encodeBoolTMData tm (toBoolMachineData tm)
+
+/-- Skips one transition, five unary fields as written by `flattenTransition`, off the front
+of a binary string and returns the remaining string. -/
+def skipTransition (l : List Bool) : Option (List Bool) := do
+  let (_, l) ← readField l
+  let (_, l) ← readField l
+  let (_, l) ← readField l
+  let (_, l) ← readField l
+  some (readLastField l).2
+
+/-- `skipTransition` skips `flattenTransition t` off `flattenTransition t ++ true :: rest` and
+leaves `true :: rest`. -/
+theorem skipTransition_flattenTransition (t : TransitionTuple) (rest : List Bool) :
+    skipTransition (flattenTransition t ++ true :: rest) = some (true :: rest) := by
+  obtain ⟨i, j, k, l, m⟩ := t
+  simp [skipTransition, flattenTransition, List.append_assoc, readField_append,
+    readLastField_encodeNat_true, bind]
+
+/-- Skips `n` transitions separated by `[true, true]`, as written by `encodeBoolTr`, off the
+front of a binary string and returns the remaining string. -/
+def skipTr : ℕ → List Bool → Option (List Bool)
+  | 0, l => some l
+  | 1, l => skipTransition l
+  | n + 2, l => (skipTransition l).bind fun l =>
+      match l with
+      | true :: true :: l => skipTr (n + 1) l
+      | _ => none
+
+/-- `skipTr ts.length` skips `encodeBoolTr tm ts` off `encodeBoolTr tm ts ++ true :: rest` and
+leaves `true :: rest`. -/
+theorem skipTr_encodeBoolTr (tm : EncodableTM Bool) (ts : List (BoolTransData tm))
+    (rest : List Bool) :
+    skipTr ts.length (encodeBoolTr tm ts ++ true :: rest) = some (true :: rest) := by
+  induction ts with
+  | nil => rfl
+  | cons t ts ih =>
+      cases ts with
+      | nil =>
+          simp only [encodeBoolTr, List.length_singleton, skipTr, encodeBoolTransition]
+          exact skipTransition_flattenTransition _ rest
+      | cons t' ts' =>
+          simp only [List.length_cons] at ih ⊢
+          simp only [encodeBoolTr, List.append_assoc, List.cons_append, List.nil_append,
+            skipTr, encodeBoolTransition] at ih ⊢
+          rw [skipTransition_flattenTransition]
+          exact ih
+
+/-- Skips the code of a machine, as written by `encodeBoolTMData`, off the front of a binary
+string and returns the remaining string. It reads the initial-state field and the transition
+count `n`, then skips `n` transitions, so it does not depend on the machine's state type. -/
+def skipCode (l : List Bool) : Option (List Bool) := do
+  let (_, l) ← readField l
+  match l with
+  | true :: true :: l =>
+      let (n, l) ← readField l
+      match l with
+      | true :: true :: true :: l => skipTr n l
+      | _ => none
+  | _ => none
+
+/-- `skipCode` skips `encodeBoolTMData tm md` off `encodeBoolTMData tm md ++ true :: rest` and
+leaves `true :: rest`. -/
+theorem skipCode_encodeBoolTMData (tm : EncodableTM Bool) (md : BoolMachineData tm)
+    (rest : List Bool) :
+    skipCode (encodeBoolTMData tm md ++ true :: rest) = some (true :: rest) := by
+  obtain ⟨q, ts⟩ := md
+  simp [skipCode, encodeBoolTMData, List.append_assoc, readField_append, bind,
+    skipTr_encodeBoolTr]
+
+/-- `skipCode` skips `encodeBoolTM tm` off `encodeBoolTM tm ++ true :: rest` and leaves
+`true :: rest`. -/
+theorem skipCode_encodeBoolTM (tm : EncodableTM Bool) (rest : List Bool) :
+    skipCode (encodeBoolTM tm ++ true :: rest) = some (true :: rest) :=
+  skipCode_encodeBoolTMData tm _ rest
+
+/-- If `encodePair (encodeBoolTM tm₁) w₁ = encodePair (encodeBoolTM tm₂) w₂`, then the two
+codes are equal and the two inputs are equal, for machines of possibly different state types.
+-/
+theorem encodePair_encodeBoolTM_inj {tm₁ tm₂ : EncodableTM Bool} {w₁ w₂ : List Bool}
+    (h : encodePair (encodeBoolTM tm₁) w₁ = encodePair (encodeBoolTM tm₂) w₂) :
+    encodeBoolTM tm₁ = encodeBoolTM tm₂ ∧ w₁ = w₂ := by
+  simp only [encodePair, List.append_assoc, List.cons_append, List.nil_append] at h
+  have hw : true :: true :: w₁ = true :: true :: w₂ := by
+    have h' := congr_arg skipCode h
+    rwa [skipCode_encodeBoolTM, skipCode_encodeBoolTM, Option.some_inj] at h'
+  rw [hw] at h
+  exact ⟨List.append_cancel_right h, by simpa using hw⟩
 
 end DiagonaLean.Halt.Encoding
