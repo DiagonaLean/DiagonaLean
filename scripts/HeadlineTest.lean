@@ -874,3 +874,9 @@ example :
       {M | DiagonaLean.MatMort.DecisionProblem M} :=
   @DiagonaLean.MatrixGame.setOf_signGame_eq_mortal
 
+
+example :
+    ∀ {U : Cslib.Turing.SingleTapeTM Bool},
+      DiagonaLean.UTMHalt.UniversalTuringMachine.IsWeaklyUniversal U →
+        ¬ ∃ D : Cslib.Turing.SingleTapeTM Bool, DiagonaLean.UTMHalt.IsHaltDeciderFor U D :=
+  @DiagonaLean.UTMHalt.Reduction.not_exists_haltDeciderFor_of_isWeaklyUniversal

@@ -17,8 +17,9 @@ about files rather than declarations:
 * every such file has a module docstring whose first line is a Markdown title (`# Title`);
 * every problem folder has `Basic.lean`, `Undecidable.lean` and `README.md`, and, except `Halt`, a
   `Reductions/` folder holding `README.md` and files `Y_to_X.lean` with `X` starting with the
-  folder's name. A problem folder is a folder directly under `DiagonaLean/`, or under a folder
-  without `Basic.lean` such as `KAComm/`, that holds `Basic.lean`; `Foundations/` holds none.
+  folder's name. Every folder directly under `DiagonaLean/` is a problem folder, except those in
+  `notProblemFolders` and the containers in `containerFolders`, whose subfolders are problem folders
+  except those in `sharedFolders`.
 
 The source files are read, not the built modules, so the check needs no build and also runs on the
 fixture `scripts/layout-fixture`, which it must reject.
@@ -38,7 +39,16 @@ def noUndecidableAllowed : List String :=
 
 /-- The top-level folders that are not problem folders and are not searched for them. -/
 def notProblemFolders : List String :=
-  ["Foundations"]
+  ["Aliases", "Degrees", "Foundations", "Synthetic"]
+
+/-- The top-level folders that hold one problem folder per subfolder (problems from one larger
+result). -/
+def containerFolders : List String :=
+  ["KAComm"]
+
+/-- The subfolders of containers that hold code shared by their problems, not a problem. -/
+def sharedFolders : List String :=
+  ["DiagonaLean/KAComm/KleeneAlgebra"]
 
 /-- The first lines every Lean file starts with; a line `Authors: ...` and the comment's end
 follow. -/
@@ -123,6 +133,8 @@ def isReductionFile (problem name : String) : Bool :=
 def problemErrors (dir : FilePath) (rel : String) : IO (Array String) := do
   let problem := (FilePath.mk rel).fileName.getD rel
   let mut errors := #[]
+  unless ← (dir / "Basic.lean").pathExists do
+    errors := errors.push s!"{rel}: has no Basic.lean"
   unless (← (dir / "Undecidable.lean").pathExists) || noUndecidableAllowed.contains rel do
     errors := errors.push s!"{rel}: has no Undecidable.lean"
   unless ← (dir / "README.md").pathExists do
@@ -140,8 +152,9 @@ def problemErrors (dir : FilePath) (rel : String) : IO (Array String) := do
         s!"{rel}/Reductions/{name}: not a reduction file `Y_to_{problem}....lean`"
   return errors
 
-/-- The problem folders: folders directly under `DiagonaLean/` holding `Basic.lean`, and folders
-holding `Basic.lean` directly under a top-level folder that holds none. -/
+/-- The problem folders: the folders directly under `DiagonaLean/` other than those in
+`notProblemFolders` and `containerFolders`, and the subfolders of the containers other than those
+in `sharedFolders`. -/
 def problemFolders (root : FilePath) : IO (Array FilePath) := do
   let lib := root / "DiagonaLean"
   unless ← lib.isDir do return #[]
@@ -149,11 +162,11 @@ def problemFolders (root : FilePath) : IO (Array FilePath) := do
   for top in ← lib.readDir do
     unless ← top.path.isDir do continue
     if notProblemFolders.contains top.fileName then continue
-    if ← (top.path / "Basic.lean").pathExists then
+    unless containerFolders.contains top.fileName do
       found := found.push top.path
       continue
     for sub in ← top.path.readDir do
-      if (← sub.path.isDir) && (← (sub.path / "Basic.lean").pathExists) then
+      if (← sub.path.isDir) && !sharedFolders.contains (relativeTo root sub.path).toString then
         found := found.push sub.path
   return found.qsort (·.toString < ·.toString)
 

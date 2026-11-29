@@ -8,5 +8,6 @@ import DiagonaLean.Good.Undecidable
 import DiagonaLean.Good.Reductions.Halt_to_Good
 import DiagonaLean.Bad.Basic
 import DiagonaLean.Bad.Reductions.Helper
+import DiagonaLean.KAComm.Sub.Basic
 
 /-! # Fixture root: does not import `DiagonaLean.Orphan` -/

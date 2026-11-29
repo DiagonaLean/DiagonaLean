@@ -12,7 +12,9 @@ for expected in \
     "DiagonaLean/Bad: has no Undecidable.lean" \
     "DiagonaLean/Bad: has no README.md" \
     "DiagonaLean/Bad/Reductions: has no README.md" \
-    "DiagonaLean/Bad/Reductions/Helper.lean: not a reduction file"; do
+    "DiagonaLean/Bad/Reductions/Helper.lean: not a reduction file" \
+    "DiagonaLean/NoBasic: has no Basic.lean" \
+    "DiagonaLean/KAComm/Sub: has no README.md"; do
   grep -qF "$expected" <<< "$out" || { echo "not reported: $expected"; exit 1; }
 done
 if grep -q "Good" <<< "$out"; then
