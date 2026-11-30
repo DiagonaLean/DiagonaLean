@@ -27,7 +27,7 @@ halting run comes first it returns `1`, and otherwise `0`. Smullyan's argument g
 
 ## References
 
-* R. M. Smullyan, *Undecidability and recursive inseparability* (1958)
+* [R. M. Smullyan, *Undecidability and recursive inseparability*][Smullyan1958]
 -/
 
 namespace DiagonaLean.Foundations.CombinatoryLogic

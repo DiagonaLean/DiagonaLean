@@ -40,9 +40,9 @@ public import DiagonaLean.Foundations.Computability.ListHaltRE
 
 Each problem below is halting-hard (`X.haltHard`, by `halt_results`) and recursively enumerable
 (`X.rePred`). The halting problem is complete for the recursively enumerable problems
-(`manyOneReducible_haltCanon_of_rePred`), so each of them is: `re_results` states `X.complete`, and
-registers the problem so that any two of them are many-one equivalent by
-`manyOneEquiv_of_complete`.
+(`manyOneReducible_haltCanon_of_rePred`), so each of them is: `re_results` states `X.complete`
+(`REPred P ∧ ∀ q, REPred q → ManyOneReducible q P`, completeness in Rogers' sense), and registers
+the problem so that any two of them are many-one equivalent by `manyOneEquiv_of_complete`.
 
 ## Main statements
 

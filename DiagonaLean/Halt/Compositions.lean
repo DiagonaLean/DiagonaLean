@@ -4,8 +4,7 @@ Authors: Akhilesh Balaji, Aristotle (Harmonic)
 -/
 module
 
-public import Mathlib.Tactic
-public import Mathlib.Order.SuccPred.Nat
+public import Mathlib.Tactic.DeriveFintype
 public import DiagonaLean.Halt.Basic
 public import DiagonaLean.Halt.Helpers
 
@@ -43,20 +42,23 @@ def compCfgR (tm1 tm2 : SingleTapeTM Symbol) : tm2.Cfg → (compComputer tm1 tm2
 theorem compCfgL_step {tm1 tm2 : SingleTapeTM Symbol} {a b : tm1.Cfg}
     (h : tm1.TransitionRelation a b) :
     (compComputer tm1 tm2).TransitionRelation (compCfgL tm1 tm2 a) (compCfgL tm1 tm2 b) := by
-  rcases a with ⟨ _ | q, t ⟩ <;> rcases b with ⟨ _ | q', t' ⟩ <;>
-    simp_all +decide only [TransitionRelation, step, Option.some.injEq, Cfg.mk.injEq, reduceCtorEq];
-  · unfold compCfgL compComputer; aesop;
-  · unfold compCfgL;
-    unfold SingleTapeTM.compComputer; aesop;
+  obtain ⟨_ | q, t⟩ := a
+  · exact absurd h not_transitionRelation_of_halted
+  rcases htr : tm1.tr q t.head with ⟨⟨wr, dir⟩, q'⟩
+  simp only [TransitionRelation, step, htr, Option.some.injEq] at h
+  subst h
+  cases q' <;> simp only [compCfgL, TransitionRelation, step, compComputer, htr, Option.map]
 
 /-- A single step of `tm2` lifts to a single step of the composed machine. -/
 theorem compCfgR_step {tm1 tm2 : SingleTapeTM Symbol} {a b : tm2.Cfg}
     (h : tm2.TransitionRelation a b) :
     (compComputer tm1 tm2).TransitionRelation (compCfgR tm1 tm2 a) (compCfgR tm1 tm2 b) := by
-  cases a ; cases b ; simp_all +decide [ compComputer ];
-  cases ‹Option tm2.State› <;> cases ‹Option tm2.State› <;>
-    simp_all +decide [ compCfgR, SingleTapeTM.TransitionRelation,
-                        SingleTapeTM.step, compComputer ]
+  obtain ⟨_ | q, t⟩ := a
+  · exact absurd h not_transitionRelation_of_halted
+  rcases htr : tm2.tr q t.head with ⟨⟨wr, dir⟩, q'⟩
+  simp only [TransitionRelation, step, htr, Option.some.injEq] at h
+  subst h
+  cases q' <;> simp only [compCfgR, TransitionRelation, step, compComputer, htr, Option.map]
 
 /-- If `tm1` outputs `mid` on `w`, then the composed machine runs from its initial
 configuration on `w` to the initial state of `tm2` on the tape of `mid`. -/
@@ -166,16 +168,27 @@ theorem ofList_cons (a : Option Bool) (l : List (Option Bool)) :
 
 /-- The head of `ofList l` equals the first element of `l`, defaulting to `none`. -/
 theorem ofList_headD (l : List (Option Bool)) : (ofList l).head = l.headD none := by
-  induction l <;> simp +decide [ *, ofList ]
+  cases l with
+  | nil => rfl
+  | cons a l => exact StackTape.head_cons a (ofList l)
 
 /-- The tail of `ofList l` equals `ofList l.tail`. -/
 theorem ofList_tail (l : List (Option Bool)) : (ofList l).tail = ofList l.tail := by
-  cases l <;> simp +decide [ * ]
-  rfl
+  cases l with
+  | nil => rfl
+  | cons a l => exact StackTape.tail_cons a (ofList l)
 
 /-- Appending a trailing `none` to `ofList l` is a no-op. -/
 theorem ofList_append_none (l : List (Option Bool)) : ofList (l ++ [none]) = ofList l := by
-  induction l <;> aesop
+  induction l with
+  | nil => rfl
+  | cons a l ih => rw [List.cons_append, ofList_cons, ih, ofList_cons]
+
+/-- `ofList` of a list of data cells is `StackTape.mapSome`. -/
+theorem ofList_map_some (l : List Bool) : ofList (l.map some) = StackTape.mapSome l := by
+  induction l with
+  | nil => rfl
+  | cons a l ih => rw [List.map_cons, ofList_cons, ih]; rfl
 
 /-- A `pairSelfTM` configuration in list form: `left` are the cells to the left of the head
 (nearest first), `right` are the cells from the head rightwards. -/
@@ -187,23 +200,9 @@ steps to the configuration with the head one cell to the right. -/
 theorem step_right {q q' : PairSelfState} {wr : Option Bool} {left right : List (Option Bool)}
     (h : pairSelfTM.tr q (right.headD none) = (⟨wr, some Turing.Dir.right⟩, some q')) :
     pairSelfTM.TransitionRelation (cfgOf q left right) (cfgOf q' (wr :: left) right.tail) := by
-  unfold cfgOf; simp +decide only [TransitionRelation, step, List.headD_eq_head?_getD,
-                    List.head?_tail, ofList_cons, Option.some.injEq, Cfg.mk.injEq]
-  cases right
-  · simp_all +decide only [List.headD_eq_head?_getD, List.head?_nil, Option.getD_none,
-      List.tail_nil, ofList_nil, not_false_eq_true, getElem?_neg]
-    cases q <;> cases wr <;> cases h; all_goals simp only [StackTape.nil]; exact ⟨rfl, rfl⟩
-  · simp_all +decide only [List.headD_eq_head?_getD, List.head?_cons, Option.getD_some,
-      List.tail_cons, List.getElem?_cons_succ]
-    cases ‹List ( Option Bool )› <;>
-    simp_all +decide only [BiTape.optionMove, BiTape.move, BiTape.moveRight, BiTape.write,
-        ofList_cons, StackTape.head_cons, StackTape.tail_cons, List.length_cons,
-        lt_add_iff_pos_left, Order.lt_add_one_iff, zero_le, getElem?_pos, List.getElem_cons_zero,
-        Option.getD_some, List.tail_cons, and_true, ofList_nil, not_false_eq_true, getElem?_neg,
-        Option.getD_none, List.tail_nil, BiTape.mk.injEq, true_and]
-    · simp only [StackTape.nil]
-      exact ⟨rfl, rfl⟩
-    · rfl
+  simp only [TransitionRelation, step, cfgOf, h, BiTape.write, BiTape.optionMove, BiTape.move,
+    BiTape.moveRight, ofList_headD, ofList_tail, ofList_cons]
+  rfl
 
 /-- If the transition of `pairSelfTM` on the head cell moves left, then `cfgOf q left right`
 steps to the configuration with the head one cell to the left. -/
@@ -211,15 +210,81 @@ theorem step_left {q q' : PairSelfState} {wr : Option Bool} {left right : List (
     (h : pairSelfTM.tr q (right.headD none) = (⟨wr, some Turing.Dir.left⟩, some q')) :
     pairSelfTM.TransitionRelation (cfgOf q left right)
       (cfgOf q' left.tail (left.headD none :: wr :: right.tail)) := by
-  unfold cfgOf; simp +decide only [TransitionRelation, step, List.headD_eq_head?_getD,
-                    List.head?_cons, Option.getD_some, List.tail_cons, ofList_cons,
-                    Option.some.injEq, Cfg.mk.injEq]
-  cases left <;> cases right <;>
-    simp_all +decide only [List.headD_eq_head?_getD, List.head?_cons, Option.getD_some,
-        BiTape.optionMove, BiTape.write, ofList_cons, List.tail_cons, BiTape.move, BiTape.moveLeft,
-        StackTape.head_cons, StackTape.tail_cons, and_true, ofList_nil, List.head?_nil,
-        Option.getD_none, List.tail_nil, BiTape.mk.injEq, true_and]
-  all_goals first | exact ⟨rfl, rfl⟩ | rfl
+  simp only [TransitionRelation, step, cfgOf, h, BiTape.write, BiTape.optionMove, BiTape.move,
+    BiTape.moveLeft, ofList_headD, ofList_tail, ofList_cons, List.headD_cons, List.tail_cons]
+  rfl
+
+/-- In state `start` on a data cell `c`, `pairSelfTM` blanks the cell and carries `c` right. -/
+theorem step_start (c : Bool) (left right : List (Option Bool)) :
+    pairSelfTM.TransitionRelation (cfgOf .start left (some c :: right))
+      (cfgOf (.fwd1 c) (none :: left) right) :=
+  step_right rfl
+
+/-- In state `fwd1 c` on the first cell of the gap, `pairSelfTM` moves right in state
+`fwd2 c`. -/
+theorem step_fwd1_gap (c : Bool) (left right : List (Option Bool)) :
+    pairSelfTM.TransitionRelation (cfgOf (.fwd1 c) left (none :: right))
+      (cfgOf (.fwd2 c) (none :: left) right) :=
+  step_right rfl
+
+/-- In state `fwd2 c`, `pairSelfTM` moves right over any cell in state `fwd3 c`. -/
+theorem step_fwd2 (c : Bool) (x : Option Bool) (left right : List (Option Bool)) :
+    pairSelfTM.TransitionRelation (cfgOf (.fwd2 c) left (x :: right))
+      (cfgOf (.fwd3 c) (x :: left) right) :=
+  step_right rfl
+
+/-- In state `fwd3 c` past the end of the tape, `pairSelfTM` writes `c` and turns left in
+state `ret1 c`. -/
+theorem step_fwd3_end (c : Bool) (x : Option Bool) (left : List (Option Bool)) :
+    pairSelfTM.TransitionRelation (cfgOf (.fwd3 c) (x :: left) [])
+      (cfgOf (.ret1 c) left [x, some c]) :=
+  step_left rfl
+
+/-- In state `ret1 c` on the second cell of the gap, `pairSelfTM` moves left in state
+`ret2 c`. -/
+theorem step_ret1_gap (c : Bool) (x : Option Bool) (left right : List (Option Bool)) :
+    pairSelfTM.TransitionRelation (cfgOf (.ret1 c) (x :: left) (none :: right))
+      (cfgOf (.ret2 c) left (x :: none :: right)) :=
+  step_left rfl
+
+/-- In state `ret2 c`, `pairSelfTM` moves left over any cell in state `ret3 c`. -/
+theorem step_ret2 (c : Bool) (x y : Option Bool) (left right : List (Option Bool)) :
+    pairSelfTM.TransitionRelation (cfgOf (.ret2 c) (x :: left) (y :: right))
+      (cfgOf (.ret3 c) left (x :: y :: right)) :=
+  step_left rfl
+
+/-- In state `ret3 c` on the hole, `pairSelfTM` restores `c` and moves right in state
+`start`. -/
+theorem step_ret3_hole (c : Bool) (left right : List (Option Bool)) :
+    pairSelfTM.TransitionRelation (cfgOf (.ret3 c) left (none :: right))
+      (cfgOf .start (some c :: left) right) := by
+  cases c <;> exact step_right rfl
+
+/-- In state `start` on the first cell of the gap, `pairSelfTM` writes `true` and moves right
+in state `fin2`. -/
+theorem step_start_gap (left right : List (Option Bool)) :
+    pairSelfTM.TransitionRelation (cfgOf .start left (none :: right))
+      (cfgOf .fin2 (some true :: left) right) :=
+  step_right rfl
+
+/-- In state `fin2`, `pairSelfTM` writes `true` and moves left in state `finL`. -/
+theorem step_fin2 (x y : Option Bool) (left right : List (Option Bool)) :
+    pairSelfTM.TransitionRelation (cfgOf .fin2 (x :: left) (y :: right))
+      (cfgOf .finL left (x :: some true :: right)) :=
+  step_left rfl
+
+/-- In state `finL` on the blank before the output `l`, `pairSelfTM` halts with output `l`. -/
+theorem step_finL_halt (l : List Bool) :
+    pairSelfTM.TransitionRelation (cfgOf .finL [] (none :: l.map some))
+      (SingleTapeTM.haltCfg pairSelfTM l) := by
+  cases l with
+  | nil => rfl
+  | cons a l =>
+    have htr : pairSelfTM.tr .finL none = (⟨none, some .right⟩, none) := rfl
+    simp only [TransitionRelation, step, cfgOf, haltCfg, BiTape.mk₁, List.headD_cons, htr,
+      BiTape.write, BiTape.optionMove, BiTape.move, BiTape.moveRight, ofList_headD, ofList_tail,
+      List.map_cons, List.tail_cons, ofList_map_some]
+    rfl
 
 /-- If state `q` moves right over every data cell without changing it, then `pairSelfTM` scans
 right over the block `pre`. -/
@@ -247,7 +312,7 @@ theorem scan_left {q : PairSelfState}
   | nil => exact Relation.ReflTransGen.single (step_left (hq a))
   | cons b pre ih =>
     simp only [List.reverse_cons, List.map_append, List.append_assoc, List.map_cons, List.map_nil,
-                  List.cons_append, List.nil_append]
+      List.cons_append, List.nil_append]
     exact Relation.ReflTransGen.head (step_left (hq a)) (ih b left (some a :: right))
 
 /-- The prefix `w[0..i-1]` in head-first (reversed) order, as the left cells at iteration `i`. -/
@@ -265,12 +330,11 @@ theorem run_deposit (c : Bool) (zr : List Bool) (rest : List (Option Bool)) :
       (cfgOf (.fwd3 c) (zr.map some ++ none :: rest) [])
       (cfgOf (.ret1 c) rest (none :: zr.reverse.map some ++ [some c])) := by
   cases zr with
-  | nil =>
-    exact Relation.ReflTransGen.single (step_left rfl)
+  | nil => exact Relation.ReflTransGen.single (step_fwd3_end c none rest)
   | cons z zs =>
     simp only [List.map_cons, List.cons_append, List.reverse_cons, List.map_append,
-                  List.append_assoc, List.map_nil, List.nil_append]
-    exact Relation.ReflTransGen.head (step_left rfl)
+      List.append_assoc, List.map_nil, List.nil_append]
+    exact Relation.ReflTransGen.head (step_fwd3_end c (some z) _)
       (scan_left (fun _ => rfl) zs z (none :: rest) [some c])
 
 /-- From state `ret2 c`, `pairSelfTM` scans back left over the remaining input to the hole,
@@ -279,89 +343,45 @@ theorem run_restore (c : Bool) (br : List Bool) (LA M : List (Option Bool)) :
   Relation.ReflTransGen pairSelfTM.TransitionRelation
     (cfgOf (.ret2 c) (br.map some ++ none :: LA) (none :: none :: M))
     (cfgOf .start (some c :: LA) (br.reverse.map some ++ none :: none :: M)) := by
-  induction br generalizing LA M with
+  cases br with
   | nil =>
-    convert Relation.ReflTransGen.head _ _;
-    · exact cfgOf ( ret3 c ) LA ( none :: none :: none :: M );
-    · exact step_left rfl;
-    · convert Relation.ReflTransGen.single _;
-      exact step_right ( by cases c <;> rfl );
-  | cons d br ih =>
-    have h_step_left : Relation.ReflTransGen pairSelfTM.TransitionRelation (cfgOf (ret2 c)
-    (some d :: br.map some ++ none :: LA) (none :: none :: M)) (cfgOf (ret3 c)
-      (br.map some ++ none :: LA) (some d :: none :: none :: M)) := by
-      apply Relation.ReflTransGen.single
-      exact step_left rfl
-    have h_scan_left : Relation.ReflTransGen pairSelfTM.TransitionRelation (cfgOf (ret3 c)
-      (br.map some ++ none :: LA) (some d :: none :: none :: M)) (cfgOf (ret3 c) LA
-        (none :: br.reverse.map some ++ some d :: none :: none :: M)) := by
-      apply scan_left
-      aesop
-    have h_step_right : Relation.ReflTransGen pairSelfTM.TransitionRelation
-      (cfgOf (ret3 c) LA (none :: br.reverse.map some ++ some d :: none :: none :: M))
-      (cfgOf start (some c :: LA) (br.reverse.map some ++ some d :: none :: none :: M)) := by
-      apply Relation.ReflTransGen.single
-      exact step_right (by cases c <;> rfl)
-    simpa using h_step_left.trans (h_scan_left.trans h_step_right)
+    exact Relation.ReflTransGen.head (step_ret2 c none none LA _)
+      (Relation.ReflTransGen.single (step_ret3_hole c LA _))
+  | cons d br =>
+    simp only [List.map_cons, List.cons_append, List.reverse_cons, List.map_append,
+      List.append_assoc, List.map_nil, List.nil_append]
+    exact Relation.ReflTransGen.head (step_ret2 c (some d) none _ _) <|
+      (scan_left (fun _ => rfl) br d (none :: LA) _).tail (step_ret3_hole c LA _)
+
+/-- One iteration of `pairSelfTM`: from state `start` on the data cell `c`, followed by the rest
+`u` of the input, the gap and the partial copy `d`, the machine appends `c` to the copy and
+returns to state `start` on the first cell of `u`. -/
+theorem run_iteration (c : Bool) (u d : List Bool) (left : List (Option Bool)) :
+    Relation.ReflTransGen pairSelfTM.TransitionRelation
+      (cfgOf .start left (some c :: (u.map some ++ none :: none :: d.map some)))
+      (cfgOf .start (some c :: left) (u.map some ++ none :: none :: (d.map some ++ [some c]))) := by
+  have hcopy := scan_right (q := .fwd3 c) (fun _ => rfl) d
+    (none :: none :: (u.reverse.map some ++ none :: left)) []
+  have hdeposit := run_deposit c d.reverse (none :: (u.reverse.map some ++ none :: left))
+  have hrestore := run_restore c u.reverse left (d.map some ++ [some c])
+  rw [List.append_nil] at hcopy
+  rw [List.reverse_reverse] at hdeposit hrestore
+  exact Relation.ReflTransGen.head (step_start c left _) <|
+    (scan_right (fun _ => rfl) u (none :: left) _).trans <|
+    Relation.ReflTransGen.head (step_fwd1_gap c _ _) <|
+    Relation.ReflTransGen.head (step_fwd2 c none _ _) <|
+    hcopy.trans <| hdeposit.trans <|
+    Relation.ReflTransGen.head (step_ret1_gap c none _ _) hrestore
 
 /-- `pairSelfTM` runs from the start of iteration `i` to the start of iteration `i+1`. -/
 theorem macro_step (w : List Bool) (i : ℕ) (hi : i < w.length) :
     Relation.ReflTransGen pairSelfTM.TransitionRelation
       (cfgOf .start (startLeft w i) (startRight w i))
       (cfgOf .start (startLeft w (i+1)) (startRight w (i+1))) := by
-  convert Relation.ReflTransGen.trans ( Relation.ReflTransGen.head _ _ ) _ using 1
-  · exact cfgOf (.fwd1 ( w[i]! )) ( none :: startLeft w i )
-      ( w.drop ( i + 1 ) |> List.map some |> List.append <| none :: none ::
-        ( w.take i |> List.map some ) )
-  · exact cfgOf ( .fwd1 w[i]! ) ( ( w.drop ( i + 1 ) |> List.reverse |> List.map some ) ++
-      none :: startLeft w i ) ( none :: none :: List.map some ( List.take i w ) )
-  · convert step_right _ using 1
-    rotate_left
-    · exact PairSelfState.fwd1 ( w[i]! )
-    · exact none
-    all_goals unfold startRight
-    all_goals aesop
-  · convert scan_right _ _ _ _ using 1
-    intro b; rfl
-  · convert Relation.ReflTransGen.trans ( Relation.ReflTransGen.head _ _ ) _ using 1
-    · exact cfgOf ( .fwd2 w[i]! ) ( none :: List.map some ( List.drop ( i + 1 ) w ).reverse ++
-        none :: startLeft w i ) ( none :: List.map some ( List.take i w ) )
-    · exact cfgOf ( .fwd3 w[i]! ) ( none :: none :: List.map some
-        ( List.drop ( i + 1 ) w ).reverse ++
-        none :: startLeft w i ) ( List.map some ( List.take i w ) )
-    · convert step_right _ using 1
-      all_goals first
-        | rfl
-    · convert Relation.ReflTransGen.single _ using 1
-      exact step_right rfl
-    · convert Relation.ReflTransGen.trans ( scan_right _ _ _ _ ) _ using 1
-      rotate_left
-      · exact .fwd3 w[i]!
-      rotate_left
-      · exact List.take i w
-      · exact none :: none :: List.map some ( List.drop ( i + 1 ) w ).reverse ++
-          none :: startLeft w i
-      · exact [ ]
-      · convert run_deposit w[i]! ( List.reverse ( List.take i w ) ) ( none :: List.map some
-        ( List.drop ( i + 1 ) w ).reverse ++ none :: startLeft w i )
-          |> Relation.ReflTransGen.trans <| Relation.ReflTransGen.head _ _ using 1
-        · simp
-        · exact cfgOf ( PairSelfState.ret2 w[i]! ) ( List.map some ( List.drop ( i + 1 ) w ).reverse
-            ++ none :: startLeft w i ) ( none :: none :: List.map some
-              ( List.take i w ).reverse.reverse ++ [ some w[i]! ] )
-        · convert step_left _ using 1
-          · unfold pairSelfTM
-            rfl
-          rfl
-        · convert (run_restore w[i]! ( List.reverse ( List.drop ( i + 1 ) w ) ) ( startLeft w i )
-          ( List.map some ( List.take i w ).reverse.reverse ++ [ some w[i]! ] )) using 1
-          · simp +decide [ startLeft ]
-          cases h : w[i]?
-          · grind
-          · simp [startLeft, startRight, List.reverse_reverse, List.take_add_one]
-            grind
-      · simp +decide [ cfgOf ]
-      · aesop
+  simp only [startLeft, startRight, List.drop_eq_getElem_cons hi,
+    List.take_succ_eq_append_getElem hi, List.reverse_append, List.map_append, List.map_cons,
+    List.reverse_singleton, List.map_nil, List.append_assoc, List.cons_append, List.nil_append]
+  exact run_iteration w[i] _ _ _
 
 /-- After `i` iterations the machine is at the start of iteration `i`. -/
 theorem loop (w : List Bool) (i : ℕ) (hi : i ≤ w.length) :
@@ -375,14 +395,14 @@ theorem loop (w : List Bool) (i : ℕ) (hi : i ≤ w.length) :
 /-- The initial configuration equals `cfgOf .start (startLeft w 0) (startRight w 0)`. -/
 theorem init_eq (w : List Bool) :
     SingleTapeTM.initCfg pairSelfTM w = cfgOf .start (startLeft w 0) (startRight w 0) := by
-  cases w <;> simp +decide only [initCfg];
-  · rfl;
-  · rename_i h t; simp [BiTape.mk₁, BiTape.mk₁, startLeft, startRight];
-    congr;
-    induction t <;> simp_all +decide [ StackTape.mapSome, ofList ];
-    · congr;
-    · congr;
-      simp +decide [ ← ‹_› ]
+  cases w with
+  | nil => rfl
+  | cons a w =>
+    simp only [initCfg, cfgOf, startLeft, startRight, BiTape.mk₁, List.take_zero, List.drop_zero,
+      List.map_cons, List.map_nil, List.reverse_nil, List.append_nil, List.cons_append,
+      List.headD_cons, List.tail_cons, ofList_nil, StackTape.empty_eq_nil]
+    rw [← ofList_map_some, ← ofList_append_none, ← ofList_append_none, List.append_assoc]
+    rfl
 
 /-- From the end of copying, `pairSelfTM` writes the separator and walks left to the halting
 configuration with output `encodePair w w`. -/
@@ -390,52 +410,15 @@ theorem finalize (w : List Bool) :
     Relation.ReflTransGen pairSelfTM.TransitionRelation
       (cfgOf .start (startLeft w w.length) (startRight w w.length))
       (SingleTapeTM.haltCfg pairSelfTM (encodePair w w)) := by
-  have h_step_right : pairSelfTM.TransitionRelation (cfgOf .start (startLeft w w.length)
-    (startRight w w.length)) (cfgOf .fin2 (some true :: (startLeft w w.length))
-      (startRight w w.length).tail) := by
-    convert step_right _;
-    unfold startRight; aesop;
-  have h_step_left : pairSelfTM.TransitionRelation (cfgOf .fin2 (some true ::
-    (startLeft w w.length)) (startRight w w.length).tail) (cfgOf .finL (startLeft w w.length)
-      (some true :: some true :: (startRight w w.length).tail.tail)) := by
-    unfold startRight; aesop;
-  have h_scan_left : Relation.ReflTransGen pairSelfTM.TransitionRelation (cfgOf .finL
-    (startLeft w w.length) (some true :: some true :: (startRight w w.length).tail.tail))
-      (cfgOf .finL [] (none :: (encodePair w w).map some)) := by
-    have h_scan_left : ∀ (pre : List Bool) (a : Bool) (left : List (Option Bool))
-      (right : List (Option Bool)), Relation.ReflTransGen pairSelfTM.TransitionRelation
-      (cfgOf .finL (pre.map some ++ left) (some a :: right)) (cfgOf .finL left.tail
-        (left.headD none :: pre.reverse.map some ++ some a :: right)) := by
-      intros pre a left right
-      apply scan_left;
-      aesop;
-    convert h_scan_left ( List.reverse w ) true []
-      ( some true :: ( startRight w w.length ).tail.tail ) using 1;
-    · unfold startLeft; aesop;
-    · simp +decide [ encodePair, startRight ];
-  convert h_step_right |> fun h => Relation.ReflTransGen.head h <| h_step_left |>
-    fun h => Relation.ReflTransGen.head h <| h_scan_left.trans <|
-      Relation.ReflTransGen.single _ using 1;
-  unfold SingleTapeTM.haltCfg;
-  unfold cfgOf; simp +decide only [List.headD_eq_head?_getD, List.head?_cons, Option.getD_some,
-                    ofList_nil, List.tail_cons, BiTape.mk₁, BiTape.empty_eq_nil,
-                    StackTape.empty_eq_nil] ;
-  cases h : encodePair w w <;> simp_all +decide only [List.map_cons, ofList_cons, List.map_nil,
-                                   ofList_nil];
-  · unfold encodePair at h; aesop;
-  · unfold pairSelfTM; simp +decide only [TransitionRelation, step, Option.some.injEq, Cfg.mk.injEq,
-                           true_and] ;
-    unfold BiTape.write; simp +decide only [BiTape.optionMove] ;
-    unfold BiTape.move; simp +decide only [BiTape.moveRight, StackTape.head_cons,
-                            StackTape.tail_cons, BiTape.mk.injEq, true_and] ;
-    exact ⟨ rfl, by
-      unfold ofList; simp +decide only [StackTape.mapSome] ;
-      induction ‹List Bool› <;> simp +decide only [List.map_cons, List.foldr_cons, StackTape.cons,
-                                    StackTape.mk.injEq, List.cons.injEq, true_and, List.map_nil,
-                                    List.foldr_nil];
-      · rfl;
-      · rename_i k hk ih; exact (by
-        exact List.recOn hk rfl fun _ _ ih => by simp +decide [ *, StackTape.cons ] ;); ⟩
+  have hscan := scan_left (q := .finL) (fun _ => rfl) w.reverse true [] (some true :: w.map some)
+  have hhalt := step_finL_halt (encodePair w w)
+  rw [List.append_nil, List.reverse_reverse] at hscan
+  rw [show (encodePair w w).map some = w.map some ++ some true :: some true :: w.map some by
+    simp [encodePair]] at hhalt
+  simp only [startLeft, startRight, List.take_length, List.drop_length, List.map_nil,
+    List.nil_append, List.cons_append]
+  exact Relation.ReflTransGen.head (step_start_gap _ _) <|
+    Relation.ReflTransGen.head (step_fin2 _ _ _ _) <| hscan.tail hhalt
 end PairSelf
 
 /-- `pairSelfTM` outputs `encodePair w w` on input `w`. -/
@@ -450,10 +433,8 @@ theorem pairSelfTM_halts (w : List Bool) : Halts pairSelfTM w :=
 /-- The transition relation of `pairSelfTM` is deterministic. -/
 theorem pairSelfTM_det {a b c : pairSelfTM.Cfg}
     (hab : pairSelfTM.TransitionRelation a b) (hac : pairSelfTM.TransitionRelation a c) :
-    b = c := by
-  simp only [SingleTapeTM.TransitionRelation] at hab hac
-  rw [hab] at hac
-  exact Option.some.injEq _ _ |>.mp hac
+    b = c :=
+  transitionRelation_deterministic hab hac
 
 /-- Any two halting configurations reachable from the same starting configuration are equal. -/
 theorem pairSelfTM_reflTransGen_out_unique {a b c : pairSelfTM.Cfg}
@@ -461,29 +442,17 @@ theorem pairSelfTM_reflTransGen_out_unique {a b c : pairSelfTM.Cfg}
     (hab : Relation.ReflTransGen pairSelfTM.TransitionRelation a b)
     (hac : Relation.ReflTransGen pairSelfTM.TransitionRelation a c) :
     b = c := by
-  have diamond := reflTransGen_diamond (r := pairSelfTM.TransitionRelation) pairSelfTM_det hab hac
-  rcases diamond with h | h
-  · rcases h.cases_head with h_eq | ⟨x, h1, _⟩
-    · exact h_eq
-    · exfalso
-      obtain ⟨bs, bt⟩ := b
-      subst hb
-      simp [SingleTapeTM.TransitionRelation, SingleTapeTM.step] at h1
-  · rcases h.cases_head with h_eq | ⟨x, h1, _⟩
-    · exact h_eq.symm
-    · exfalso
-      obtain ⟨cs, ct⟩ := c
-      subst hc
-      simp [SingleTapeTM.TransitionRelation, SingleTapeTM.step] at h1
+  obtain ⟨_, bt⟩ := b
+  obtain ⟨_, ct⟩ := c
+  subst hb hc
+  rcases reflTransGen_diamond (r := pairSelfTM.TransitionRelation) pairSelfTM_det hab hac with h | h
+  · exact (eq_of_reflTransGen_halted h).symm
+  · exact eq_of_reflTransGen_halted h
 
 /-- `pairSelfTM` halts on every input, and its unique output on `w` is `encodePair w w`. -/
 theorem pairSelfTM_correct (w : List Bool) :
-    Halts pairSelfTM w ∧ ∀ out, pairSelfTM.Outputs w out ↔ out = encodePair w w := by
-  refine ⟨pairSelfTM_halts w, fun out => ⟨fun hOut => ?_, fun hEq => hEq ▸ pairSelfTM_outputs w⟩⟩
-  have h := pairSelfTM_reflTransGen_out_unique (b := SingleTapeTM.haltCfg pairSelfTM out)
-    (c := SingleTapeTM.haltCfg pairSelfTM (encodePair w w)) rfl rfl hOut (pairSelfTM_outputs w)
-  have : BiTape.mk₁ out = BiTape.mk₁ (encodePair w w) := by
-    simpa [SingleTapeTM.haltCfg] using congrArg SingleTapeTM.Cfg.BiTape h
-  exact mk₁_injective this
+    Halts pairSelfTM w ∧ ∀ out, pairSelfTM.Outputs w out ↔ out = encodePair w w :=
+  ⟨pairSelfTM_halts w, fun _ =>
+    ⟨fun h => outputs_unique h (pairSelfTM_outputs w), fun h => h ▸ pairSelfTM_outputs w⟩⟩
 
 end DiagonaLean.Halt.Compositions

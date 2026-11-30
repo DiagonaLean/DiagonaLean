@@ -4,8 +4,6 @@ Authors: Akhilesh Balaji
 -/
 module
 
-public import Mathlib.Tactic
-
 public import DiagonaLean.PCP.Basic
 public import DiagonaLean.AmbigCFG.Basic
 public import DiagonaLean.Synthetic.Tactics.ReduceFromPCP
@@ -170,13 +168,16 @@ def idxOf (w : List (PCPAlpha P)) : List (Fin P.length) :=
 omit [DecidableEq α] in
 /-- `idxOf` is a left inverse of `encodeA`. -/
 theorem idxOf_encodeA (is : List (Fin P.length)) : idxOf (encodeA is) = is := by
-  induction is <;> simp_all +decide [ idxOf, encodeA ]
+  simp only [idxOf, encodeA, List.filterMap_append, List.filterMap_map, Function.comp_def,
+    Sum.getRight?_inl, Sum.getRight?_inr, List.filterMap_none, List.filterMap_some,
+    List.map_reverse, List.filterMap_reverse, List.nil_append, List.reverse_reverse]
 
 omit [DecidableEq α] in
 /-- `idxOf` is a left inverse of `encodeB`. -/
 theorem idxOf_encodeB (is : List (Fin P.length)) : idxOf (encodeB is) = is := by
-  unfold idxOf;
-  induction is <;> simp_all +decide [ encodeB_cons, List.filterMap ]
+  simp only [idxOf, encodeB, List.filterMap_append, List.filterMap_map, Function.comp_def,
+    Sum.getRight?_inl, Sum.getRight?_inr, List.filterMap_none, List.filterMap_some,
+    List.map_reverse, List.filterMap_reverse, List.nil_append, List.reverse_reverse]
 
 omit [DecidableEq α] in
 /-- `encodeA` is injective. -/
@@ -256,10 +257,9 @@ theorem rule_shape {r : ContextFreeRule (PCPAlpha P) PCPNonterm}
     (∃ i, r = recProd PCPNonterm.B i P[i].bot) ∨
     (∃ i, r = baseProd PCPNonterm.B i P[i].bot) := by
   have hr' : r ∈ rulesS P ∪ rulesA P ∪ rulesB P := hr
-  simp only [rulesS, rulesA, rulesB,
-             Finset.mem_union, Finset.mem_insert, Finset.mem_singleton,
-             Finset.mem_biUnion, Finset.mem_univ, true_and] at hr'
-  grind
+  simp only [rulesS, rulesA, rulesB, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton,
+    Finset.mem_biUnion, Finset.mem_univ, true_and, exists_or, or_assoc] at hr'
+  exact hr'
 
 /-- The all-terminal forest for a base production `v → w · aᵢ`. -/
 def liftForestBase (i : Fin P.length) (w : List α) :
@@ -279,20 +279,17 @@ def liftForestRec (v : PCPNonterm) (i : Fin P.length) (w : List α)
 /-- The yield of `liftForestBase i w` is `w.map Sum.inl ++ [Sum.inr i]`. -/
 theorem liftForestBase_yield (i : Fin P.length) (w : List α) :
     (liftForestBase (P := P) i w).yield = w.map Sum.inl ++ [Sum.inr i] := by
-  induction w <;> simp_all +decide only [liftForestBase, Forest.yield, List.map_nil,
-                      List.nil_append, List.append_eq, List.map_cons, List.cons_append,
-                      List.cons.injEq, true_and]
-  expose_names
-  exact List.reverse_inj.mp (congrArg List.reverse tail_ih)
+  induction w with
+  | nil => rfl
+  | cons a w ih => exact congrArg (List.cons (Sum.inl a)) ih
 
 /-- The yield of `liftForestRec v i w child` is `w.map Sum.inl ++ child.yield ++ [Sum.inr i]`. -/
 theorem liftForestRec_yield (v : PCPNonterm) (i : Fin P.length) (w : List α)
     (child : ParseTree (Stack.toGrammar P) v) :
     (liftForestRec v i w child).yield = w.map Sum.inl ++ (child.yield ++ [Sum.inr i]) := by
-  induction w <;> simp_all +decide only [liftForestRec, Forest.yield, List.map_nil, List.nil_append,
-                      List.append_eq, List.map_cons, List.cons_append, List.cons.injEq, true_and]
-  expose_names
-  exact List.reverse_inj.mp (congrArg List.reverse tail_ih)
+  induction w with
+  | nil => simp only [liftForestRec, Forest.yield, List.map_nil, List.nil_append]
+  | cons a w ih => exact congrArg (List.cons (Sum.inl a)) ih
 
 /-- Canonical parse tree rooted at `A` for a nonempty index list. -/
 def buildA : (is : List (Fin P.length)) → is ≠ [] → ParseTree (Stack.toGrammar P) PCPNonterm.A
@@ -359,32 +356,31 @@ theorem forest_consN_inv {n : PCPNonterm}
 theorem forest_base_eq (i : Fin P.length) (w : List α)
     (f : Forest (Stack.toGrammar P) (liftWord w ++ [idxSym i])) :
     f = liftForestBase i w := by
-  revert f;
   induction w with
   | nil =>
-    intro f
-    obtain ⟨ rest, hf ⟩ := forest_consT_inv f
-    have hrest : rest = .nil := forest_nil_inv rest
-    simp only [hrest] at hf; exact hf;
+    obtain ⟨rest, rfl⟩ := forest_consT_inv f
+    rw [forest_nil_inv rest]
+    rfl
   | cons a w ih =>
-    intro f
-    obtain ⟨rest, hrest⟩ := forest_consT_inv f;
-    exact hrest.trans ( congr_arg _ ( ih rest ) )
+    obtain ⟨rest, rfl⟩ := forest_consT_inv f
+    rw [ih rest]
+    rfl
 
 /-- Any forest matching the shape of a recursive production is `liftForestRec v i w child`
 for some subtree `child`. -/
 theorem forest_rec_eq (v : PCPNonterm) (i : Fin P.length) (w : List α)
     (f : Forest (Stack.toGrammar P) (liftWord w ++ [Symbol.nonterminal v, idxSym i])) :
     ∃ child, f = liftForestRec v i w child := by
-  induction w;
-  · obtain ⟨ child, rest, h ⟩ := forest_consN_inv f;
-    obtain ⟨ rest, h ⟩ := forest_consT_inv rest;
-    exact ⟨ child, by cases forest_nil_inv rest; aesop ⟩;
-  · obtain ⟨ rest, hrest ⟩ := forest_consT_inv f;
-    obtain ⟨ child, hchild ⟩ := ‹∀ ( f : Forest P.toGrammar
-      ( liftWord _ ++ [ Symbol.nonterminal v, idxSym i ] ) ),
-        ∃ child, f = liftForestRec v i _ child› rest;
-        use child; aesop;
+  induction w with
+  | nil =>
+    obtain ⟨child, rest, rfl⟩ := forest_consN_inv f
+    obtain ⟨rest, rfl⟩ := forest_consT_inv rest
+    rw [forest_nil_inv rest]
+    exact ⟨child, rfl⟩
+  | cons a w ih =>
+    obtain ⟨rest, rfl⟩ := forest_consT_inv f
+    obtain ⟨child, rfl⟩ := ih rest
+    exact ⟨child, rfl⟩
 
 /-- A parse tree rooted at `A` uses, at its root, either the base or the recursive
 production of some tile `i`. -/
@@ -397,13 +393,16 @@ theorem ptA_inv {n : PCPNonterm} (t : ParseTree (Stack.toGrammar P) n)
         HEq t (@ParseTree.node _ (Stack.toGrammar P)
           (recProd PCPNonterm.A i P[i].top)
             (recA_mem i) (liftForestRec PCPNonterm.A i P[i].top child))) := by
-  obtain ⟨ r, hr, c ⟩ := t;
-  rcases rule_shape hr with ( rfl | rfl | ⟨ i, rfl ⟩ | ⟨ i, rfl ⟩ | ⟨ i, rfl ⟩ | ⟨ i, rfl ⟩ ) <;>
-    norm_num at hn;
-  all_goals simp_all +decide only [baseProd, Fin.getElem_fin, heq_eq_eq, recProd, reduceCtorEq];
-  · obtain ⟨ child, hchild ⟩ := forest_rec_eq PCPNonterm.A i P[i].top c;
-    use Or.inr ⟨ i, child, by aesop ⟩ ;
-  · exact Or.inl ⟨ i, by congr; exact forest_base_eq i P[i].top c ⟩
+  obtain ⟨r, hr, c⟩ := t
+  rcases rule_shape hr with rfl | rfl | ⟨i, rfl⟩ | ⟨i, rfl⟩ | ⟨i, rfl⟩ | ⟨i, rfl⟩
+  · cases hn
+  · cases hn
+  · obtain ⟨child, rfl⟩ := forest_rec_eq PCPNonterm.A i P[i].top c
+    exact Or.inr ⟨i, child, HEq.rfl⟩
+  · rw [forest_base_eq i P[i].top c]
+    exact Or.inl ⟨i, HEq.rfl⟩
+  · cases hn
+  · cases hn
 
 /-- A parse tree rooted at `B` uses, at its root, either the base or the recursive
 production of some tile `i`. -/
@@ -416,13 +415,16 @@ theorem ptB_inv {n : PCPNonterm} (t : ParseTree (Stack.toGrammar P) n)
         HEq t (@ParseTree.node _ (Stack.toGrammar P)
           (recProd PCPNonterm.B i P[i].bot)
             (recB_mem i) (liftForestRec PCPNonterm.B i P[i].bot child))) := by
-  obtain ⟨ r, hr, c ⟩ := t;
-  rcases rule_shape hr with ( rfl | rfl | ⟨ i, rfl ⟩ | ⟨ i, rfl ⟩ | ⟨ i, rfl ⟩ | ⟨ i, rfl ⟩ ) <;>
-    norm_num at hn;
-  all_goals cases hn;
-  · obtain ⟨ child, hchild ⟩ := forest_rec_eq PCPNonterm.B i P[i].bot c;
-    use Or.inr ⟨ i, child, by aesop ⟩ ;
-  · exact Or.inl ⟨ i, by congr; exact forest_base_eq i P[i].bot c ⟩
+  obtain ⟨r, hr, c⟩ := t
+  rcases rule_shape hr with rfl | rfl | ⟨i, rfl⟩ | ⟨i, rfl⟩ | ⟨i, rfl⟩ | ⟨i, rfl⟩
+  · cases hn
+  · cases hn
+  · cases hn
+  · cases hn
+  · obtain ⟨child, rfl⟩ := forest_rec_eq PCPNonterm.B i P[i].bot c
+    exact Or.inr ⟨i, child, HEq.rfl⟩
+  · rw [forest_base_eq i P[i].bot c]
+    exact Or.inl ⟨i, HEq.rfl⟩
 
 /-- A parse tree rooted at `S` uses `S → A` or `S → B` at its root. -/
 theorem ptS_inv {n : PCPNonterm} (t : ParseTree (Stack.toGrammar P) n)
@@ -435,74 +437,51 @@ theorem ptS_inv {n : PCPNonterm} (t : ParseTree (Stack.toGrammar P) n)
         HEq t (@ParseTree.node _ (Stack.toGrammar P)
           ⟨PCPNonterm.S, [Symbol.nonterminal PCPNonterm.B]⟩ SB_mem
           (.consN child .nil))) := by
-  rcases t with ⟨ r, hr, c ⟩ ;
-  rcases rule_shape hr with ( rfl | rfl | ⟨ i, rfl ⟩ | ⟨ i, rfl ⟩ | ⟨ i, rfl ⟩ | ⟨ i, rfl ⟩ ) <;>
-    simp +decide only [Fin.getElem_fin, heq_eq_eq] at hn ⊢;
-  all_goals cases hn;
-  · obtain ⟨ child, rest, h ⟩ := forest_consN_inv c;
-    use Or.inl ⟨ child, by cases forest_nil_inv rest; aesop ⟩ ;
-  · obtain ⟨ child, rest, h ⟩ := forest_consN_inv c;
-    use Or.inr ⟨ child, by cases forest_nil_inv rest; aesop ⟩ ;
+  obtain ⟨r, hr, c⟩ := t
+  rcases rule_shape hr with rfl | rfl | ⟨i, rfl⟩ | ⟨i, rfl⟩ | ⟨i, rfl⟩ | ⟨i, rfl⟩
+  · obtain ⟨child, rest, rfl⟩ := forest_consN_inv c
+    rw [forest_nil_inv rest]
+    exact Or.inl ⟨child, HEq.rfl⟩
+  · obtain ⟨child, rest, rfl⟩ := forest_consN_inv c
+    rw [forest_nil_inv rest]
+    exact Or.inr ⟨child, HEq.rfl⟩
+  all_goals cases hn
 
 /-- Every `A`-rooted parse tree is `buildA is h` for some nonempty index list `is`. -/
 theorem ptA_char {n : PCPNonterm} (t : ParseTree (Stack.toGrammar P) n)
     (hn : n = PCPNonterm.A) :
     ∃ (is : List (Fin P.length)) (h : is ≠ []), HEq t (buildA is h) := by
-  revert t;
-  induction n with
-  | S => cases hn;
-  | A =>
-    intro t;
-    generalize n : t.yield.length = m
-    induction m using Nat.strong_induction_on generalizing t with
-    | _ n ih =>
-      rcases ptA_inv t rfl with ( ⟨ i, hi ⟩ | ⟨ i, child, hi ⟩ );
-      · use [i]; exact ⟨ by simp +decide, hi ⟩;
-      · have h_child : child.yield.length < t.yield.length := by
-          have h_child : t.yield = P[i].top.map Sum.inl ++ (child.yield ++ [Sum.inr i]) := by
-            convert liftForestRec_yield PCPNonterm.A i P[i].top child using 1;
-            convert congr_arg ( fun x : ParseTree P.toGrammar PCPNonterm.A => x.yield )
-              ( eq_of_heq hi ) using 1;
-            exact List.toList_toArray
-          simp +arith +decide [ h_child ];
-        obtain ⟨ is, h, hi ⟩ := ih _ ( by linarith ) child rfl;
-        use i :: is;
-        cases is <;> simp_all +decide only [heq_eq_eq, ne_eq, Fin.getElem_fin, buildA,
-                         List.cons_ne_self, not_false_eq_true, nonempty_prop, exists_const,
-                         reduceCtorEq];
-        · contradiction
-        · expose_names; grind
-  | B => cases hn
+  subst hn
+  obtain ⟨m, hm⟩ : ∃ m, t.yield.length = m := ⟨_, rfl⟩
+  induction m using Nat.strong_induction_on generalizing t with
+  | _ m ih =>
+    rcases ptA_inv t rfl with ⟨i, hi⟩ | ⟨i, child, hi⟩
+    · exact ⟨[i], List.cons_ne_nil i [], hi⟩
+    obtain rfl := eq_of_heq hi
+    have hlen : (liftForestRec PCPNonterm.A i P[i].top child).yield.length = m := hm
+    rw [liftForestRec_yield, List.length_append, List.length_append, List.length_singleton] at hlen
+    obtain ⟨_ | ⟨j, is⟩, his, hc⟩ := ih child.yield.length (by omega) child rfl
+    · exact absurd rfl his
+    obtain rfl := eq_of_heq hc
+    exact ⟨i :: j :: is, List.cons_ne_nil i _, HEq.rfl⟩
 
 /-- Every `B`-rooted parse tree is `buildB is h` for some nonempty index list `is`. -/
 theorem ptB_char {n : PCPNonterm} (t : ParseTree (Stack.toGrammar P) n)
     (hn : n = PCPNonterm.B) :
     ∃ (is : List (Fin P.length)) (h : is ≠ []), HEq t (buildB is h) := by
-  induction n with
-  | S => cases hn;
-  | A => cases hn;
-  | B =>
-    have h_ind : ∀ (n : ℕ) (t : ParseTree (Stack.toGrammar P) PCPNonterm.B),
-        t.yield.length = n → ∃ is : List (Fin P.length), ∃ h : is ≠ [], t ≍ buildB is h := by
-      intro n
-      induction n using Nat.strong_induction_on with
-      | _ n ih =>
-        intro t ht
-        rcases ptB_inv t rfl with ( ⟨ i, hi ⟩ | ⟨ i, child, hi ⟩ );
-        · use [i]; exact ⟨ by simp +decide, hi ⟩;
-        · have h_child : child.yield.length < n := by
-            have h_child : t.yield = P[i].bot.map Sum.inl ++ (child.yield ++ [Sum.inr i]) := by
-              convert liftForestRec_yield PCPNonterm.B i P[i].bot child using 1;
-              convert congr_arg ( fun x : ParseTree P.toGrammar PCPNonterm.B => x.yield )
-                ( eq_of_heq hi ) using 1;
-              exact List.toList_toArray
-            simp +arith +decide [ h_child ] at ht ⊢ ; linarith;
-          obtain ⟨ is, h, h_child_eq ⟩ := ih _ h_child child rfl;
-          rcases is with ( _ | ⟨ j, is ⟩ ) <;> simp_all +decide only [heq_eq_eq, ne_eq,
-                                                   Fin.getElem_fin];
-          · contradiction;
-          · exact ⟨ i :: j :: is, by simp +decide, eq_of_heq hi ⟩;
-    exact h_ind _ _ rfl
+  subst hn
+  obtain ⟨m, hm⟩ : ∃ m, t.yield.length = m := ⟨_, rfl⟩
+  induction m using Nat.strong_induction_on generalizing t with
+  | _ m ih =>
+    rcases ptB_inv t rfl with ⟨i, hi⟩ | ⟨i, child, hi⟩
+    · exact ⟨[i], List.cons_ne_nil i [], hi⟩
+    obtain rfl := eq_of_heq hi
+    have hlen : (liftForestRec PCPNonterm.B i P[i].bot child).yield.length = m := hm
+    rw [liftForestRec_yield, List.length_append, List.length_append, List.length_singleton] at hlen
+    obtain ⟨_ | ⟨j, is⟩, his, hc⟩ := ih child.yield.length (by omega) child rfl
+    · exact absurd rfl his
+    obtain rfl := eq_of_heq hc
+    exact ⟨i :: j :: is, List.cons_ne_nil i _, HEq.rfl⟩
 
 /-- `A`-rooted trees with equal yields are equal: the `A`-grammar is unambiguous. -/
 theorem ptA_yield_inj (t₁ t₂ : ParseTree (Stack.toGrammar P) PCPNonterm.A)
@@ -533,81 +512,80 @@ theorem ptB_yield_inj (t₁ t₂ : ParseTree (Stack.toGrammar P) PCPNonterm.B)
 theorem yield_SA (child : ParseTree (Stack.toGrammar P) PCPNonterm.A) :
     (@ParseTree.node _ (Stack.toGrammar P)
       ⟨PCPNonterm.S, [Symbol.nonterminal PCPNonterm.A]⟩ SA_mem
-      (.consN child .nil)).yield = child.yield := by
-  simp +decide [ ParseTree.yield, Forest.yield ]
+      (.consN child .nil)).yield = child.yield :=
+  List.append_nil child.yield
 
 /-- The yield of an `S → B` node equals the yield of its `B`-child. -/
 theorem yield_SB (child : ParseTree (Stack.toGrammar P) PCPNonterm.B) :
     (@ParseTree.node _ (Stack.toGrammar P)
       ⟨PCPNonterm.S, [Symbol.nonterminal PCPNonterm.B]⟩ SB_mem
-      (.consN child .nil)).yield = child.yield := by
-  simp +decide [ ParseTree.yield, Forest.yield ]
+      (.consN child .nil)).yield = child.yield :=
+  List.append_nil child.yield
 
 omit [DecidableEq α] in
 /-- Any sub-stack of `P` is `is.map (P[·])` for some index list `is`. -/
 theorem exists_indexList (L : Stack α) (hsub : ∀ t ∈ L, t ∈ P) :
     ∃ is : List (Fin P.length), is.map (fun i => P[i]) = L := by
   induction L with
-  | nil => exact ⟨ [ ], rfl ⟩;
+  | nil => exact ⟨[], rfl⟩
   | cons t L ih =>
-    obtain ⟨ i, hi ⟩ := List.mem_iff_get.mp ( hsub t ( by simp +decide ) );
-    exact Exists.elim ( ih fun t ht => hsub t ( List.mem_cons_of_mem _ ht ) )
-      fun is his => ⟨ i :: is, by aesop ⟩
+    obtain ⟨i, rfl⟩ := List.mem_iff_get.mp (hsub t List.mem_cons_self)
+    obtain ⟨is, his⟩ := ih fun t ht => hsub t (List.mem_cons_of_mem _ ht)
+    exact ⟨i :: is, by rw [List.map_cons, his]; rfl⟩
 
 /-- If `P` has a solution then `toGrammar P` is ambiguous. -/
-theorem ambiguous_if_pcp (h : PCP.DecisionProblem P) :
+theorem ambiguous_of_pcp (h : PCP.DecisionProblem P) :
     AmbigCFG.DecisionProblem (Stack.toGrammar P) := by
-  obtain ⟨ L, hLne, hLsub, hLeq ⟩ := h
-  obtain ⟨ is, hmap ⟩ := exists_indexList L hLsub
-  refine ⟨ ?_, ?_, ?_, ?_ ⟩
-  · exact @ParseTree.node _ ( Stack.toGrammar P ) ⟨ PCPNonterm.S,
-    [ Symbol.nonterminal PCPNonterm.A ] ⟩ SA_mem ( .consN ( buildA is ( by grind ) ) .nil )
-  · exact @ParseTree.node _ ( Stack.toGrammar P ) ⟨ PCPNonterm.S,
-    [ Symbol.nonterminal PCPNonterm.B ] ⟩ SB_mem ( .consN ( buildB is ( by grind ) ) .nil )
-  · exact (by generalize_proofs at *; grind)
-  · exact (by
-    generalize_proofs at *;
-    erw [yield_SA, yield_SB, buildA_yield, buildB_yield]
-    exact encodeA_eq_encodeB_iff.mpr ( by aesop ))
+  obtain ⟨L, hLne, hLsub, hLeq⟩ := h
+  obtain ⟨is, rfl⟩ := exists_indexList L hLsub
+  have his : is ≠ [] := fun h => hLne (by rw [h, List.map_nil])
+  refine ⟨@ParseTree.node _ (Stack.toGrammar P) ⟨PCPNonterm.S, [Symbol.nonterminal PCPNonterm.A]⟩
+      SA_mem (.consN (buildA is his) .nil),
+    @ParseTree.node _ (Stack.toGrammar P) ⟨PCPNonterm.S, [Symbol.nonterminal PCPNonterm.B]⟩
+      SB_mem (.consN (buildB is his) .nil), fun h => ?_, ?_⟩
+  · cases h
+  · exact (yield_SA _).trans <| (buildA_yield is his).trans <|
+      (encodeA_eq_encodeB_iff.mpr hLeq).trans <| (buildB_yield is his).symm.trans (yield_SB _).symm
+
+/-- If an `A`-rooted tree and a `B`-rooted tree have the same yield, then `P` has a
+solution. -/
+theorem pcp_of_yield_eq (cA : ParseTree (Stack.toGrammar P) PCPNonterm.A)
+    (cB : ParseTree (Stack.toGrammar P) PCPNonterm.B) (h : cA.yield = cB.yield) :
+    PCP.DecisionProblem P := by
+  obtain ⟨is, his, hA⟩ := ptA_char cA rfl
+  obtain ⟨js, _, hB⟩ := ptB_char cB rfl
+  obtain rfl := eq_of_heq hA
+  obtain rfl := eq_of_heq hB
+  rw [buildA_yield, buildB_yield] at h
+  obtain ⟨rfl, hτ⟩ := encodeA_eq_encodeB_cross h
+  refine ⟨is.map (P[·]), fun h => his (List.map_eq_nil_iff.mp h), fun t ht => ?_, hτ⟩
+  obtain ⟨i, -, rfl⟩ := List.mem_map.mp ht
+  exact List.getElem_mem i.isLt
 
 /-- If `toGrammar P` is ambiguous then `P` has a solution. -/
-theorem pcp_if_ambiguous (h : AmbigCFG.DecisionProblem (Stack.toGrammar P)) :
+theorem pcp_of_ambiguous (h : AmbigCFG.DecisionProblem (Stack.toGrammar P)) :
     PCP.DecisionProblem P := by
   obtain ⟨t1, t2, hne, hyield⟩ := h
-  rcases ptS_inv t1 rfl with ( ⟨cA1, heq1⟩ | ⟨cB1, heq1⟩ )
-  · rcases ptS_inv t2 rfl with ( ⟨cA2, heq2⟩ | ⟨cB2, heq2⟩ )
-    · refine False.elim (hne ?_)
-      rw [eq_of_heq heq1, eq_of_heq heq2] at hyield ⊢
-      erw [yield_SA, yield_SA] at hyield
-      rw [ptA_yield_inj cA1 cA2 hyield]
-    · have h_yield_eq : cA1.yield = cB2.yield := by
-        erw [ eq_of_heq heq1, eq_of_heq heq2, yield_SA, yield_SB ] at hyield ; exact hyield;
-      obtain ⟨is1, his1, hcA1⟩ := ptA_char cA1 rfl
-      obtain ⟨is2, his2, hcB2⟩ := ptB_char cB2 rfl
-      have h_encode_eq : encodeA is1 = encodeB is2 := by
-        rw [ ← buildA_yield is1 his1, ← buildB_yield is2 his2, ← eq_of_heq hcA1,
-              ← eq_of_heq hcB2, h_yield_eq ];
-      obtain ⟨h_is1, h_τ⟩ := encodeA_eq_encodeB_cross h_encode_eq;
-      exact ⟨ List.map ( fun x => P[x] ) is1, by aesop ⟩;
-  · rcases ptS_inv t2 rfl with ( ⟨ cA2, heq2 ⟩ | ⟨ cB2, heq2 ⟩ ) <;> simp_all +decide only [ne_eq];
-    · cases heq1; cases heq2
-      erw [ yield_SB, yield_SA ] at hyield;
-      obtain ⟨is1, h1, he1⟩ := ptB_char cB1 rfl
-      obtain ⟨is2, h2, he2⟩ := ptA_char cA2 rfl
-      have e1 := eq_of_heq he1; have e2 := eq_of_heq he2
-      rw [e1, e2] at hyield
-      rw [buildB_yield, buildA_yield] at hyield
-      have := encodeA_eq_encodeB_cross hyield.symm
-      use is2.map (fun i => P[i]);
-      simp_all +decide [ List.map_eq_nil_iff ]; grind;
-    · exact False.elim <| hne <| by
-        cases heq1; cases heq2
-        erw [ yield_SB, yield_SB ] at hyield; exact ptB_yield_inj cB1 cB2 hyield ▸ rfl;
+  rcases ptS_inv t1 rfl with ⟨c1, h1⟩ | ⟨c1, h1⟩
+  · obtain rfl := eq_of_heq h1
+    rcases ptS_inv t2 rfl with ⟨c2, h2⟩ | ⟨c2, h2⟩
+    · obtain rfl := eq_of_heq h2
+      have hy := (yield_SA c1).symm.trans (hyield.trans (yield_SA c2))
+      exact absurd (by rw [ptA_yield_inj c1 c2 hy]) hne
+    · obtain rfl := eq_of_heq h2
+      exact pcp_of_yield_eq c1 c2 ((yield_SA c1).symm.trans (hyield.trans (yield_SB c2)))
+  · obtain rfl := eq_of_heq h1
+    rcases ptS_inv t2 rfl with ⟨c2, h2⟩ | ⟨c2, h2⟩
+    · obtain rfl := eq_of_heq h2
+      exact pcp_of_yield_eq c2 c1 ((yield_SA c2).symm.trans (hyield.symm.trans (yield_SB c1)))
+    · obtain rfl := eq_of_heq h2
+      have hy := (yield_SB c1).symm.trans (hyield.trans (yield_SB c2))
+      exact absurd (by rw [ptB_yield_inj c1 c2 hy]) hne
 
 /-- `toGrammar P` is ambiguous iff `P` has a solution. -/
 theorem pcp_iff_ambigcfg (P : Stack α) :
     PCP.DecisionProblem P ↔ AmbigCFG.DecisionProblem P.toGrammar :=
-  ⟨ambiguous_if_pcp, pcp_if_ambiguous⟩
+  ⟨ambiguous_of_pcp, pcp_of_ambiguous⟩
 
 /-- A context-free grammar over `PCPAlpha` for *some* tile-count `n`, bundled into one
   fixed type. `Stack.toGrammar P`'s own alphabet `PCPAlpha P = Sum α (Fin P.length)`

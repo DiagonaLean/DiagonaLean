@@ -1,6 +1,6 @@
 # Automating computability proofs
 
-A plan for proving `Primrec`, `Computable` and machine-level computability automatically, for functions on arbitrary inductive types. Written on 2026-11-18, last updated 2026-11-22; update it as milestones land. M1–M8 and M13 for nested `List T` are done, and M12 is decided (see *Milestones*). `derive_primrec` states and proves the `fun_prop` lemma of a definition, and every reduction in the library from PCP onward, together with Halt → MPCP, is primitive recursive (see *Applied*). What remains is in *What's next*.
+The design record of the automation for `Primrec`, `Computable` and machine-level computability on arbitrary inductive types: why it is built this way, what it covers and what is left. Written on 2026-11-18 as a plan; milestones M1–M8 and the nested part of M13 are done (see *Milestones*), and the rest is listed under *What's next*.
 
 A guided tour of what the automation proves, one tactic call per function, is in `examples/Automation.lean` at the repository root (run it with `lake env lean examples/Automation.lean`).
 
@@ -20,7 +20,7 @@ A statement `Primrec f` is only as meaningful as the encodings behind it.
 * **The decoder must be primitive recursive.** Mathlib's `Primcodable` asks for exactly this. With a merely injective code, an encoding can carry hidden information, and "primitive recursive on codes" then says little about `f`.
 * **Then the choice of encoding does not matter.** `Primrec` is invariant under primitive recursive isomorphisms, so all reasonable encodings give the same results.
 
-DiagonaLean's codes `rc`, `skc` and `tc` are injective, but there is no proof yet that their decoders are primitive recursive. Closing that gap is part of this plan.
+DiagonaLean's types `RExp`, `SKI` and `Term ℕ` are `Primcodable`, with primitive recursive decoders (milestone M6; `TaggedCode.decode_primrec`), so this holds for them.
 
 ## What cannot be done
 

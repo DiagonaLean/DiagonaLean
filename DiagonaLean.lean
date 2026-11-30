@@ -21,6 +21,9 @@ public import DiagonaLean.UTMHalt.Undecidable
 public import DiagonaLean.MPCP.Basic
 public import DiagonaLean.MPCP.AlphabetLift
 public import DiagonaLean.MPCP.Undecidable
+public import DiagonaLean.MPCP.HaltToMPCP.Tiles
+public import DiagonaLean.MPCP.HaltToMPCP.Forward
+public import DiagonaLean.MPCP.HaltToMPCP.Backward
 public import DiagonaLean.MPCP.Reductions.Halt_to_MPCP
 public import DiagonaLean.MPCP.SynthHardness
 public import DiagonaLean.MPCP.Reductions.HaltCanon_to_MPCP
@@ -231,6 +234,7 @@ public import DiagonaLean.Foundations.Computability.ListHalt
 public import DiagonaLean.Foundations.Computability.ListHaltRE
 public import DiagonaLean.Foundations.Computability.Reaches
 public import DiagonaLean.Foundations.Computability.CoHalt
+public import DiagonaLean.Foundations.Computability.HaltK
 public import DiagonaLean.Foundations.Computability.Normalize.Table
 public import DiagonaLean.Foundations.Computability.Normalize.Conditions
 public import DiagonaLean.Foundations.Computability.Normalize.Normalize

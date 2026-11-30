@@ -40,8 +40,9 @@ so the route search of `undec from` starts from `P`, and `instance : HaltHardFac
 ## `re_results`
 
 `re_results P from h`, with `h : REPred P`, after `halt_results` for `P`, states that `P` is
-complete for the recursively enumerable problems (`complete : REPred q → ManyOneReducible q P`) and
-registers `h` as `instance : REFact P`. Two problems registered by both commands are many-one
+complete for the recursively enumerable problems, in Rogers' sense
+(`complete : REPred P ∧ ∀ q, REPred q → ManyOneReducible q P`), and registers `h` as
+`instance : REFact P`. Two problems registered by both commands are many-one
 equivalent by `manyOneEquiv_of_complete p q`. `re_results Name for …` puts the theorem under
 `Name`.
 
@@ -136,9 +137,10 @@ macro (name := reResults) "re_results" pre:(haltResultsName)? p:term " from " h:
   `(/-- The problem is recursively enumerable, registered for `manyOneEquiv_of_complete`. Stated
     by `re_results`. -/
     instance : DiagonaLean.Foundations.Computability.REFact $p := ⟨$h⟩
-    /-- Every recursively enumerable problem many-one reduces to the problem; with `REFact`, the
-    problem is complete for the recursively enumerable problems. Stated by `re_results`. -/
-    theorem $completeName:ident {$β : Type*} [Primcodable $β] {$q : $β → Prop} ($hq : REPred $q) :
-        ManyOneReducible $q $p :=
-      ManyOneReducible.of_rePred_of_haltHard $hq
-        (DiagonaLean.Foundations.Computability.HaltHardFact.hard (P := $p)))
+    /-- The problem is complete for the recursively enumerable problems: it is recursively
+    enumerable, and every recursively enumerable problem many-one reduces to it. Stated by
+    `re_results`. -/
+    theorem $completeName:ident : REPred $p ∧
+        ∀ {$β : Type*} [Primcodable $β] {$q : $β → Prop}, REPred $q → ManyOneReducible $q $p :=
+      ⟨$h, fun $hq => ManyOneReducible.of_rePred_of_haltHard $hq
+        (DiagonaLean.Foundations.Computability.HaltHardFact.hard (P := $p))⟩)

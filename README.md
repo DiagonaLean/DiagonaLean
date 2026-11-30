@@ -9,7 +9,7 @@ Most undecidability proofs in textbooks and papers are a chain of reductions: ha
 The project has three goals:
 
 * **A library of undecidable problems.** Each problem is stated once, and the reductions to it are proved correct. The classical problems from automata theory are covered, and so are results from current research, such as the undecidability of Kleene algebra with commutativity conditions (arXiv:2411.15979).
-* **Honest statements.** Lean's logic is classical, so a naive statement of undecidability can be proved by a case split on whether a machine halts. The library rules this out in two ways, described in [Two notions of undecidability](#two-notions-of-undecidability).
+* **Honest statements.** Lean's logic is classical, so a naive statement of undecidability can be proved by a case split on whether a machine halts. The library rules this out by stating undecidability relative to computation, in the ways described in [Notions of undecidability](#notions-of-undecidability).
 * **Tactics for reductions.** Composing reductions and reusing the reduction graph should take one line. A reduction is written as its function and its correctness proof (`synth_reduce_from h with f using spec`, `hard_reduce_from h with f using spec`), with no bundled link, and several links chain in one call separated by commas; `reduce_from` composes with an existing link in either layer; `upgrade` turns a synthetic halting reduction into a proved one, cut at the last problem with a proved reduction, leaving one `Computable` goal per remaining link; `reduce_from_pcp` and `code_lift` handle the PCP source and the alphabet lift; `halt_results` states the consequences of a proved halting reduction under uniform names. `undec from P` finds and composes reductions through a named source problem, and `undec?` displays a route from halting as a script that names each reduction.
 
 DiagonaLean continues <https://github.com/aalok-thakkar/undecidability/>.
@@ -78,9 +78,9 @@ Shared machinery lives in `Foundations/`:
 
 **Degrees.** The halting problem is complete for the recursively enumerable problems: every r.e. predicate many-one reduces to it, computably (`manyOneReducible_haltCanon_of_rePred`, `Foundations/Computability/HaltComplete.lean`). Its proof needs a machine that halts *exactly* when a program converges; the compiler from Mathlib's program codes to Cslib machines (`exists_machine`) now proves both directions, the converse through a lemma that forward simulations with progress reflect halting (`Foundations/Computability/Simulation.lean`). So a problem that is halting-hard and recursively enumerable has the degree of the halting problem, and any two such problems are many-one equivalent. The three rewriting problems are the first instances: string rewriting, SKI convertibility and β-conversion are many-one equivalent (`Degrees/Rewriting.lean`), although no translation of one rewriting system into another is a reduction (the translation of SKI terms into λ-terms does not reflect convertibility, `tr_not_reflect`). Matrix mortality and the matrix game are another pair (`Degrees/Matrices.lean`): `signGame` reduces mortality to the game, and the converse holds only through the halting problem. The command `re_results P from h` states `X.complete`, in the namespace `X` of the problem, from an r.e. proof `h` and the hardness that `halt_results` registered; `Degrees/Complete.lean` applies it to every problem that is halting-hard and r.e., and `manyOneEquiv_of_complete p q` proves any two of them many-one equivalent.
 
-## Two Notions of Undecidability
+## Notions of Undecidability
 
-Lean is classical, so every proposition is "decidable" in the sense of `Classical.propDecidable`. Undecidability therefore has to be stated relative to some notion of computation. The library uses two: `SynthHaltReduction p` and `¬ MachineDecidable enc p`, with a proved layer between them, `HaltHard p` (section 3), from which `¬ ComputablePred p` and `¬ MachineDecidable enc p` follow. In the table above, a problem lists each notion that is proved for it.
+Lean is classical, so every proposition is "decidable" in the sense of `Classical.propDecidable`. Undecidability therefore has to be stated relative to some notion of computation. The library states three. `SynthHaltReduction p` (section 1) is a compiled reduction from halting, checked by `#check_reductions`. `HaltHard p` (section 3) is a reduction from halting whose computability the kernel checks; it gives `Undecidable p`, Mathlib's `¬ ComputablePred p`. That in turn gives `¬ MachineDecidable enc p` (section 2) for every computable encoding `enc`, so for most problems the machine statement is a corollary of `HaltHard`; the exceptions are the results proved directly against machines, such as the Kleene algebra races. In the table above, a problem lists each notion that is proved for it.
 
 `Undecidable p` (`Foundations/Computability/Undecidable.lean`) names Mathlib's `¬ ComputablePred p`, so the results `X.not_computablePred : Undecidable X.DecisionProblem` say what they mean. Unfolded, it says that no computable Boolean function decides `p` (`undecidable_iff`); without the condition `Computable`, such a function would exist for every `p`, classically.
 
@@ -129,13 +129,16 @@ abbrev HaltHard (P : β → Prop) : Prop := Nonempty (HaltReduction P)
 
 `HaltCanon` is halting for canonical machines (states `Fin n`), which, unlike `HaltProblem`, is
 `Primcodable`, so the computability of a reduction from it can be stated and proved. `HaltHard p`
-is a proposition with content: Mathlib's many-one reducibility from halting (`haltHard_iff`). It
-gives `Undecidable p` (that is, `¬ ComputablePred p`) and `¬ MachineDecidable enc p` for every
+is a proposition with content: Mathlib's many-one reducibility from halting (`haltHard_iff`).
+`HaltCanon` is many-one equivalent to Mathlib's halting problem `HaltK`, the codes `c` with
+`(c.eval 0).Dom` (`manyOneEquiv_haltCanon_haltK`, `Foundations/Computability/HaltK.lean`), so
+`HaltHard p` is `ManyOneReducible HaltK p` (`haltHard_iff_manyOneReducible_haltK`), and checking
+it does not require reading the definition of canonical machines. It gives `Undecidable p` (that is, `¬ ComputablePred p`) and `¬ MachineDecidable enc p` for every
 computable encoding. Where a problem has a `HaltReduction`, or a proof of `HaltHard` when the
 reduction needs constants that exist only classically, `halt_results` states all three as
 `X.haltHard`, `X.not_computablePred` and `X.not_machineDecidable`.
 
-* *Strength:* the strongest of the three statements, under Mathlib's notion of computability.
+* *Strength:* it implies the other two kinds of statement for the problem: `¬ ComputablePred p`, and `¬ MachineDecidable enc p` for every computable `enc`.
 * *Limitation:* it needs a `Primcodable` type of instances, so problems on Mathlib's grammars are
   stated on grammar codes, and a reduction from `HaltProblem` has to be rebuilt from `HaltCanon`
   rather than upgraded.
@@ -369,5 +372,5 @@ CI runs the build with Mathlib's linters, `lake lint`, `lake test` (the tests in
 
 * **Core framework:** the problems above, `SynthHaltReduction`, `HaltHard` and `MachineDecidable`, the reduction and axiom checks, and the reduction tactics (`synth_reduce_from`, `hard_reduce_from`, chains of links, `upgrade`, `reduce_from_pcp`, `code_lift`, `halt_results`). Done, string rewriting included (`SemiThue/`, `GrammarMem/`).
 * **Next for the tactics:** proved roots for Rice and the KAComm language problems `LangEq`, `ModelLe` (SKI, β, `KATermEq` and `TermEq` have one, in their `Undecidable.lean`), so that `upgrade` and `halt_results` reach them; a way to force an earlier cut in `upgrade`.
-* **Base theorems:** Rice's theorem is done (`Rice/`). Still to come: the acceptance problem, Rice–Shapiro and Greibach; a reduction graph registered through attributes, and a tactic that searches it.
+* **Base theorems:** Rice's theorem is done (`Rice/`). Still to come: the acceptance problem, Rice–Shapiro and Greibach. (The reduction graph is registered through attributes and searched by `undec from` and `reduction_path`; see the tactics above.)
 * **Standard reduction library:** more models of computation (RAM machines, register machines, μ-recursive functions) and their equivalence with Turing machines, where Cslib does not already have them.

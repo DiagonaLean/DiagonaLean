@@ -19,7 +19,7 @@ any computable encoding of programs (`Rice.not_machineDecidable`, through
 
 ## References
 
-* H. G. Rice, *Classes of recursively enumerable sets and their decision problems* (1953)
+* [H. G. Rice, *Classes of recursively enumerable sets and their decision problems*][Rice1953]
 -/
 
 namespace DiagonaLean.Rice.Reduction
