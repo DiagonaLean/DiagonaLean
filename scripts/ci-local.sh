@@ -54,7 +54,10 @@ if grep -E '^warning: [^ ]+\.lean:[0-9]+:[0-9]+:' "$logs/build.log" |
   echo "build: $(sort -u "$logs/warnings.log" | wc -l | tr -d ' ') distinct warnings; fix them"
   exit 1
 fi
-if grep -F 'consider adding `module`' "$logs/build.log" > "$logs/module.log"; then
+# Only library files must be modules; `examples/` is not (`derive_primcodable` does not yet
+# work in a module).
+if grep -F 'consider adding `module`' "$logs/build.log" | grep -E '^warning: (\./)*DiagonaLean' \
+    > "$logs/module.log"; then
   sort -u "$logs/module.log" | head -40
   echo "build: files without \`module\`; start each with \`module\` and use \`public import\`"
   exit 1
