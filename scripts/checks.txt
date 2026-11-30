@@ -10,10 +10,6 @@ test                      lake test
 reductions                lake env lean scripts/CheckReductions.lean
 # The declarations tagged for `undec from` are well formed.
 undec-tags                lake env lean scripts/CheckUndecTags.lean
-# The examples elaborate.
-palindrome-example        lake env lean examples/PalindromeGrammar.lean
-game-example              lake env lean examples/GameReductions.lean
-automation-example        lake env lean examples/Automation.lean
 # Every declaration uses only the standard axioms.
 axioms                    lake env lean --run scripts/CheckAxioms.lean
 # No metaprogram changes the environment.

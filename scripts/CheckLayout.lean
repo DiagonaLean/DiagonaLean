@@ -13,8 +13,9 @@ about files rather than declarations:
 
 * every module under `ROOT/DiagonaLean/` is imported by `ROOT/DiagonaLean.lean`, since the other
   checks only see modules that the root imports;
-* every file of `ROOT/test/` is a root of the test library in `ROOT/lakefile.toml`, so that
-  `lake test` runs it;
+* every file of `ROOT/test/` is a root of the test library, and every file of `ROOT/examples/` a
+  root of the examples library, in `ROOT/lakefile.toml`, so that `lake test` and `lake build`
+  elaborate them;
 * every Lean file of the library, `scripts/`, `examples/` and `test/` starts with the license
   header;
 * every such file has a module docstring whose first line is a Markdown title (`# Title`);
@@ -102,32 +103,29 @@ def quotedStrings (line : String) : List String :=
   let code := (line.splitOn "#").headD ""
   ((code.splitOn "\"").zipIdx.filterMap fun (part, i) => if i % 2 == 1 then some part else none)
 
-/-- The entries of the `roots` array of the library `DiagonaLeanTest` in the lakefile text `text`:
-the quoted strings, outside comments, from the line `roots = [` after `name = "DiagonaLeanTest"`
-to the closing `]`. -/
-def testRoots (text : String) : List String :=
-  let lines := (text.splitOn "\n").dropWhile (·.trimAscii.toString != "name = \"DiagonaLeanTest\"")
+/-- The entries of the `roots` array of the library `lib` in the lakefile text `text`: the quoted
+strings, outside comments, from the line `roots = [` after `name = "lib"` to the closing `]`. -/
+def libRoots (lib text : String) : List String :=
+  let lines := (text.splitOn "\n").dropWhile (·.trimAscii.toString != s!"name = \"{lib}\"")
   let fromRoots := lines.dropWhile (!·.trimAscii.toString.startsWith "roots")
   let body := fromRoots.take ((fromRoots.findIdx? (·.contains ']')).getD 0 + 1)
   body.flatMap quotedStrings
 
-/-- The test files that `lake test` would skip: files of `test/` that are not roots of the test
-library in `lakefile.toml`, and `.lean` files in subfolders of `test/`, which the flat list of
-roots cannot name. -/
-def testsNotRun (root : FilePath) : IO (Array String) := do
-  let testDir := root / "test"
-  unless ← testDir.isDir do return #[]
-  let all := (← testDir.walkDir).filter (·.extension == some "lean")
-  let nested := all.filter (·.parent != some testDir)
-  let roots := testRoots (← IO.FS.readFile (root / "lakefile.toml"))
+/-- The files of `dir` that building the library `lib` would skip: files of `dir` that are not
+roots of `lib` in `lakefile.toml`, and `.lean` files in subfolders of `dir`, which the flat list
+of roots cannot name. `cmd` is the command that builds `lib`, for the message. -/
+def filesNotBuilt (root : FilePath) (dir lib cmd : String) : IO (Array String) := do
+  let libDir := root / dir
+  unless ← libDir.isDir do return #[]
+  let all := (← libDir.walkDir).filter (·.extension == some "lean")
+  let nested := all.filter (·.parent != some libDir)
+  let roots := libRoots lib (← IO.FS.readFile (root / "lakefile.toml"))
   let missing := all.filter fun t =>
-    t.parent == some testDir && !roots.contains (t.fileStem.getD "")
+    t.parent == some libDir && !roots.contains (t.fileStem.getD "")
   let msgs := (missing.qsort (·.toString < ·.toString)).map fun t =>
-    s!"{relativeTo root t} is not a root of DiagonaLeanTest in lakefile.toml, so `lake test` \
-      skips it"
+    s!"{relativeTo root t} is not a root of {lib} in lakefile.toml, so `{cmd}` skips it"
   return msgs ++ (nested.qsort (·.toString < ·.toString)).map fun t =>
-    s!"{relativeTo root t}: test files go directly in test/, as the roots of DiagonaLeanTest \
-      name them"
+    s!"{relativeTo root t}: files go directly in {dir}/, as the roots of {lib} name them"
 
 /-- Whether the lines of a file start with the license header. -/
 def hasHeader (lines : List String) : Bool :=
@@ -206,7 +204,8 @@ def problemFolders (root : FilePath) : IO (Array FilePath) := do
 def main (args : List String) : IO UInt32 := do
   let root : FilePath := args.headD "."
   let mut errors ← notImported root
-  errors := errors ++ (← testsNotRun root)
+  errors := errors ++ (← filesNotBuilt root "test" "DiagonaLeanTest" "lake test")
+  errors := errors ++ (← filesNotBuilt root "examples" "DiagonaLeanExamples" "lake build")
   let files ← checkedFiles root
   for path in files do
     errors := errors ++ (← fileErrors root path)
