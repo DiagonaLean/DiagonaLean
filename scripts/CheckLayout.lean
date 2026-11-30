@@ -12,7 +12,7 @@ root and defaults to the current directory. It checks the conventions of CONTRIB
 about files rather than declarations:
 
 * every module under `ROOT/DiagonaLean/` is imported by `ROOT/DiagonaLean.lean`, since the other
-  checks only see modules that the root imports (`notImportedAllowed` lists the exceptions);
+  checks only see modules that the root imports;
 * every file of `ROOT/test/` is a root of the test library, and every file of `ROOT/examples/` a
   root of the examples library, in `ROOT/lakefile.toml`, so that `lake test` and `lake build`
   elaborate them;
@@ -31,11 +31,6 @@ fixture `scripts/layout-fixture`, which it must reject.
 
 open Lean System
 
-/-- The modules under `DiagonaLean/` that `DiagonaLean.lean` does not import, on purpose. -/
-def notImportedAllowed : List Name :=
-  -- an example of `#eval` on reductions, which contains none and uses commands the root forbids
-  [`DiagonaLean.Synthetic.EvalExample]
-
 /-- The problem folders without `Undecidable.lean`, on purpose. -/
 def noUndecidableAllowed : List String :=
   -- only a synthetic reduction so far (`SynthHardness.lean`); no proved result to state
@@ -43,7 +38,7 @@ def noUndecidableAllowed : List String :=
 
 /-- The top-level folders that are not problem folders and are not searched for them. -/
 def notProblemFolders : List String :=
-  ["Aliases", "Degrees", "Foundations", "Synthetic"]
+  ["Degrees", "Foundations", "Synthetic"]
 
 /-- The top-level folders that hold one problem folder per subfolder (problems from one larger
 result). -/
@@ -99,7 +94,7 @@ def notImported (root : FilePath) : IO (Array String) := do
   let imported ← importsOf rootFile
   let lib ← (root / "DiagonaLean").walkDir
   let mods := (lib.filter (·.extension == some "lean")).map (moduleOf <| relativeTo root ·)
-  let missing := mods.filter fun m => !imported.contains m && !notImportedAllowed.contains m
+  let missing := mods.filter fun m => !imported.contains m
   return (missing.qsort (·.toString < ·.toString)).map fun m =>
     s!"{m} is not imported by DiagonaLean.lean"
 

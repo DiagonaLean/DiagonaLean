@@ -361,9 +361,9 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It covers:
 * how a problem is defined: see [How problems are defined](#how-problems-are-defined);
 * the conventions for reductions that `#check_reductions` relies on.
 
-Renamed declarations keep their old names as deprecated aliases until no active branch uses them; the former `X.MachineLevel` namespaces are in `DiagonaLean/Aliases/MachineLevel.lean`.
+Renamed declarations keep their old names as deprecated aliases until no active branch uses them.
 
-CI runs `lake build`, `lake lint`, `lake test` (the tests in `test/`, below), `#check_reductions`, `scripts/CheckAxioms.lean` (only the standard axioms, everywhere), `scripts/CheckMetaprograms.lean` (no metaprogram that edits the environment), `scripts/CheckLayering.lean`, `scripts/CheckLayout.lean` and `scripts/CheckHeadlines.lean` (the file layout, and that every headline result is pinned), `scripts/CheckText.lean` (Markdown links and bibliography keys), the examples, and `scripts/check-style.py` (line length and whitespace in every file); the checks are listed in `scripts/checks.txt`, which CI and `scripts/ci-local.sh` both read. The tests are the tests of the checks above (`test/CheckReductionsTest.lean`, `test/CheckAxiomsTest.lean`, `test/CheckMetaprogramsTest.lean`), the tactic tests `test/FunPropTest.lean` (with `FunPropDeriveTest.lean` and `FunPropNestedTest.lean`), `test/ReduceFromTest.lean`, `test/UpgradeTest.lean`, `test/UndecFromTest.lean` and `test/HaltResultsTest.lean`, `test/ReservedWordsTest.lean` (no accidental keywords), `test/HeadlineTest.lean` (the exact statements of the headline results, of the 21 unfoldings of the problems' definitions, and of the matrix game as an attractor and as mortality), and `test/Eval*Test.lean`, which run the compiled reductions on small inputs.
+CI runs the build with Mathlib's linters, `lake lint`, `lake test` (the tests in `test/`, including evaluation tests of the compiled reductions) and the checks listed in `scripts/checks.txt`; [CONTRIBUTING.md](CONTRIBUTING.md) describes each of them, and `scripts/ci-local.sh` runs them all locally.
 
 ## Roadmap
 
