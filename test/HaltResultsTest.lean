@@ -45,7 +45,9 @@ namespace MatMortRE
 re_results MatMort.DecisionProblem from MatMort.rePred
 
 /--
-info: MatMortRE.complete.{u_1} {β : Type u_1} [Primcodable β] {q : β → Prop} (hq : REPred q) : q ≤₀ MatMort.DecisionProblem
+info: MatMortRE.complete.{u_1} :
+  REPred MatMort.DecisionProblem ∧
+    ∀ {β : Type u_1} [inst : Primcodable β] {q : β → Prop}, REPred q → q ≤₀ MatMort.DecisionProblem
 -/
 #guard_msgs in
 #check complete

@@ -129,8 +129,11 @@ abbrev HaltHard (P : β → Prop) : Prop := Nonempty (HaltReduction P)
 
 `HaltCanon` is halting for canonical machines (states `Fin n`), which, unlike `HaltProblem`, is
 `Primcodable`, so the computability of a reduction from it can be stated and proved. `HaltHard p`
-is a proposition with content: Mathlib's many-one reducibility from halting (`haltHard_iff`). It
-gives `Undecidable p` (that is, `¬ ComputablePred p`) and `¬ MachineDecidable enc p` for every
+is a proposition with content: Mathlib's many-one reducibility from halting (`haltHard_iff`).
+`HaltCanon` is many-one equivalent to Mathlib's halting problem `HaltK`, the codes `c` with
+`(c.eval 0).Dom` (`manyOneEquiv_haltCanon_haltK`, `Foundations/Computability/HaltK.lean`), so
+`HaltHard p` is `ManyOneReducible HaltK p` (`haltHard_iff_manyOneReducible_haltK`), and checking
+it does not require reading the definition of canonical machines. It gives `Undecidable p` (that is, `¬ ComputablePred p`) and `¬ MachineDecidable enc p` for every
 computable encoding. Where a problem has a `HaltReduction`, or a proof of `HaltHard` when the
 reduction needs constants that exist only classically, `halt_results` states all three as
 `X.haltHard`, `X.not_computablePred` and `X.not_machineDecidable`.

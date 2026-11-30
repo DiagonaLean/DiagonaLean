@@ -311,8 +311,8 @@ theorem tmdeciderfor_halt_iff (D : SingleTapeTM Bool) :
 
 /-- The halting problem is not machine-decidable: no `SingleTapeTM Bool` decides `HaltProblem`
 under `haltInputEncoding`. This connects `halt_undecidable`'s diagonalization argument to the
-general, non-vacuous `MachineDecidable` notion (unlike `SDecidable`, which holds classically for
-every predicate regardless of computability). -/
+general, non-vacuous `MachineDecidable` notion (a Boolean `Decider` with no computability
+condition exists classically for every predicate). -/
 theorem halt_not_machinedecidable : ¬ MachineDecidable haltInputEncoding HaltProblem := by
   rintro ⟨D, hD⟩
   exact halt_undecidable ⟨D, (tmdeciderfor_halt_iff D).mp hD⟩

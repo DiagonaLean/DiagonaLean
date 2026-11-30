@@ -10,11 +10,14 @@ public import DiagonaLean.Halt.Basic
 
 /-! # Core synthetic computability definitions
 
-The basic notions of synthetic computability: Boolean deciders (`Decider`, `SDecidable`),
-Turing machine deciders (`TMDeciderFor`, `MachineDecidable`), enumerators (`Enumerator`,
-`SEnumerable`), semi-deciders (`SemiDecider`, `SemiDecidable`), many-one reductions by a fixed
-function (`ReducesVia`, notation `p ⪯_s[f] q`) and synthetic many-one reductions as data
-(`SynthReduction`, notation `p ⪯_s q`). `Reduction` and `ManyOneReduces` were their former names.
+The basic notions of synthetic computability: Boolean deciders (`Decider`), Turing machine
+deciders (`TMDeciderFor`, `MachineDecidable`), many-one reductions by a fixed function
+(`ReducesVia`, notation `p ⪯_s[f] q`) and synthetic many-one reductions as data (`SynthReduction`,
+notation `p ⪯_s q`). `Reduction` and `ManyOneReduces` were their former names.
+
+The Coq library this follows also defines synthetic decidability, enumerability and
+semi-decidability as the existence of a function; in Lean's classical logic every predicate has
+such a function, so these notions are vacuous here and the library does not define them.
 
 ## References
 
@@ -30,16 +33,9 @@ variable {X Y Z : Type*}
 /-- `Complement P` is the complement decision problem. -/
 def Complement (P : X → Prop) : X → Prop := fun x => ¬P x
 
-/-- `Reflects b p` means provability of `p` coincides with `b = true`. -/
-def Reflects (b : Bool) (p : Prop) : Prop := p ↔ b = true
-
-/-- `Decider f P` means `f` pointwise reflects `P` through `Reflects`. -/
+/-- `Decider f P` means `P x ↔ f x = true` for every `x`. -/
 def Decider (f : X → Bool) (P : X → Prop) : Prop :=
-  ∀ x, Reflects (f x) (P x)
-
-/-- `SDecidable P` means there exists a total Boolean decider for `P`. -/
-def SDecidable (P : X → Prop) : Prop :=
-  ∃ f : X → Bool, Decider f P
+  ∀ x, P x ↔ f x = true
 
 /-- `D` is a Turing-machine decider for `P` under the encoding `enc : X → List Bool`: it halts
 on `enc x` with output `[true]` when `P x` holds, and `[false]` when it does not. -/
@@ -48,28 +44,11 @@ def TMDeciderFor (D : SingleTapeTM Bool) (enc : X → List Bool) (P : X → Prop
        (¬ P x → SingleTapeTM.Outputs D (enc x) [false])
 
 /-- `P` is machine-decidable under `enc` if some `SingleTapeTM Bool` decides it via
-`TMDeciderFor`. Unlike `SDecidable`, the witness here is an actual Turing machine, so this
-predicate is not classically vacuous: `SDecidable P` holds for every `P` (through
-`Classical.propDecidable`), but `MachineDecidable enc P` requires `P` to be algorithmically
-decidable. -/
+`TMDeciderFor`. The witness is an actual Turing machine, so this predicate is not classically
+vacuous: a `Decider` exists for every `P` (through `Classical.propDecidable`), but
+`MachineDecidable enc P` requires `P` to be algorithmically decidable. -/
 def MachineDecidable (enc : X → List Bool) (P : X → Prop) : Prop :=
   ∃ D : SingleTapeTM Bool, TMDeciderFor D enc P
-
-/-- `Enumerator f P` means `f` surjects onto the positive instances of `P`. -/
-def Enumerator (f : ℕ → Option X) (P : X → Prop) : Prop :=
-  ∀ x, P x ↔ ∃ n, f n = some x
-
-/-- `SEnumerable P` means there exists an enumerator for `P`. -/
-def SEnumerable (P : X → Prop) : Prop :=
-  ∃ f : ℕ → Option X, Enumerator f P
-
-/-- `SemiDecider f P` means `f` semi-decides `P` via Boolean sequences. -/
-def SemiDecider (f : X → ℕ → Bool) (P : X → Prop) : Prop :=
-  ∀ x, P x ↔ ∃ n, f x n = true
-
-/-- `SemiDecidable P` means there exists a semi-decider for `P`. -/
-def SemiDecidable (P : X → Prop) : Prop :=
-  ∃ f : X → ℕ → Bool, SemiDecider f P
 
 /-- `ReducesVia f P Q` means `f` many-one reduces `P` to `Q`. Unlike `SynthReduction`, `f` is a
 plain parameter here rather than structurally packaged: `ReducesVia f P Q` is a `Prop` (for a
@@ -97,7 +76,7 @@ data carried by its input, such as a machine's `stateEncodable` field (see
 `PCP.Reduction.haltToPcp`).
 
 Proofs are never compiled, so a reduction is never stated as a proposition: an undecidability
-result is a definition whose value is the reduction (`Undecidable` is a type), and composing
+result is a definition whose value is the reduction, and composing
 results composes their functions. A theorem may take reductions as hypotheses, but may not conclude
 that one exists, as `Nonempty (p ⪯_s q)` would.
 
