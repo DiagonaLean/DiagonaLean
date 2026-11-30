@@ -408,7 +408,7 @@ checked; changes to them are reviewed by hand. -/
 def commandAllowances : List (String × List String) := [
   -- `#check_reductions`
   ("DiagonaLean/Synthetic/ReductionCheck.lean", ["checkReductions", "elabCheckReductions"]),
-  -- `derive_primcodable`, which only parses and elaborates generated source text as ordinary
+  -- `derive_primcodable`, which only builds commands as syntax and elaborates them as ordinary
   -- commands
   ("DiagonaLean/Foundations/Computability/DerivePrimcodable.lean",
     ["readCtors", "derivePrimcodable"]),

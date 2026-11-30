@@ -20,6 +20,9 @@ public import DiagonaLean.UTMHalt.Undecidable
 public import DiagonaLean.MPCP.Basic
 public import DiagonaLean.MPCP.AlphabetLift
 public import DiagonaLean.MPCP.Undecidable
+public import DiagonaLean.MPCP.HaltToMPCP.Tiles
+public import DiagonaLean.MPCP.HaltToMPCP.Forward
+public import DiagonaLean.MPCP.HaltToMPCP.Backward
 public import DiagonaLean.MPCP.Reductions.Halt_to_MPCP
 public import DiagonaLean.MPCP.SynthHardness
 public import DiagonaLean.MPCP.Reductions.HaltCanon_to_MPCP
@@ -134,6 +137,7 @@ public import DiagonaLean.Rice.SynthHardness
 public import DiagonaLean.Rice.Undecidable
 
 public import DiagonaLean.Rabin.Basic
+public import DiagonaLean.Rabin.BoundedCode
 public import DiagonaLean.Rabin.FixedGame
 public import DiagonaLean.Rabin.Strategies
 public import DiagonaLean.Rabin.Reductions.Halt_to_Rabin
@@ -165,8 +169,11 @@ public import DiagonaLean.TeamGame.Correctness
 public import DiagonaLean.TeamGame.Winning
 public import DiagonaLean.TeamGame.Coding
 public import DiagonaLean.TeamGame.Finite
+public import DiagonaLean.TeamGame.Primrec
 public import DiagonaLean.TeamGame.Reductions.Halt_to_TeamGame
+public import DiagonaLean.TeamGame.Reductions.ListHalt_to_TeamGame
 public import DiagonaLean.TeamGame.SynthHardness
+public import DiagonaLean.TeamGame.Undecidable
 
 public import DiagonaLean.CM2.Basic
 public import DiagonaLean.CM2.Assembly
@@ -230,6 +237,7 @@ public import DiagonaLean.Foundations.Computability.ListHalt
 public import DiagonaLean.Foundations.Computability.ListHaltRE
 public import DiagonaLean.Foundations.Computability.Reaches
 public import DiagonaLean.Foundations.Computability.CoHalt
+public import DiagonaLean.Foundations.Computability.HaltK
 public import DiagonaLean.Foundations.Computability.Normalize.Table
 public import DiagonaLean.Foundations.Computability.Normalize.Conditions
 public import DiagonaLean.Foundations.Computability.Normalize.Normalize

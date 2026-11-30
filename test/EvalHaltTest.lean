@@ -19,14 +19,16 @@ machines `haltCanon` and `loopCanon`, with one state, that do the same.
   that rules out such a sequence.
 * Grammar membership (`haltToGrammarMem`, `canonGCode`, `ofSRS`): a derivation of the empty word,
   or the same invariant.
-* Rabin's game (`haltToRabin`): a winning strategy of Player I, checked on its first moves, and the
-  zero payoff of the looping machine.
+* Rabin's game (`haltToRabin`, a program of standard primitive recursive codes): a winning
+  strategy of Player I, checked on its first moves, and the zero payoff of the looping machine.
 * Rice's problem (`Rice.Reduction.reduction`): the data the program waits on, which halts in the
   simulation for `haltTM` only. The program itself is too large to build.
 * UTM halting: the string a universal machine receives, worked out by hand.
 * Team games (`haltToTeamReach`, `haltToTeamSafety`): their game for `haltTM` lists an edge
   for every position and pair of actions, too many to build in the interpreter, so the tests run
-  the functions it is built from on the normalised machine.
+  the functions it is built from on the normalised machine. The computable reduction
+  `listToTeamGame` is run on two list machines with one state, `tHalt`, which halts at once, and
+  `tLoop`, which never halts: the tests follow edges of the coded game (`codedStep`).
 -/
 
 namespace DiagonaLean.Test.EvalHalt
@@ -147,8 +149,10 @@ def mpcpCanonSolution : List ℕ := [14, 4, 17, 6, 4, 289, 6, 292, 6, 296]
 
 /-! ### Rabin's game -/
 
--- `haltTM` halts within one step, so Player I wins by opening with `1` and answering `j` with
--- `1 + j`: the payoff of `1 + j` is `1 + j`. Checked for the first replies.
+-- The payoff program is built from the primitive recursive schemes alone (`boundedCode`); its
+-- evaluation iterates the coded machine step by primitive recursion. `haltTM` halts within one
+-- step, so Player I wins by opening with `1` and answering `j` with `1 + j`: the payoff of
+-- `1 + j` is `1 + j`. Checked for the first replies.
 #guard (List.range 50).all fun j =>
   (Rabin.Reduction.haltToRabin (haltEnc, [])).eval (1 + j) == 1 + j
 
@@ -242,5 +246,38 @@ example (var : Variant) (p : EncodableTM Bool × List Bool) :
 -- The normalised machine of `loopTM` has no halting head cell, so no move leads to `hlt` in its
 -- safety game, and no Eq check in stop mode passes in its reachability game.
 #guard !hasHaltCell (loopEnc, [])
+
+/-- `tHalt` has no rules, so its machine halts at once. -/
+def tHalt : ListHalt.Program (Option Sym2) := []
+
+/-- `tLoop` stays in state `0` on the blank forever. -/
+def tLoop : ListHalt.Program (Option Sym2) := [((0, none), (.stay, 0, none))]
+
+/-- The position of the coded game `G` after the actions `a₀` and `a₁` at `x`, along the first
+listed edge, if there is one. -/
+def codedStep (G : TeamGame.Game ℕ) (x a₀ a₁ : ℕ) : Option ℕ :=
+  (G.edges.find? fun e => e.1 == x && e.2.1 == a₀ && e.2.2.1 == a₁).map (·.2.2.2)
+
+/-- In the coded reachability game of `(p, q, tape)`, the Init check reaches `ok` when player 1
+outputs the initial row and then `fin`. -/
+def initCheckCoded (p : ListHalt.Program (Option Sym2)) (q : ℕ) (tape : List (Option Sym2)) :
+    Bool :=
+  let G := (listToTeamGame .reach (p, q, tape)).1
+  let moves := (initRow q tape).map Move.out ++ [Move.fin]
+  moves.foldl (fun x a => x.bind fun x => codedStep G x (moveCode .idle) (moveCode a))
+      (some (posCode (.init 0 true))) == some (posCode .ok)
+
+/-- In the coded safety game of `(p, 0, [])`, player 0's output of the head in state `0` on the
+blank at the start leads to `hlt` iff that head halts. -/
+def startHaltCoded (p : ListHalt.Program (Option Sym2)) : Bool :=
+  codedStep (listToTeamGame .safety (p, 0, [])).1 (posCode .start) (moveCode (.out (.head 0 none)))
+    (moveCode .idle) == some (posCode .hlt)
+
+#guard initCheckCoded tHalt 0 []
+#guard initCheckCoded tLoop 0 [none]
+#guard startHaltCoded tHalt
+#guard !startHaltCoded tLoop
+#guard (listToTeamGame .reach (tHalt, 0, [])).1.goal == [posCode .ok]
+#guard (listToTeamGame .safety (tLoop, 0, [])).1.goal == [posCode .err, posCode .hlt]
 
 end DiagonaLean.Test.EvalHalt

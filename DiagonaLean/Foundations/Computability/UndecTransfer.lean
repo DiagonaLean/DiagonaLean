@@ -234,11 +234,15 @@ def provedGoalTarget? (type : Expr) : MetaM (Option Expr) := do
   let_expr ComputableReduction _ _ _ _ p q := t | return none
   return if p.isConstOf `DiagonaLean.Foundations.Computability.HaltCanon then some q else none
 
-/-- Run the text `script` as a tactic. -/
-def runScript (script : String) : TacticM Unit := do
-  match Parser.runParserCategory (← getEnv) `tactic script with
-  | .ok stx => evalTactic stx
-  | .error e => throwError "could not parse the script{indentD script}\n{e}"
+/-- The tactic `reduce_from src via r₁, via r₂, …`, built from the terms themselves. -/
+def reduceFromTactic (src : Term) (links : Array Term) : TacticM (TSyntax `tactic) := do
+  match links.toList with
+  | [] => throwError "reduce_from: a route needs at least one link"
+  | [r] => `(tactic| reduce_from $src via $r)
+  | r :: rs =>
+    let l ← `(reduceLink| via $r)
+    let ls ← rs.toArray.mapM fun r => `(reduceLink| via $r)
+    `(tactic| reduce_from $src $l $[, $ls]*)
 
 /-- `undec from P` on a proved goal `HaltReduction Q` or `HaltHard Q`: the route from `P` to `Q`
 is found as for noncomputability, preferring links with computability proofs, and proved by
@@ -254,16 +258,15 @@ def undecProved (h : Term) (ref : Option Syntax) : TacticM Unit := do
   let path := (← hardnessRoute (← IO.mkRef {}) source target).map Prod.fst
   if path.isEmpty then
     throwError m!"the source is the goal's problem; prove it with its halting reduction"
-  let some src ← Synthetic.Notation.delabForScript source |
-    throwError m!"the source{indentExpr source}\nhas no term that elaborates again"
   let some names := (← path.toArray.mapM fun e => Synthetic.Notation.delabEdge e).mapM id |
     throwError "a step of this route has no term that elaborates again; name it in a `via` list"
-  let script ← Synthetic.Notation.reduceFromScript src names
-  let .text pieces := script | unreachable!
   if let some tk := ref then
+    let some src ← Synthetic.Notation.delabForScript source |
+      throwError m!"the source{indentExpr source}\nhas no term that elaborates again"
     withOptions (fun o => o.setBool `undec.showRoute true) <| reportReductionPath source path
-    Synthetic.Notation.suggestScript tk (some script)
-  runScript (" ".intercalate pieces)
+    Synthetic.Notation.suggestScript tk (some (← Synthetic.Notation.reduceFromScript src names))
+  -- the route runs from the source as the user wrote it
+  evalTactic (← reduceFromTactic h names)
 
 /-- `undec from h` on a noncomputability goal, suggesting a script at `ref` when given. -/
 def undecHardness (h : Term) (ref : Option Syntax) : TacticM Unit := do
@@ -284,8 +287,7 @@ elab_rules : tactic
   | `(tactic| undec from $h via $rs,*) => focus <| withMainContext do
     if (← provedGoalTarget? (← getMainTarget)).isSome then
       -- the proved goals are `reduce_from`'s, along the same links
-      let .text pieces ← Synthetic.Notation.reduceFromScript h rs.getElems | unreachable!
-      return ← runScript (" ".intercalate pieces)
+      return ← evalTactic (← reduceFromTactic h rs.getElems)
     let some (encoding, target) ← prepareHardnessGoal | throwUnsupportedSyntax
     -- elaborating a link synthesizes pending instances, so the links come before the source
     let links ← rs.getElems.toList.mapM hardnessViaEdge

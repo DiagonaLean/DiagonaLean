@@ -34,7 +34,7 @@ code of `M` (`not_machineDecidable_betaConv_sepRed`). The synthetic results are 
 
 * [A. Church, *An Unsolvable Problem of Elementary Number Theory*][Church1936]
 (for the λI-calculus)
-* R. M. Smullyan, *Undecidability and recursive inseparability* (1958)
+* [R. M. Smullyan, *Undecidability and recursive inseparability*][Smullyan1958]
 -/
 
 namespace DiagonaLean.BetaConv.Reduction

@@ -5,6 +5,7 @@ Authors: Aalok Thakkar, Claude Opus
 module
 
 public import Mathlib.Computability.RE
+public import Mathlib.Order.Interval.Finset.Nat
 public import DiagonaLean.Rabin.Basic
 
 @[expose] public section

@@ -487,6 +487,42 @@ example :
       DiagonaLean.Synthetic.Definitions.Complement (@DiagonaLean.TeamGame.DecisionProblemSafety ℕ _) :=
   DiagonaLean.TeamGame.synthComplFromHalt
 
+example :
+    DiagonaLean.Foundations.Computability.HaltHard (@DiagonaLean.TeamGame.DecisionProblem ℕ _) :=
+  @DiagonaLean.TeamGame.haltHard
+
+example :
+    ¬ComputablePred (@DiagonaLean.TeamGame.DecisionProblem ℕ _) :=
+  @DiagonaLean.TeamGame.not_computablePred
+
+example :
+    ∀ {enc : DiagonaLean.TeamGame.Game ℕ × ℕ → List Bool},
+      Computable enc → ¬DiagonaLean.Synthetic.Definitions.MachineDecidable enc
+          (@DiagonaLean.TeamGame.DecisionProblem ℕ _) :=
+  @DiagonaLean.TeamGame.not_machineDecidable
+
+example :
+    DiagonaLean.Foundations.Computability.HaltHard
+      (DiagonaLean.Synthetic.Definitions.Complement
+        (@DiagonaLean.TeamGame.DecisionProblemSafety ℕ _)) :=
+  @DiagonaLean.TeamGame.Compl.haltHard
+
+example :
+    ¬ComputablePred (DiagonaLean.Synthetic.Definitions.Complement
+      (@DiagonaLean.TeamGame.DecisionProblemSafety ℕ _)) :=
+  @DiagonaLean.TeamGame.Compl.not_computablePred
+
+example :
+    ∀ {enc : DiagonaLean.TeamGame.Game ℕ × ℕ → List Bool},
+      Computable enc → ¬DiagonaLean.Synthetic.Definitions.MachineDecidable enc
+          (DiagonaLean.Synthetic.Definitions.Complement
+            (@DiagonaLean.TeamGame.DecisionProblemSafety ℕ _)) :=
+  @DiagonaLean.TeamGame.Compl.not_machineDecidable
+
+example :
+    ¬ComputablePred (@DiagonaLean.TeamGame.DecisionProblemSafety ℕ _) :=
+  @DiagonaLean.TeamGame.Safety.not_computablePred
+
 /-! ## Recursive enumerability
 
 The three rewriting problems, PCP, MPCP, matrix mortality, the matrix game, the four KAComm
@@ -608,70 +644,107 @@ example :
       REPred p → p ≤₀ DiagonaLean.Foundations.Computability.HaltCanon :=
   @DiagonaLean.Foundations.Computability.manyOneReducible_haltCanon_of_rePred
 
+/-! `HaltCanon` is Mathlib's halting problem up to many-one equivalence, so halting-hardness is
+many-one reducibility from it. Added on 2026-11-30. -/
+
 example :
-    ∀ {α : Type} [Primcodable α] [Nontrivial α] {β : Type u}
-      [Primcodable β] {p : β → Prop}, REPred p → p ≤₀ (@DiagonaLean.SemiThue.DecisionProblem α) :=
+    DiagonaLean.Foundations.Computability.HaltK =
+      fun c : Nat.Partrec.Code => (c.eval 0).Dom :=
+  rfl
+
+example :
+    ManyOneEquiv DiagonaLean.Foundations.Computability.HaltCanon
+      fun c : Nat.Partrec.Code => (c.eval 0).Dom :=
+  @DiagonaLean.Foundations.Computability.manyOneEquiv_haltCanon_haltK
+
+example :
+    ∀ {β : Type u} [Primcodable β] {P : β → Prop},
+      DiagonaLean.Foundations.Computability.HaltHard P ↔
+        ManyOneReducible (fun c : Nat.Partrec.Code => (c.eval 0).Dom) P :=
+  @DiagonaLean.Foundations.Computability.haltHard_iff_manyOneReducible_haltK
+
+example :
+    ∀ {α : Type} [Primcodable α] [Nontrivial α],
+      REPred (@DiagonaLean.SemiThue.DecisionProblem α) ∧
+        ∀ {β : Type u} [Primcodable β] {p : β → Prop},
+          REPred p → p ≤₀ (@DiagonaLean.SemiThue.DecisionProblem α) :=
   @DiagonaLean.SemiThue.complete
 
 example :
-    ∀ {α : Type} [Primcodable α] [Nontrivial α] {β : Type u}
-      [Primcodable β] {p : β → Prop}, REPred p → p ≤₀ (@DiagonaLean.MPCP.DecisionProblem α) :=
+    ∀ {α : Type} [Primcodable α] [Nontrivial α],
+      REPred (@DiagonaLean.MPCP.DecisionProblem α) ∧
+        ∀ {β : Type u} [Primcodable β] {p : β → Prop},
+          REPred p → p ≤₀ (@DiagonaLean.MPCP.DecisionProblem α) :=
   @DiagonaLean.MPCP.complete
 
 example :
-    ∀ {α : Type} [Primcodable α] [Nontrivial α] {β : Type u}
-      [Primcodable β] {p : β → Prop}, REPred p → p ≤₀ (@DiagonaLean.PCP.DecisionProblem α) :=
+    ∀ {α : Type} [Primcodable α] [Nontrivial α],
+      REPred (@DiagonaLean.PCP.DecisionProblem α) ∧
+        ∀ {β : Type u} [Primcodable β] {p : β → Prop},
+          REPred p → p ≤₀ (@DiagonaLean.PCP.DecisionProblem α) :=
   @DiagonaLean.PCP.complete
 
 example :
-    ∀ {β : Type u} [Primcodable β] {p : β → Prop},
-      REPred p → p ≤₀ DiagonaLean.MatMort.DecisionProblem :=
+    REPred DiagonaLean.MatMort.DecisionProblem ∧
+      ∀ {β : Type u} [Primcodable β] {p : β → Prop},
+        REPred p → p ≤₀ DiagonaLean.MatMort.DecisionProblem :=
   @DiagonaLean.MatMort.complete
 
 example :
-    ∀ {β : Type u} [Primcodable β] {p : β → Prop},
-      REPred p → p ≤₀ DiagonaLean.KAComm.TermEq.DecisionProblem :=
+    REPred DiagonaLean.KAComm.TermEq.DecisionProblem ∧
+      ∀ {β : Type u} [Primcodable β] {p : β → Prop},
+        REPred p → p ≤₀ DiagonaLean.KAComm.TermEq.DecisionProblem :=
   @DiagonaLean.KAComm.TermEq.complete
 
 example :
-    ∀ {β : Type u} [Primcodable β] {p : β → Prop},
-      REPred p → p ≤₀ DiagonaLean.KAComm.KATermEq.DecisionProblem :=
+    REPred DiagonaLean.KAComm.KATermEq.DecisionProblem ∧
+      ∀ {β : Type u} [Primcodable β] {p : β → Prop},
+        REPred p → p ≤₀ DiagonaLean.KAComm.KATermEq.DecisionProblem :=
   @DiagonaLean.KAComm.KATermEq.complete
 
 example :
-    ∀ {β : Type u} [Primcodable β] {p : β → Prop},
-      REPred p → p ≤₀ DiagonaLean.KAComm.TermEqBool.DecisionProblem :=
+    REPred DiagonaLean.KAComm.TermEqBool.DecisionProblem ∧
+      ∀ {β : Type u} [Primcodable β] {p : β → Prop},
+        REPred p → p ≤₀ DiagonaLean.KAComm.TermEqBool.DecisionProblem :=
   @DiagonaLean.KAComm.TermEqBool.complete
 
 example :
-    ∀ {β : Type u} [Primcodable β] {p : β → Prop},
-      REPred p → p ≤₀ DiagonaLean.KAComm.KATermEqBool.DecisionProblem :=
+    REPred DiagonaLean.KAComm.KATermEqBool.DecisionProblem ∧
+      ∀ {β : Type u} [Primcodable β] {p : β → Prop},
+        REPred p → p ≤₀ DiagonaLean.KAComm.KATermEqBool.DecisionProblem :=
   @DiagonaLean.KAComm.KATermEqBool.complete
 
 example :
-    ∀ {T : Type} [Primcodable T] {β : Type u} [Primcodable β] {p : β → Prop},
-      REPred p → p ≤₀ (@DiagonaLean.GrammarMem.DecisionProblem T) :=
+    ∀ {T : Type} [Primcodable T],
+      REPred (@DiagonaLean.GrammarMem.DecisionProblem T) ∧
+        ∀ {β : Type u} [Primcodable β] {p : β → Prop},
+          REPred p → p ≤₀ (@DiagonaLean.GrammarMem.DecisionProblem T) :=
   @DiagonaLean.GrammarMem.complete
 
 example :
-    ∀ {β : Type u} [Primcodable β] {p : β → Prop},
-      REPred p → p ≤₀ DiagonaLean.CM2.DecisionProblem :=
+    REPred DiagonaLean.CM2.DecisionProblem ∧
+      ∀ {β : Type u} [Primcodable β] {p : β → Prop},
+        REPred p → p ≤₀ DiagonaLean.CM2.DecisionProblem :=
   @DiagonaLean.CM2.complete
 
 example :
-    ∀ {β : Type u} [Primcodable β] {p : β → Prop},
-      REPred p → p ≤₀ DiagonaLean.Foundations.Computability.ListHalt.DecisionProblem
-        (none : Option DiagonaLean.Foundations.Computability.Normalize.Sym2) :=
+    REPred (DiagonaLean.Foundations.Computability.ListHalt.DecisionProblem
+        (none : Option DiagonaLean.Foundations.Computability.Normalize.Sym2)) ∧
+      ∀ {β : Type u} [Primcodable β] {p : β → Prop},
+        REPred p → p ≤₀ DiagonaLean.Foundations.Computability.ListHalt.DecisionProblem
+          (none : Option DiagonaLean.Foundations.Computability.Normalize.Sym2) :=
   @DiagonaLean.Foundations.Computability.ListHalt.complete
 
 example :
-    ∀ {β : Type u} [Primcodable β] {p : β → Prop},
-      REPred p → p ≤₀ DiagonaLean.SKIConv.DecisionProblem :=
+    REPred DiagonaLean.SKIConv.DecisionProblem ∧
+      ∀ {β : Type u} [Primcodable β] {p : β → Prop},
+        REPred p → p ≤₀ DiagonaLean.SKIConv.DecisionProblem :=
   @DiagonaLean.SKIConv.complete
 
 example :
-    ∀ {β : Type u} [Primcodable β] {p : β → Prop},
-      REPred p → p ≤₀ DiagonaLean.BetaConv.DecisionProblem :=
+    REPred DiagonaLean.BetaConv.DecisionProblem ∧
+      ∀ {β : Type u} [Primcodable β] {p : β → Prop},
+        REPred p → p ≤₀ DiagonaLean.BetaConv.DecisionProblem :=
   @DiagonaLean.BetaConv.complete
 
 example :
@@ -692,13 +765,15 @@ example :
 2026-11-28. -/
 
 example :
-    ∀ {β : Type u} [Primcodable β] {p : β → Prop},
-      REPred p → p ≤₀ DiagonaLean.MatMort.DecisionProblem :=
+    REPred DiagonaLean.MatMort.DecisionProblem ∧
+      ∀ {β : Type u} [Primcodable β] {p : β → Prop},
+        REPred p → p ≤₀ DiagonaLean.MatMort.DecisionProblem :=
   @DiagonaLean.MatMort.complete
 
 example :
-    ∀ {β : Type u} [Primcodable β] {p : β → Prop},
-      REPred p → p ≤₀ DiagonaLean.MatrixGame.DecisionProblem :=
+    REPred DiagonaLean.MatrixGame.DecisionProblem ∧
+      ∀ {β : Type u} [Primcodable β] {p : β → Prop},
+        REPred p → p ≤₀ DiagonaLean.MatrixGame.DecisionProblem :=
   @DiagonaLean.MatrixGame.complete
 
 example :
@@ -845,14 +920,21 @@ example :
 
 example :
     ∀ {α : Type} [DecidableEq α] (G : DiagonaLean.TeamGame.Game α) (d : α),
-      DiagonaLean.TeamGame.DecisionProblem (G, d) ↔ DiagonaLean.TeamGame.TeamWinsReach G d :=
+      DiagonaLean.TeamGame.DecisionProblem (G, d) ↔
+        G.Total ∧ DiagonaLean.TeamGame.TeamWinsReach G d :=
   @DiagonaLean.TeamGame.decisionProblem_mk
 
 example :
     ∀ {α : Type} [DecidableEq α] (G : DiagonaLean.TeamGame.Game α) (d : α),
       DiagonaLean.TeamGame.DecisionProblemSafety (G, d) ↔
-        DiagonaLean.TeamGame.TeamWinsSafety G d :=
+        G.Total ∧ DiagonaLean.TeamGame.TeamWinsSafety G d :=
   @DiagonaLean.TeamGame.decisionProblemSafety_mk
+
+example :
+    ∀ {α : Type} (G : DiagonaLean.TeamGame.Game α),
+      G.Total ↔ ∀ v, (v = G.init ∨ ∃ e ∈ G.edges, v = e.1 ∨ v = e.2.2.2) →
+        ∀ a₀ ∈ G.acts, ∀ a₁ ∈ G.acts, ∃ v', (v, a₀, a₁, v') ∈ G.edges :=
+  fun _ => Iff.rfl
 
 example :
     ∀ (eve adam : Finset DiagonaLean.MatrixGame.Position),
@@ -860,6 +942,28 @@ example :
         ∃ σ, DiagonaLean.MatrixGame.LegalEve (eve, adam) σ ∧
           DiagonaLean.MatrixGame.WinsFrom (eve, adam) σ 1 :=
   @DiagonaLean.MatrixGame.eveWins_iff
+
+/-! Rabin's game is stated for the standard primitive recursive codes: `PayoffCode` has exactly the
+constructors matched below, with their usual meaning, and `DecisionProblem c` asks whether Player I
+wins the game with payoff `c.eval`. A new constructor makes the match fail. -/
+
+example :
+    ∀ c : DiagonaLean.Rabin.PayoffCode, c.eval = match c with
+      | .zero => fun _ => 0
+      | .succ => Nat.succ
+      | .left => fun n => n.unpair.1
+      | .right => fun n => n.unpair.2
+      | .pair f g => fun n => Nat.pair (f.eval n) (g.eval n)
+      | .comp f g => fun n => f.eval (g.eval n)
+      | .prec f g => Nat.unpaired fun z n =>
+          n.rec (f.eval z) fun y acc => g.eval (Nat.pair z (Nat.pair y acc)) := by
+  intro c
+  cases c <;> rfl
+
+example :
+    ∀ c : DiagonaLean.Rabin.PayoffCode,
+      DiagonaLean.Rabin.DecisionProblem c ↔ ∃ (i : ℕ) (last : ℕ → ℕ), ∀ j, c.eval (last j) = i + j :=
+  fun _ => Iff.rfl
 
 /-! The matrix game, stated by strategies (above), is membership of the identity in the attractor of
 zero (`MatrixGame/Attractor.lean`); and with Adam's moves fixed to `±1`, it is matrix mortality. -/
@@ -880,3 +984,39 @@ example :
       DiagonaLean.UTMHalt.UniversalTuringMachine.IsWeaklyUniversal U →
         ¬ ∃ D : Cslib.Turing.SingleTapeTM Bool, DiagonaLean.UTMHalt.IsHaltDeciderFor U D :=
   @DiagonaLean.UTMHalt.Reduction.not_exists_haltDeciderFor_of_isWeaklyUniversal
+
+/-! ### Problems pinned by their definitions
+
+These problems have no curried form, so their `DecisionProblem` is pinned by unfolding it to the
+statement of the problem, by `Iff.rfl`. -/
+
+example {α : Type} (P : DiagonaLean.PCP.Stack α) :
+    DiagonaLean.PCP.DecisionProblem P ↔
+      ∃ A : DiagonaLean.PCP.Stack α,
+        A ≠ [] ∧ (∀ t ∈ A, t ∈ P) ∧ DiagonaLean.PCP.τ1 A = DiagonaLean.PCP.τ2 A :=
+  Iff.rfl
+
+example (Ms : Finset (Matrix (Fin 3) (Fin 3) ℤ)) :
+    DiagonaLean.MatMort.DecisionProblem Ms ↔
+      ∃ Ms' : List (Matrix (Fin 3) (Fin 3) ℤ), (∀ M ∈ Ms', M ∈ Ms) ∧ Ms'.prod = 0 :=
+  Iff.rfl
+
+example (p : List DiagonaLean.CM2.Instr) :
+    DiagonaLean.CM2.DecisionProblem p ↔
+      ∃ t, Relation.ReflTransGen (fun x y => DiagonaLean.CM2.step p x = some y) ⟨0, 0, 0⟩ t ∧
+        p.length ≤ t.pc :=
+  Iff.rfl
+
+example {T : Type} (G : ContextFreeGrammar T) :
+    DiagonaLean.AmbigCFG.DecisionProblem G ↔
+      ∃ t1 t2 : DiagonaLean.AmbigCFG.ParseTree G G.initial, t1 ≠ t2 ∧ t1.yield = t2.yield :=
+  Iff.rfl
+
+example (C : Set (ℕ →. ℕ)) (c : Nat.Partrec.Code) :
+    DiagonaLean.Rice.DecisionProblem C c ↔ c.eval ∈ C :=
+  Iff.rfl
+
+example (x : DiagonaLean.Foundations.Computability.CanonTM × List Bool) :
+    DiagonaLean.Foundations.Computability.HaltCanon x ↔
+      DiagonaLean.Halt.Halts x.1.toTM.toSingleTapeTM x.2 :=
+  Iff.rfl

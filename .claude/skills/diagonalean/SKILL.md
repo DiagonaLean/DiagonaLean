@@ -10,9 +10,8 @@ is only trusted if CI can check it, so most of what follows is about stating res
 checks expect and proving computability with the library's automation instead of by hand.
 
 Read `KEY-THEOREMS.md` (repository root) when you need a name: it is the catalogue of notions,
-bridges, theorems and tactics, with files. `CONTRIBUTING.md` has the nine rules a result must
-follow. Private planning notes (`*.private.md`, `Synthetic/NOTIONS.md`) are the user's and are
-never committed.
+bridges, theorems and tactics, with files. `CONTRIBUTING.md` has the rules a result must
+follow.
 
 ## 1. The model to keep in mind
 
@@ -414,9 +413,3 @@ When wrapping prose, never split a backticked code span across lines.
   multiplies the 4 minutes without catching more.
 * Dry-run any rewriting script on all the shapes it will meet (nested namespaces, `@name`,
   `name.field`, macro calls, docstrings, Markdown code blocks) before applying it.
-
-## 8. Working with this user
-
-Commit only when asked; do not open a PR before a phase's substantial changes are done locally.
-Report wall-clock and line counts as evidence when asked how long something took, and give
-assessments without padding.

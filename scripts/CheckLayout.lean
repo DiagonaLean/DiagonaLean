@@ -33,8 +33,7 @@ open Lean System
 
 /-- The problem folders without `Undecidable.lean`, on purpose. -/
 def noUndecidableAllowed : List String :=
-  -- only a synthetic reduction so far (`SynthHardness.lean`); no proved result to state
-  ["DiagonaLean/TeamGame"]
+  []
 
 /-- The top-level folders that are not problem folders and are not searched for them. -/
 def notProblemFolders : List String :=

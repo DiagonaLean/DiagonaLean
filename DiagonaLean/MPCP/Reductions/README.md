@@ -67,17 +67,15 @@ Inductive step: prepend the canonical step tile block for the current TM step (`
 Unlike the other step sequences, `stepTilesLeftBoundary` is not a subsequence of `haltTiles`: following the one-sided tape of Hopcroft, Motwani and Ullman, `leftMoveBoundaryTile` is not in `haltTiles`. The forward direction is gated by `NoLeftBoundary`, which ensures the dispatcher (`stepTilesAux`) never enters the left-boundary branch in a reachable configuration.
 
 #### Backward Direction (`halt_if_mHasSolution`)
-The backward direction proceeds in two layers:
-
-Layer 1 (Structural forcing) (strong-A form, `backward_aux`): given `A ⊆ haltTiles tm`, strong induction on `A.length` peels one canonical step block per TM step:
+A solution `A` may use the start tile again after its first occurrence, so the tiles of `A` come from `startTile :: haltTiles tm`. The proof keeps a queue of configurations still to be matched, each with a proof `initCfg →* c` that it is reachable, and inducts on a bound of `A.length` (`backward_aux`). Each step peels one canonical step block off `A`:
 - `copy_prefix_forced`: the `liftTape L` prefix of `τ1 A` forces copy tiles for `L`.
+- `copy_prefix_forced_state_lead`: before a state, the left tape forces copy tiles up to the state.
 - `transition_forced`: the `↟ₛq :: ↟ₜa` lead forces a transition tile for `(q, a)`.
-- `copy_prefix_forced_state_lead`: the right-tape suffix forces copy tiles up to `#`.
-- `sep_forced`: the `#` lead forces `sepTile`.
+- `sep_forced`: the `#` lead forces `sepTile` or `startTile`; the start tile pushes a fresh `initCfg`, with the proof `refl`, onto the queue.
 
-The right-boundary alternative (`rightMoveTile` vs `rightMoveBoundaryTile`) is resolved by `no_tile_for_state_sharp`: a `rightMoveTile` decomposition would expose `↟ₛq :: # :: …` in a residual `τ1`, which no tile of `haltTiles` can consume. The halt-now sub-case (`qNew = none`, boundary) is handled directly by a single TM step.
+`noMove_step_forced`, `rightInterior_step_forced`, `rightBoundary_step_forced` and `leftInterior_step_forced` combine these for each kind of step. The right-boundary alternative (`rightMoveTile` vs `rightMoveBoundaryTile`) is resolved by `τ1_no_state_marker_then_sharp`: a `rightMoveTile` decomposition would expose `↟ₛq :: # :: …` in `τ1`, which never contains it. The halt-now sub-case (`qNew = none`, boundary) is handled directly by a single TM step.
 
-Layer 2 (Queue-based extras) (`backward_aux_weak`): generalises Layer 1 to admit `A ⊆ startTile :: haltTiles tm`. A chain-tracked cfg queue threads reachability proofs `initCfg →* c` for each pending configuration `c`. When `startTile` appears mid-stream, it pushes both `stepResult` and a fresh `initCfg` (with `refl` chain) onto the queue. The structural property `τ1_no_state_marker_then_sharp` (`τ1 A` never contains `↟ₛq :: # :: …` as a sub-list) discharges the alternative `rightMoveTile` path in the boundary case even with a nonempty queue.
+The tiles are defined in `HaltToMPCP/Tiles.lean`, the forward direction is proved in `HaltToMPCP/Forward.lean` and the backward direction in `HaltToMPCP/Backward.lean`; `Halt_to_MPCP.lean` combines them into `halt_iff_mpcp`.
 
 ### Undecidability
 `Halt_to_MPCP.lean` ends with `haltToMpcpNorm`, which normalizes the machine and input (`Foundations/Computability/Normalize/`) so that they meet the two side conditions, encodes the states as natural numbers (`Alpha.map`) and builds the MPCP instance; `halt_reducesto_mpcp_spec`, which gives `HaltProblem ⪯_s[haltToMpcpNorm]` the MPCP decision problem over the alphabet `Alpha ℕ Foundations.Computability.Normalize.Sym2`; and `MPCP.synthFromHalt`, which packages it. Renaming the states uses `mpcp_map_iff` (`AlphabetLift.lean`): an injective map on letters preserves and reflects MPCP solvability.
