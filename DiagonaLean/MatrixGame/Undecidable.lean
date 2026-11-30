@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.MatrixGame.Reductions.MatMort_to_MatrixGame
-import DiagonaLean.MatMort.Undecidable
-import DiagonaLean.Foundations.Computability.HaltResults
+public import DiagonaLean.MatrixGame.Reductions.MatMort_to_MatrixGame
+public import DiagonaLean.MatMort.Undecidable
+public import DiagonaLean.Foundations.Computability.HaltResults
 
 @[expose] public section
 

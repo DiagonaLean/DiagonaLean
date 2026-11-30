@@ -1,1 +1,3 @@
-import DiagonaLean.PCP.Basic
+module
+
+public meta import DiagonaLean.PCP.Basic

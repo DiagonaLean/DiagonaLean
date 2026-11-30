@@ -2,12 +2,13 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Akhilesh Balaji, Aalok Thakkar, Claude Opus
 -/
+module
 
-import Lean.Meta.Tactic.TryThis
-import DiagonaLean.Synthetic.HaltReduction
-import DiagonaLean.Synthetic.Tactics.ReductionPath
+public import Lean.Meta.Tactic.TryThis
+public import DiagonaLean.Synthetic.HaltReduction
+public import DiagonaLean.Synthetic.Tactics.ReductionPath
 
-@[expose] public section
+public meta section
 
 /-! # Finding synthetic halting reductions
 

@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import Cslib.Languages.CombinatoryLogic.Confluence
+public import Cslib.Languages.CombinatoryLogic.Confluence
 
 @[expose] public section
 

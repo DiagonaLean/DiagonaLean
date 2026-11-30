@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Akhilesh Balaji
 -/
+module
 
-import DiagonaLean.Halt.Basic
-import DiagonaLean.Synthetic.Definitions
+public import DiagonaLean.Halt.Basic
+public import DiagonaLean.Synthetic.Definitions
 
 @[expose] public section
 

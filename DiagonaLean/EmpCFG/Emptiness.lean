@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.EmpCFG.Undecidable
-import DiagonaLean.EmpCFG.RE
-import DiagonaLean.Foundations.Computability.CoHalt
+public import DiagonaLean.EmpCFG.Undecidable
+public import DiagonaLean.EmpCFG.RE
+public import DiagonaLean.Foundations.Computability.CoHalt
 
 @[expose] public section
 

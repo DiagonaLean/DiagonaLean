@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Akhilesh Balaji, Aristotle (Harmonic), Prathamesh Turaga
 -/
+module
 
-import DiagonaLean.MatMort.Primrec
-import DiagonaLean.PCP.Undecidable
-import DiagonaLean.Foundations.Computability.HaltResults
+public import DiagonaLean.MatMort.Primrec
+public import DiagonaLean.PCP.Undecidable
+public import DiagonaLean.Foundations.Computability.HaltResults
 
 @[expose] public section
 

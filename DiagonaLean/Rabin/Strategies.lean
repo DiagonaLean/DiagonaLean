@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import Mathlib.Computability.RE
-import DiagonaLean.Rabin.Basic
+public import Mathlib.Computability.RE
+public import DiagonaLean.Rabin.Basic
 
 @[expose] public section
 

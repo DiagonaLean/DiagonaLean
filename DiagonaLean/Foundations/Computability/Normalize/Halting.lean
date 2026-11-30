@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aristotle (Harmonic)
 -/
+module
 
-import DiagonaLean.Foundations.Computability.Normalize.Sim
-import DiagonaLean.Foundations.Computability.Normalize.Input
-import DiagonaLean.Halt.Basic
-import DiagonaLean.Foundations.Computability.Normalize.Conditions
+public import DiagonaLean.Foundations.Computability.Normalize.Sim
+public import DiagonaLean.Foundations.Computability.Normalize.Input
+public import DiagonaLean.Halt.Basic
+public import DiagonaLean.Foundations.Computability.Normalize.Conditions
 
 @[expose] public section
 

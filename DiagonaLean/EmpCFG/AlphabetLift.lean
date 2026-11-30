@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.PCP.Primrec
-import DiagonaLean.EmpCFG.Reductions.PCP_to_EmpCFGCode
-import DiagonaLean.Foundations.Codes.Grammar
-import DiagonaLean.Foundations.Codes.Tactic
+public import DiagonaLean.PCP.Primrec
+public import DiagonaLean.EmpCFG.Reductions.PCP_to_EmpCFGCode
+public import DiagonaLean.Foundations.Codes.Grammar
+public import DiagonaLean.Foundations.Codes.Tactic
 
 @[expose] public section
 

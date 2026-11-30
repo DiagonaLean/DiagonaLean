@@ -2,14 +2,15 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KATermEq.Reductions.Halt_to_KATermEq
-import DiagonaLean.KAComm.KleeneAlgebra.Separation
-import DiagonaLean.KAComm.KleeneAlgebra.RExpPrimcodable
-import DiagonaLean.Foundations.Computability.MachineBridge
-import DiagonaLean.KAComm.KATermEq.Reductions.HaltCanon_to_KATermEq
-import DiagonaLean.Foundations.Computability.HaltResults
-import DiagonaLean.Foundations.Computability.ReduceFrom
+public import DiagonaLean.KAComm.KATermEq.Reductions.Halt_to_KATermEq
+public import DiagonaLean.KAComm.KleeneAlgebra.Separation
+public import DiagonaLean.KAComm.KleeneAlgebra.RExpPrimcodable
+public import DiagonaLean.Foundations.Computability.MachineBridge
+public import DiagonaLean.KAComm.KATermEq.Reductions.HaltCanon_to_KATermEq
+public import DiagonaLean.Foundations.Computability.HaltResults
+public import DiagonaLean.Foundations.Computability.ReduceFrom
 
 @[expose] public section
 

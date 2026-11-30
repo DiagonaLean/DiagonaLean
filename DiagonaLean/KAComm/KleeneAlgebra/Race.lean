@@ -2,14 +2,15 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.HaltSearch
-import DiagonaLean.Foundations.Computability.Interpreter
-import DiagonaLean.Foundations.Computability.CodeSim
-import DiagonaLean.Foundations.Computability.Computer
-import DiagonaLean.KAComm.KleeneAlgebra.InstanceCode
-import DiagonaLean.KAComm.KleeneAlgebra.ProofSearch
-import DiagonaLean.KAComm.KleeneAlgebra.BinarySubst
+public import DiagonaLean.Foundations.Computability.HaltSearch
+public import DiagonaLean.Foundations.Computability.Interpreter
+public import DiagonaLean.Foundations.Computability.CodeSim
+public import DiagonaLean.Foundations.Computability.Computer
+public import DiagonaLean.KAComm.KleeneAlgebra.InstanceCode
+public import DiagonaLean.KAComm.KleeneAlgebra.ProofSearch
+public import DiagonaLean.KAComm.KleeneAlgebra.BinarySubst
 
 @[expose] public section
 

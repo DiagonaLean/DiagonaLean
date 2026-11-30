@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.CM2.Basic
-import DiagonaLean.Foundations.Computability.Reaches
-import DiagonaLean.Foundations.Computability.DerivePrimrec
-import DiagonaLean.Foundations.Computability.PrimrecRec
+public import DiagonaLean.CM2.Basic
+public import DiagonaLean.Foundations.Computability.Reaches
+public import DiagonaLean.Foundations.Computability.DerivePrimrec
+public import DiagonaLean.Foundations.Computability.PrimrecRec
 
 @[expose] public section
 

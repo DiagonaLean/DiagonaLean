@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.Rabin.Basic
-import DiagonaLean.Synthetic.HaltReduction
-import DiagonaLean.Synthetic.Tactics.ReductionPath
+public import DiagonaLean.Rabin.Basic
+public import DiagonaLean.Synthetic.HaltReduction
+public import DiagonaLean.Synthetic.Tactics.ReductionPath
 
 @[expose] public section
 

@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh Turaga, Claude Opus
 -/
+module
 
-import Mathlib.Computability.StateTransition
-import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
+public import Mathlib.Computability.StateTransition
+public import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
 
 @[expose] public section
 

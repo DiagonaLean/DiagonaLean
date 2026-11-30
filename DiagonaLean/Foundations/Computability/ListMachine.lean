@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import Mathlib.Data.Fintype.Basic
-import DiagonaLean.Halt.Basic
-import DiagonaLean.Foundations.Computability.Normalize.Conditions
+public import Mathlib.Data.Fintype.Basic
+public import DiagonaLean.Halt.Basic
+public import DiagonaLean.Foundations.Computability.Normalize.Conditions
 
 @[expose] public section
 

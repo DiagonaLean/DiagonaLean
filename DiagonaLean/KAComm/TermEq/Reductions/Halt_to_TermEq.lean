@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.TermEq.Basic
-import DiagonaLean.KAComm.KleeneAlgebra.Race
+public import DiagonaLean.KAComm.TermEq.Basic
+public import DiagonaLean.KAComm.KleeneAlgebra.Race
 
 @[expose] public section
 

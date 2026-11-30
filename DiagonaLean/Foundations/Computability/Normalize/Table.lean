@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.Normalize.Normalize
-import DiagonaLean.Foundations.Computability.CodeSim
-import DiagonaLean.Foundations.Computability.MachineBridge
-import DiagonaLean.Foundations.Computability.HaltCanon
+public import DiagonaLean.Foundations.Computability.Normalize.Normalize
+public import DiagonaLean.Foundations.Computability.CodeSim
+public import DiagonaLean.Foundations.Computability.MachineBridge
+public import DiagonaLean.Foundations.Computability.HaltCanon
 
 @[expose] public section
 

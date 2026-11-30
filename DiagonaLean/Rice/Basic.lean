@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kshitij Salunke, Aalok Thakkar, Claude Opus
 -/
+module
 
-import Mathlib.Computability.PartrecCode
+public import Mathlib.Computability.PartrecCode
 
 @[expose] public section
 

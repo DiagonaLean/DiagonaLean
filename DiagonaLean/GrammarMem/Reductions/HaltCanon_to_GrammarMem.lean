@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.GrammarMem.Reductions.SemiThue_to_GrammarMem
-import DiagonaLean.SemiThue.Reductions.HaltCanon_to_SemiThue
+public import DiagonaLean.GrammarMem.Reductions.SemiThue_to_GrammarMem
+public import DiagonaLean.SemiThue.Reductions.HaltCanon_to_SemiThue
 
 @[expose] public section
 

@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.CombinatoryLogic.Code
-import DiagonaLean.Foundations.Computability.DerivePrimcodable
-import DiagonaLean.Foundations.Computability.PrimrecRec
-import DiagonaLean.Foundations.Computability.TaggedCode
+public import DiagonaLean.Foundations.CombinatoryLogic.Code
+public import DiagonaLean.Foundations.Computability.DerivePrimcodable
+public import DiagonaLean.Foundations.Computability.PrimrecRec
+public import DiagonaLean.Foundations.Computability.TaggedCode
 
 @[expose] public section
 

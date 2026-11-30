@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import Cslib.Languages.LambdaCalculus.LocallyNameless.Untyped.Basic
-import DiagonaLean.Foundations.Computability.Prim
+public import Cslib.Languages.LambdaCalculus.LocallyNameless.Untyped.Basic
+public import DiagonaLean.Foundations.Computability.Prim
 
 @[expose] public section
 

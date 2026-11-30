@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import Mathlib.Tactic.DeriveEncodable
-import DiagonaLean.Foundations.Computability.ListMachine
+public import Mathlib.Logic.Encodable.Basic
+public import DiagonaLean.Foundations.Computability.ListMachine
 
 @[expose] public section
 
@@ -30,7 +31,22 @@ inductive Cell (Q Γ : Type) where
   | plain (c : Γ)
   /-- The head, in state `q`, on a cell holding `c`. -/
   | head (q : Q) (c : Γ)
-  deriving DecidableEq, Encodable
+  deriving DecidableEq
+
+/-- A cell is a value of `Γ ⊕ Q × Γ`: a tape symbol, or a state and a tape symbol. -/
+def Cell.equivSum : Cell Q Γ ≃ Γ ⊕ Q × Γ where
+  toFun
+    | .plain c => .inl c
+    | .head q c => .inr (q, c)
+  invFun
+    | .inl c => .plain c
+    | .inr (q, c) => .head q c
+  left_inv x := by cases x <;> rfl
+  right_inv x := by rcases x with c | ⟨q, c⟩ <;> rfl
+
+/-- Cells are encoded through `Cell.equivSum`: a cell without the head by its symbol, the head by
+its state and symbol. -/
+instance [Encodable Q] [Encodable Γ] : Encodable (Cell Q Γ) := Encodable.ofEquiv _ Cell.equivSum
 
 /-- The cells of a configuration, left to right. -/
 def cells (k : Cfg Q Γ) : List (Cell Q Γ) :=

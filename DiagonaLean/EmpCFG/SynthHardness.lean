@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar
 -/
+module
 
-import DiagonaLean.Synthetic.Tactics.UndecFrom
-import DiagonaLean.EmpCFG.Reductions.PCP_to_EmpCFG
-import DiagonaLean.EmpCFG.AlphabetLift
+public import DiagonaLean.Synthetic.Tactics.UndecFrom
+public import DiagonaLean.EmpCFG.Reductions.PCP_to_EmpCFG
+public import DiagonaLean.EmpCFG.AlphabetLift
 
 @[expose] public section
 

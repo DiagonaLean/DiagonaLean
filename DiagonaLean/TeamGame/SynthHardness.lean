@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.TeamGame.Reductions.Halt_to_TeamGame
+public import DiagonaLean.TeamGame.Reductions.Halt_to_TeamGame
 
 @[expose] public section
 

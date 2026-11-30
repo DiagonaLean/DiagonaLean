@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.AmbigCFG.Rename
-import DiagonaLean.Foundations.Codes.Grammar
+public import DiagonaLean.AmbigCFG.Rename
+public import DiagonaLean.Foundations.Codes.Grammar
 
 @[expose] public section
 

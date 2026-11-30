@@ -2,14 +2,15 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh Turaga, Claude Opus
 -/
+module
 
-import DiagonaLean.MatrixGame.Search
-import DiagonaLean.Foundations.Computability.FinsetPrim
-import DiagonaLean.Foundations.Computability.MatrixPrim
-import DiagonaLean.Foundations.Computability.IntPrim
-import DiagonaLean.Foundations.Computability.PolyTree
-import DiagonaLean.Foundations.Computability.PrimrecRec
-import DiagonaLean.Foundations.Computability.MachineBridge
+public import DiagonaLean.MatrixGame.Search
+public import DiagonaLean.Foundations.Computability.FinsetPrim
+public import DiagonaLean.Foundations.Computability.MatrixPrim
+public import DiagonaLean.Foundations.Computability.IntPrim
+public import DiagonaLean.Foundations.Computability.PolyTree
+public import DiagonaLean.Foundations.Computability.PrimrecRec
+public import DiagonaLean.Foundations.Computability.MachineBridge
 
 @[expose] public section
 

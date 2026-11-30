@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Prathamesh Turaga
 -/
+module
 
-import DiagonaLean.PCP.Primrec
-import DiagonaLean.MPCP.Undecidable
-import DiagonaLean.PCP.AlphabetLift
+public import DiagonaLean.PCP.Primrec
+public import DiagonaLean.MPCP.Undecidable
+public import DiagonaLean.PCP.AlphabetLift
 
 @[expose] public section
 

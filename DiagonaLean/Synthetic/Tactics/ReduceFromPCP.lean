@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh Turaga
 -/
+module
 
-import DiagonaLean.Synthetic.HaltReduction
-import DiagonaLean.PCP.SynthHardness
-import DiagonaLean.PCP.Basic
-import DiagonaLean.Foundations.Computability.ReduceFrom
+public import DiagonaLean.Synthetic.HaltReduction
+public import DiagonaLean.PCP.SynthHardness
+public import DiagonaLean.PCP.Basic
+public import DiagonaLean.Foundations.Computability.ReduceFrom
 
 @[expose] public section
 
@@ -43,7 +44,7 @@ open DiagonaLean.PCP DiagonaLean.Synthetic.Definitions DiagonaLean.PCP.Reduction
 open Lean in
 /-- The proof that the two letters are distinct: a hypothesis `h : b0 ≠ b1` in the context, or
 `decide`, with a targeted error. -/
-def pcpLettersDistinct : MacroM (TSyntax `term) :=
+meta def pcpLettersDistinct : MacroM (TSyntax `term) :=
   `(by
       first
       | assumption

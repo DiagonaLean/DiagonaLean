@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.CM2.Reductions.ListHalt_to_CM2
-import DiagonaLean.Foundations.Computability.HaltResults
+public import DiagonaLean.CM2.Reductions.ListHalt_to_CM2
+public import DiagonaLean.Foundations.Computability.HaltResults
 
 @[expose] public section
 

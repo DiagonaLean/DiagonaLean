@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mathlib.Algebra.GroupWithZero.Commute
-import DiagonaLean.KAComm.KleeneAlgebra.Free
-import DiagonaLean.KAComm.KleeneAlgebra.SetStar
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mathlib.Algebra.GroupWithZero.Commute
+public import DiagonaLean.KAComm.KleeneAlgebra.Free
+public import DiagonaLean.KAComm.KleeneAlgebra.SetStar
 
 @[expose] public section
 

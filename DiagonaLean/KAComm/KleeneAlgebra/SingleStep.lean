@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KleeneAlgebra.BoundedOutput
+public import DiagonaLean.KAComm.KleeneAlgebra.BoundedOutput
 
 @[expose] public section
 

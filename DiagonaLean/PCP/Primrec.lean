@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.PCP.AlphabetLift
-import DiagonaLean.PCP.Reductions.MPCP_to_PCP
-import DiagonaLean.Foundations.Computability.DerivePrimcodable
+public import DiagonaLean.PCP.AlphabetLift
+public import DiagonaLean.PCP.Reductions.MPCP_to_PCP
+public import DiagonaLean.Foundations.Computability.DerivePrimcodable
 
 @[expose] public section
 

@@ -2,13 +2,14 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.TermEqBool.Reductions.Halt_to_TermEqBool
-import DiagonaLean.Halt.Inseparable
-import DiagonaLean.KAComm.KleeneAlgebra.BoolCode
-import DiagonaLean.KAComm.TermEqBool.Reductions.HaltCanon_to_TermEqBool
-import DiagonaLean.Foundations.Computability.HaltResults
-import DiagonaLean.Foundations.Computability.ReduceFrom
+public import DiagonaLean.KAComm.TermEqBool.Reductions.Halt_to_TermEqBool
+public import DiagonaLean.Halt.Inseparable
+public import DiagonaLean.KAComm.KleeneAlgebra.BoolCode
+public import DiagonaLean.KAComm.TermEqBool.Reductions.HaltCanon_to_TermEqBool
+public import DiagonaLean.Foundations.Computability.HaltResults
+public import DiagonaLean.Foundations.Computability.ReduceFrom
 
 @[expose] public section
 

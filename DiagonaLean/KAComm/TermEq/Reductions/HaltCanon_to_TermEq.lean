@@ -2,12 +2,13 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh Turaga, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.TermEq.Reductions.Halt_to_TermEq
-import DiagonaLean.KAComm.KleeneAlgebra.Separation
-import DiagonaLean.KAComm.KleeneAlgebra.RExpPrimcodable
-import DiagonaLean.KAComm.KleeneAlgebra.CanonRace
-import DiagonaLean.Foundations.Computability.ReduceFrom
+public import DiagonaLean.KAComm.TermEq.Reductions.Halt_to_TermEq
+public import DiagonaLean.KAComm.KleeneAlgebra.Separation
+public import DiagonaLean.KAComm.KleeneAlgebra.RExpPrimcodable
+public import DiagonaLean.KAComm.KleeneAlgebra.CanonRace
+public import DiagonaLean.Foundations.Computability.ReduceFrom
 
 @[expose] public section
 

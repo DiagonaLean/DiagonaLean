@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh Turaga
 -/
+module
 
-import DiagonaLean.PCP.Basic
-import DiagonaLean.Synthetic.Definitions
-import DiagonaLean.Foundations.Codes.Correspondence
-import DiagonaLean.Foundations.Codes.Functor
+public import DiagonaLean.PCP.Basic
+public import DiagonaLean.Synthetic.Definitions
+public import DiagonaLean.Foundations.Codes.Correspondence
+public import DiagonaLean.Foundations.Codes.Functor
 
 @[expose] public section
 

@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
-import Mathlib.Computability.TuringMachine.ToPartrec
-import DiagonaLean.Foundations.Computability.Simulation
+public import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
+public import Mathlib.Computability.TuringMachine.ToPartrec
+public import DiagonaLean.Foundations.Computability.Simulation
 
 @[expose] public section
 

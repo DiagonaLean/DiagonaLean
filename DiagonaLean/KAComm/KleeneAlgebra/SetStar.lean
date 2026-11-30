@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import Mathlib.Data.Set.Semiring
-import DiagonaLean.KAComm.KleeneAlgebra.PreKleene
+public import Mathlib.Data.Set.Semiring
+public import DiagonaLean.KAComm.KleeneAlgebra.PreKleene
 
 @[expose] public section
 

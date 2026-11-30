@@ -2,12 +2,13 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Akhilesh Balaji
 -/
+module
 
-import Mathlib.Tactic
+public import Mathlib.Tactic
 
-import DiagonaLean.PCP.Basic
-import DiagonaLean.AmbigCFG.Basic
-import DiagonaLean.Synthetic.Tactics.ReduceFromPCP
+public import DiagonaLean.PCP.Basic
+public import DiagonaLean.AmbigCFG.Basic
+public import DiagonaLean.Synthetic.Tactics.ReduceFromPCP
 
 @[expose] public section
 
@@ -197,7 +198,7 @@ theorem encodeA_eq_encodeB_cross {is js : List (Fin P.length)}
   exact ⟨rfl, encodeA_eq_encodeB_iff.1 h⟩
 
 /-- `baseProd PCPNonterm.A i P[i].top` belongs to `(Stack.toGrammar P).rules`. -/
-private theorem baseA_mem (i : Fin P.length) :
+theorem baseA_mem (i : Fin P.length) :
     baseProd PCPNonterm.A i P[i].top ∈ (Stack.toGrammar P).rules := by
   simp only [Stack.toGrammar]
   apply Finset.mem_union.mpr; left
@@ -205,7 +206,7 @@ private theorem baseA_mem (i : Fin P.length) :
   exact Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, by simp⟩
 
 /-- `recProd PCPNonterm.A i P[i].top` belongs to `(Stack.toGrammar P).rules`. -/
-private theorem recA_mem (i : Fin P.length) :
+theorem recA_mem (i : Fin P.length) :
     recProd PCPNonterm.A i P[i].top ∈ (Stack.toGrammar P).rules := by
   simp only [Stack.toGrammar]
   apply Finset.mem_union.mpr; left
@@ -213,21 +214,21 @@ private theorem recA_mem (i : Fin P.length) :
   exact Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, by simp⟩
 
 /-- `baseProd PCPNonterm.B i P[i].bot` belongs to `(Stack.toGrammar P).rules`. -/
-private theorem baseB_mem (i : Fin P.length) :
+theorem baseB_mem (i : Fin P.length) :
     baseProd PCPNonterm.B i P[i].bot ∈ (Stack.toGrammar P).rules := by
   simp only [Stack.toGrammar]
   apply Finset.mem_union.mpr; right
   exact Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, by simp⟩
 
 /-- `recProd PCPNonterm.B i P[i].bot` belongs to `(Stack.toGrammar P).rules`. -/
-private theorem recB_mem (i : Fin P.length) :
+theorem recB_mem (i : Fin P.length) :
     recProd PCPNonterm.B i P[i].bot ∈ (Stack.toGrammar P).rules := by
   simp only [Stack.toGrammar]
   apply Finset.mem_union.mpr; right
   exact Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, by simp⟩
 
 /-- `S → A` belongs to `(Stack.toGrammar P).rules`. -/
-private theorem SA_mem :
+theorem SA_mem :
     (⟨PCPNonterm.S, [Symbol.nonterminal PCPNonterm.A]⟩ :
       ContextFreeRule (PCPAlpha P) PCPNonterm) ∈ (Stack.toGrammar P).rules := by
   simp only [Stack.toGrammar]
@@ -236,7 +237,7 @@ private theorem SA_mem :
   simp [rulesS]
 
 /-- `S → B` belongs to `(Stack.toGrammar P).rules`. -/
-private theorem SB_mem :
+theorem SB_mem :
     (⟨PCPNonterm.S, [Symbol.nonterminal PCPNonterm.B]⟩ :
       ContextFreeRule (PCPAlpha P) PCPNonterm) ∈ (Stack.toGrammar P).rules := by
   simp only [Stack.toGrammar]

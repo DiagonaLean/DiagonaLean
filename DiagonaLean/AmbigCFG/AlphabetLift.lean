@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.AmbigCFG.Encode
-import DiagonaLean.AmbigCFG.Reductions.PCP_to_AmbigCFGCode
-import DiagonaLean.Foundations.Codes.Tactic
+public import DiagonaLean.AmbigCFG.Encode
+public import DiagonaLean.AmbigCFG.Reductions.PCP_to_AmbigCFGCode
+public import DiagonaLean.Foundations.Codes.Tactic
 
 @[expose] public section
 

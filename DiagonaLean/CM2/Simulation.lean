@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.CM2.Link
-import DiagonaLean.CM2.Registers
-import DiagonaLean.Foundations.Computability.ListMachine
+public import DiagonaLean.CM2.Link
+public import DiagonaLean.CM2.Registers
+public import DiagonaLean.Foundations.Computability.ListMachine
 
 @[expose] public section
 

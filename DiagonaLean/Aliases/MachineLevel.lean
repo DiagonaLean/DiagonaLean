@@ -2,20 +2,21 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh Turaga, Claude Opus
 -/
+module
 
-import DiagonaLean.AmbigCFG.AlphabetLift
-import DiagonaLean.AmbigCFG.Reductions.PCP_to_AmbigCFGCode
-import DiagonaLean.EmpCFG.AlphabetLift
-import DiagonaLean.EmpCFG.Reductions.PCP_to_EmpCFGCode
-import DiagonaLean.EmpCFG.Undecidable
-import DiagonaLean.MatrixGame.Undecidable
-import DiagonaLean.GrammarMem.Reductions.HaltCanon_to_GrammarMem
-import DiagonaLean.GrammarMem.Reductions.SemiThue_to_GrammarMem
-import DiagonaLean.MPCP.Reductions.HaltCanon_to_MPCP
-import DiagonaLean.MPCP.Undecidable
-import DiagonaLean.Rabin.Undecidable
-import DiagonaLean.SemiThue.AlphabetLift
-import DiagonaLean.SemiThue.Reductions.HaltCanon_to_SemiThue
+public import DiagonaLean.AmbigCFG.AlphabetLift
+public import DiagonaLean.AmbigCFG.Reductions.PCP_to_AmbigCFGCode
+public import DiagonaLean.EmpCFG.AlphabetLift
+public import DiagonaLean.EmpCFG.Reductions.PCP_to_EmpCFGCode
+public import DiagonaLean.EmpCFG.Undecidable
+public import DiagonaLean.MatrixGame.Undecidable
+public import DiagonaLean.GrammarMem.Reductions.HaltCanon_to_GrammarMem
+public import DiagonaLean.GrammarMem.Reductions.SemiThue_to_GrammarMem
+public import DiagonaLean.MPCP.Reductions.HaltCanon_to_MPCP
+public import DiagonaLean.MPCP.Undecidable
+public import DiagonaLean.Rabin.Undecidable
+public import DiagonaLean.SemiThue.AlphabetLift
+public import DiagonaLean.SemiThue.Reductions.HaltCanon_to_SemiThue
 
 @[expose] public section
 

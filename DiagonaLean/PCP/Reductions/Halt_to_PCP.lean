@@ -2,12 +2,13 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Prathamesh Turaga
 -/
+module
 
-import DiagonaLean.PCP.Reductions.MPCP_to_PCP
-import DiagonaLean.MPCP.Reductions.Halt_to_MPCP
-import DiagonaLean.Synthetic.HaltReduction
-import DiagonaLean.Foundations.Computability.Normalize.Normalize
-import DiagonaLean.PCP.AlphabetLift
+public import DiagonaLean.PCP.Reductions.MPCP_to_PCP
+public import DiagonaLean.MPCP.Reductions.Halt_to_MPCP
+public import DiagonaLean.Synthetic.HaltReduction
+public import DiagonaLean.Foundations.Computability.Normalize.Normalize
+public import DiagonaLean.PCP.AlphabetLift
 
 @[expose] public section
 

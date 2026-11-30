@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar
 -/
+module
 
-import DiagonaLean.PCP.Basic
+public import DiagonaLean.PCP.Basic
 
 @[expose] public section
 

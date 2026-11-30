@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Prathamesh Turaga, Claude Opus
 -/
+module
 
-import DiagonaLean.MatrixGame.Basic
+public import DiagonaLean.MatrixGame.Basic
 
 @[expose] public section
 

@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KleeneAlgebra.Inequality
-import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.Halting
-import DiagonaLean.Halt.Inseparable
-import DiagonaLean.Synthetic.HaltReduction
+public import DiagonaLean.KAComm.KleeneAlgebra.Inequality
+public import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.Halting
+public import DiagonaLean.Halt.Inseparable
+public import DiagonaLean.Synthetic.HaltReduction
 
 @[expose] public section
 

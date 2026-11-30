@@ -44,13 +44,19 @@ if ! lake build > "$logs/build.log" 2>&1; then
   exit 1
 fi
 # A warning with a position comes from Lean, including Mathlib's linters, and fails the check.
-# Lake's own warnings carry no position: "consider adding `module`" (the library does not use
-# the module system yet) and, locally, "repository has local changes".
+# Lake's own warnings carry no position; "consider adding `module`" says that a file is not a
+# module, and fails the check too, since every library file is one. Locally, Lake also warns that
+# the "repository has local changes", which does not count.
 # Only the repository's own files count: a warning in a dependency (`.lake/packages/...`) does not.
 if grep -E '^warning: [^ ]+\.lean:[0-9]+:[0-9]+:' "$logs/build.log" |
     grep -vE '^warning: [^ ]*\.lake/packages/' > "$logs/warnings.log"; then
   sort -u "$logs/warnings.log" | head -40
   echo "build: $(sort -u "$logs/warnings.log" | wc -l | tr -d ' ') distinct warnings; fix them"
+  exit 1
+fi
+if grep -F 'consider adding `module`' "$logs/build.log" > "$logs/module.log"; then
+  sort -u "$logs/module.log" | head -40
+  echo "build: files without \`module\`; start each with \`module\` and use \`public import\`"
   exit 1
 fi
 echo "build: ok, no warnings ($(( $(date +%s) - start ))s)"

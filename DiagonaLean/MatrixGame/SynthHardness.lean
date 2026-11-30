@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.MatMort.SynthHardness
-import DiagonaLean.MatrixGame.Reductions.MatMort_to_MatrixGame
-import DiagonaLean.Foundations.Computability.ReduceFrom
+public import DiagonaLean.MatMort.SynthHardness
+public import DiagonaLean.MatrixGame.Reductions.MatMort_to_MatrixGame
+public import DiagonaLean.Foundations.Computability.ReduceFrom
 
 @[expose] public section
 

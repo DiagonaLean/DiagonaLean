@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.OutputSearch
-import DiagonaLean.Foundations.Computability.Computer
-import Mathlib.Computability.RE
-import Mathlib.Computability.Reduce
+public import DiagonaLean.Foundations.Computability.OutputSearch
+public import DiagonaLean.Foundations.Computability.Computer
+public import Mathlib.Computability.RE
+public import Mathlib.Computability.Reduce
 
 @[expose] public section
 

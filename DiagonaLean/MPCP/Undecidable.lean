@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.MPCP.Reductions.HaltCanon_to_MPCP
-import DiagonaLean.MPCP.AlphabetLift
-import DiagonaLean.Foundations.Codes.Tactic
-import DiagonaLean.Foundations.Computability.HaltResults
+public import DiagonaLean.MPCP.Reductions.HaltCanon_to_MPCP
+public import DiagonaLean.MPCP.AlphabetLift
+public import DiagonaLean.Foundations.Codes.Tactic
+public import DiagonaLean.Foundations.Computability.HaltResults
 
 @[expose] public section
 

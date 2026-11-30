@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Synthetic.Tactics.UndecFrom
-import DiagonaLean.SemiThue.Reductions.Halt_to_SemiThue
-import DiagonaLean.SemiThue.AlphabetLift
-import DiagonaLean.Foundations.Computability.ReduceFrom
+public import DiagonaLean.Synthetic.Tactics.UndecFrom
+public import DiagonaLean.SemiThue.Reductions.Halt_to_SemiThue
+public import DiagonaLean.SemiThue.AlphabetLift
+public import DiagonaLean.Foundations.Computability.ReduceFrom
 
 @[expose] public section
 

@@ -2,12 +2,13 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import Lean.LabelAttribute
-import Lean.Elab.Tactic.Basic
-import Std.Data.HashMap
-import DiagonaLean.Synthetic.ReductionChain
-import DiagonaLean.Synthetic.ReductionCheck
+public import Lean.LabelAttribute
+public import Lean.Elab.Tactic.Basic
+public import Std.Data.HashMap
+public import DiagonaLean.Synthetic.ReductionChain
+public import DiagonaLean.Synthetic.ReductionCheck
 
 @[expose] public section
 
@@ -23,8 +24,12 @@ namespace DiagonaLean.Synthetic.ReductionChain
 
 open Lean Meta Elab Tactic DiagonaLean.Synthetic.Definitions
 
+meta section
+
 /-- Register a concrete many-one reduction for path search. -/
 register_label_attr undecReduction
+
+end
 
 /-- Optional display name for a predicate in a reduction route. -/
 class ProblemName {α : Type*} (p : α → Prop) where
@@ -33,6 +38,8 @@ class ProblemName {α : Type*} (p : α → Prop) where
 
 /-- The halting problem is displayed as "Halting". -/
 instance : ProblemName Halt.HaltProblem := ⟨"Halting"⟩
+
+meta section
 
 /-- Show the route chosen by the tactic, including unmet computability obligations. -/
 register_option undec.showRoute : Bool := {
@@ -247,5 +254,7 @@ elab_rules : tactic
       throwError m!"the route found proves {← inferType witness}, not {← goal.getType}"
     goal.assign witness
     replaceMainGoal []
+
+end
 
 end DiagonaLean.Synthetic.ReductionChain

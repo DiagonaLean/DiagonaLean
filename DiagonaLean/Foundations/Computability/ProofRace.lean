@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.CodeSim
-import DiagonaLean.Foundations.Computability.Computer
+public import DiagonaLean.Foundations.Computability.CodeSim
+public import DiagonaLean.Foundations.Computability.Computer
 
 @[expose] public section
 

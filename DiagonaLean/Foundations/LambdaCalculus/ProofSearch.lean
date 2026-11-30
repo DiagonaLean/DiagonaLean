@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.LambdaCalculus.Conv
-import DiagonaLean.Foundations.LambdaCalculus.Code
-import DiagonaLean.Foundations.Computability.StackProof
+public import DiagonaLean.Foundations.LambdaCalculus.Conv
+public import DiagonaLean.Foundations.LambdaCalculus.Code
+public import DiagonaLean.Foundations.Computability.StackProof
 
 @[expose] public section
 

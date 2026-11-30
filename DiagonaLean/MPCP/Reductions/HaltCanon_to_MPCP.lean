@@ -2,13 +2,14 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.MPCP.Reductions.Halt_to_MPCP
-import DiagonaLean.PCP.Primrec
-import DiagonaLean.Foundations.Computability.CodeSim
-import DiagonaLean.Foundations.Computability.MachineBridge
-import DiagonaLean.Foundations.Computability.HaltCanon
-import DiagonaLean.Foundations.Computability.Normalize.Table
+public import DiagonaLean.MPCP.Reductions.Halt_to_MPCP
+public import DiagonaLean.PCP.Primrec
+public import DiagonaLean.Foundations.Computability.CodeSim
+public import DiagonaLean.Foundations.Computability.MachineBridge
+public import DiagonaLean.Foundations.Computability.HaltCanon
+public import DiagonaLean.Foundations.Computability.Normalize.Table
 
 @[expose] public section
 

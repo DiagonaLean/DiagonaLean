@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aristotle (Harmonic)
 -/
+module
 
-import DiagonaLean.UTMHalt.UniversalTuringMachine.Basic
-import DiagonaLean.Halt.Helpers
+public import DiagonaLean.UTMHalt.UniversalTuringMachine.Basic
+public import DiagonaLean.Halt.Helpers
 
 @[expose] public section
 

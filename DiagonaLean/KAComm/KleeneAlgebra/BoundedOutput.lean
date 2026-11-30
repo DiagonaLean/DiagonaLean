@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import Mathlib.Data.Set.Finite.List
-import Mathlib.Tactic.Ring
-import DiagonaLean.KAComm.KleeneAlgebra.Expansion
-import DiagonaLean.KAComm.KleeneAlgebra.Representable
+public import Mathlib.Data.Set.Finite.List
+public import Mathlib.Tactic.Ring
+public import DiagonaLean.KAComm.KleeneAlgebra.Expansion
+public import DiagonaLean.KAComm.KleeneAlgebra.Representable
 
 @[expose] public section
 

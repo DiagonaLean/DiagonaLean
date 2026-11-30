@@ -2,12 +2,13 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.MatMort.Reductions.PCP_to_MatMort
-import DiagonaLean.PCP.Primrec
-import DiagonaLean.Foundations.Computability.FinsetPrim
-import DiagonaLean.Foundations.Computability.IntPrim
-import DiagonaLean.Foundations.Computability.MatrixPrim
+public import DiagonaLean.MatMort.Reductions.PCP_to_MatMort
+public import DiagonaLean.PCP.Primrec
+public import DiagonaLean.Foundations.Computability.FinsetPrim
+public import DiagonaLean.Foundations.Computability.IntPrim
+public import DiagonaLean.Foundations.Computability.MatrixPrim
 
 @[expose] public section
 

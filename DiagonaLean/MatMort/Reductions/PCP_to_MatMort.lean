@@ -2,17 +2,18 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Akhilesh Balaji, Aristotle (Harmonic), Prathamesh Turaga, Claude Opus
 -/
+module
 
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.Computability.Language
-import Mathlib.Tactic
-import DiagonaLean.Synthetic.Tactics.ReductionPath
-import DiagonaLean.PCP.Reductions.Halt_to_PCP
-import DiagonaLean.MatMort.Basic
-import DiagonaLean.PCP.Basic
-import DiagonaLean.Synthetic.HaltReduction
-import DiagonaLean.Synthetic.Tactics.ReduceFromPCP
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.Computability.Language
+public import Mathlib.Tactic
+public import DiagonaLean.Synthetic.Tactics.ReductionPath
+public import DiagonaLean.PCP.Reductions.Halt_to_PCP
+public import DiagonaLean.MatMort.Basic
+public import DiagonaLean.PCP.Basic
+public import DiagonaLean.Synthetic.HaltReduction
+public import DiagonaLean.Synthetic.Tactics.ReduceFromPCP
 
 @[expose] public section
 

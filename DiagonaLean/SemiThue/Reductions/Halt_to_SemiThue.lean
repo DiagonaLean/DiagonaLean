@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.MPCP.Reductions.Halt_to_MPCP
-import DiagonaLean.Foundations.Grammar.Rewriting
-import DiagonaLean.Foundations.Codes.Rewriting
-import DiagonaLean.SemiThue.Basic
+public import DiagonaLean.MPCP.Reductions.Halt_to_MPCP
+public import DiagonaLean.Foundations.Grammar.Rewriting
+public import DiagonaLean.Foundations.Codes.Rewriting
+public import DiagonaLean.SemiThue.Basic
 
 @[expose] public section
 

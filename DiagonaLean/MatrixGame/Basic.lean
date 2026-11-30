@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Prathamesh Turaga, Claude Opus
 -/
+module
 
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Data.Finset.Basic
 
 @[expose] public section
 

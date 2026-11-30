@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Codes.Unary
-import DiagonaLean.Foundations.Grammar.Rewriting
+public import DiagonaLean.Foundations.Codes.Unary
+public import DiagonaLean.Foundations.Grammar.Rewriting
 
 @[expose] public section
 

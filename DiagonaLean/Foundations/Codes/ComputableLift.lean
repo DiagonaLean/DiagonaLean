@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Codes.Functor
-import DiagonaLean.Foundations.Computability.HaltCanon
+public import DiagonaLean.Foundations.Codes.Functor
+public import DiagonaLean.Foundations.Computability.HaltCanon
 
 @[expose] public section
 

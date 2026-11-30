@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.GrammarMem.Reductions.HaltCanon_to_GrammarMem
-import DiagonaLean.SemiThue.Undecidable
-import DiagonaLean.Foundations.Computability.HaltResults
+public import DiagonaLean.GrammarMem.Reductions.HaltCanon_to_GrammarMem
+public import DiagonaLean.SemiThue.Undecidable
+public import DiagonaLean.Foundations.Computability.HaltResults
 
 @[expose] public section
 

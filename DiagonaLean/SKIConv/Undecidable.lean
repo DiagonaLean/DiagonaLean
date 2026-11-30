@@ -2,13 +2,14 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.SKIConv.Reductions.Halt_to_SKIConv
-import DiagonaLean.Foundations.CombinatoryLogic.Primcodable
-import DiagonaLean.Foundations.Computability.MachineBridge
-import DiagonaLean.SKIConv.Reductions.HaltCanon_to_SKIConv
-import DiagonaLean.Foundations.Computability.HaltResults
-import DiagonaLean.Foundations.Computability.ReduceFrom
+public import DiagonaLean.SKIConv.Reductions.Halt_to_SKIConv
+public import DiagonaLean.Foundations.CombinatoryLogic.Primcodable
+public import DiagonaLean.Foundations.Computability.MachineBridge
+public import DiagonaLean.SKIConv.Reductions.HaltCanon_to_SKIConv
+public import DiagonaLean.Foundations.Computability.HaltResults
+public import DiagonaLean.Foundations.Computability.ReduceFrom
 
 @[expose] public section
 

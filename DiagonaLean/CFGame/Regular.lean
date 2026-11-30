@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.RegularExpression
-import DiagonaLean.Foundations.Computability.DerivePrimrec
+public import DiagonaLean.Foundations.Computability.RegularExpression
+public import DiagonaLean.Foundations.Computability.DerivePrimrec
 
 @[expose] public section
 

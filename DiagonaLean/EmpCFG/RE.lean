@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.EmpCFG.Basic
-import DiagonaLean.Foundations.Grammar.Rewriting
-import DiagonaLean.Foundations.Computability.MachineBridge
+public import DiagonaLean.EmpCFG.Basic
+public import DiagonaLean.Foundations.Grammar.Rewriting
+public import DiagonaLean.Foundations.Computability.MachineBridge
 
 @[expose] public section
 

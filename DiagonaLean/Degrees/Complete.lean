@@ -2,36 +2,37 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.MPCP.Undecidable
-import DiagonaLean.MPCP.RE
-import DiagonaLean.PCP.Undecidable
-import DiagonaLean.PCP.RE
-import DiagonaLean.SemiThue.Undecidable
-import DiagonaLean.SemiThue.RE
-import DiagonaLean.SKIConv.Undecidable
-import DiagonaLean.SKIConv.RE
-import DiagonaLean.BetaConv.Undecidable
-import DiagonaLean.BetaConv.RE
-import DiagonaLean.MatMort.Undecidable
-import DiagonaLean.MatMort.RE
-import DiagonaLean.MatrixGame.Undecidable
-import DiagonaLean.MatrixGame.RE
-import DiagonaLean.KAComm.TermEq.Undecidable
-import DiagonaLean.KAComm.TermEq.RE
-import DiagonaLean.KAComm.KATermEq.Undecidable
-import DiagonaLean.KAComm.KATermEq.RE
-import DiagonaLean.KAComm.TermEqBool.Undecidable
-import DiagonaLean.KAComm.TermEqBool.RE
-import DiagonaLean.KAComm.KATermEqBool.Undecidable
-import DiagonaLean.KAComm.KATermEqBool.RE
-import DiagonaLean.GrammarMem.Undecidable
-import DiagonaLean.GrammarMem.RE
-import DiagonaLean.EmpCFG.Undecidable
-import DiagonaLean.EmpCFG.RE
-import DiagonaLean.CM2.Undecidable
-import DiagonaLean.CM2.RE
-import DiagonaLean.Foundations.Computability.ListHaltRE
+public import DiagonaLean.MPCP.Undecidable
+public import DiagonaLean.MPCP.RE
+public import DiagonaLean.PCP.Undecidable
+public import DiagonaLean.PCP.RE
+public import DiagonaLean.SemiThue.Undecidable
+public import DiagonaLean.SemiThue.RE
+public import DiagonaLean.SKIConv.Undecidable
+public import DiagonaLean.SKIConv.RE
+public import DiagonaLean.BetaConv.Undecidable
+public import DiagonaLean.BetaConv.RE
+public import DiagonaLean.MatMort.Undecidable
+public import DiagonaLean.MatMort.RE
+public import DiagonaLean.MatrixGame.Undecidable
+public import DiagonaLean.MatrixGame.RE
+public import DiagonaLean.KAComm.TermEq.Undecidable
+public import DiagonaLean.KAComm.TermEq.RE
+public import DiagonaLean.KAComm.KATermEq.Undecidable
+public import DiagonaLean.KAComm.KATermEq.RE
+public import DiagonaLean.KAComm.TermEqBool.Undecidable
+public import DiagonaLean.KAComm.TermEqBool.RE
+public import DiagonaLean.KAComm.KATermEqBool.Undecidable
+public import DiagonaLean.KAComm.KATermEqBool.RE
+public import DiagonaLean.GrammarMem.Undecidable
+public import DiagonaLean.GrammarMem.RE
+public import DiagonaLean.EmpCFG.Undecidable
+public import DiagonaLean.EmpCFG.RE
+public import DiagonaLean.CM2.Undecidable
+public import DiagonaLean.CM2.RE
+public import DiagonaLean.Foundations.Computability.ListHaltRE
 
 @[expose] public section
 

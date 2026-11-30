@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.HaltSearch
-import DiagonaLean.Foundations.Computability.DerivePrimrec
+public import DiagonaLean.Foundations.Computability.HaltSearch
+public import DiagonaLean.Foundations.Computability.DerivePrimrec
 
 @[expose] public section
 

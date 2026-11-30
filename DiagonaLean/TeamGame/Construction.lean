@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.TeamGame.Machine
+public import DiagonaLean.TeamGame.Machine
 
 @[expose] public section
 
@@ -42,7 +43,7 @@ inductive Move (Q Γ : Type) where
   | stop
   /-- No action. -/
   | idle
-  deriving DecidableEq, Encodable
+  deriving DecidableEq
 
 /-- A position of the game. -/
 inductive Pos (Q Γ : Type) where
@@ -66,7 +67,61 @@ inductive Pos (Q Γ : Type) where
   | err
   /-- An output halting head (safety variant). -/
   | hlt
-  deriving DecidableEq, Encodable
+  deriving DecidableEq
+
+omit [DecidableEq Q] [DecidableEq Γ] in
+/-- A move is a value of `Cell Q Γ ⊕ Unit ⊕ Unit ⊕ Unit`, one summand per constructor in order. -/
+def Move.equivSum : Move Q Γ ≃ Cell Q Γ ⊕ Unit ⊕ Unit ⊕ Unit where
+  toFun
+    | .out x => .inl x
+    | .fin => .inr (.inl ())
+    | .stop => .inr (.inr (.inl ()))
+    | .idle => .inr (.inr (.inr ()))
+  invFun
+    | .inl x => .out x
+    | .inr (.inl ()) => .fin
+    | .inr (.inr (.inl ())) => .stop
+    | .inr (.inr (.inr ())) => .idle
+  left_inv x := by cases x <;> rfl
+  right_inv x := by rcases x with x | ⟨⟩ | ⟨⟩ | ⟨⟩ <;> rfl
+
+omit [DecidableEq Q] [DecidableEq Γ] in
+/-- Moves are encoded through `Move.equivSum`: an output by its cell, then `fin`, `stop` and
+`idle`. -/
+instance [Encodable Q] [Encodable Γ] : Encodable (Move Q Γ) := Encodable.ofEquiv _ Move.equivSum
+
+omit [DecidableEq Q] [DecidableEq Γ] in
+/-- A position is a value of a sum with one summand per constructor in order, holding the
+constructor's fields as a tuple (`Unit` for none). -/
+def Pos.equivSum : Pos Q Γ ≃ Unit ⊕ Bool ⊕ ℕ × Bool ⊕ Bool × Bool × Bool ⊕ Unit ⊕
+    Bool × Option (Cell Q Γ) × Cell Q Γ × ℕ ⊕ Unit ⊕ Unit ⊕ Unit where
+  toFun
+    | .start => .inl ()
+    | .wait s => .inr (.inl s)
+    | .init i f => .inr (.inr (.inl (i, f)))
+    | .eq f m s => .inr (.inr (.inr (.inl (f, m, s))))
+    | .succ₀ => .inr (.inr (.inr (.inr (.inl ()))))
+    | .succ f l m c => .inr (.inr (.inr (.inr (.inr (.inl (f, l, m, c))))))
+    | .ok => .inr (.inr (.inr (.inr (.inr (.inr (.inl ()))))))
+    | .err => .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ())))))))
+    | .hlt => .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr ())))))))
+  invFun
+    | .inl () => .start
+    | .inr (.inl s) => .wait s
+    | .inr (.inr (.inl (i, f))) => .init i f
+    | .inr (.inr (.inr (.inl (f, m, s)))) => .eq f m s
+    | .inr (.inr (.inr (.inr (.inl ())))) => .succ₀
+    | .inr (.inr (.inr (.inr (.inr (.inl (f, l, m, c)))))) => .succ f l m c
+    | .inr (.inr (.inr (.inr (.inr (.inr (.inl ())))))) => .ok
+    | .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ()))))))) => .err
+    | .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr ()))))))) => .hlt
+  left_inv x := by cases x <;> rfl
+  right_inv x := by
+    rcases x with ⟨⟩ | s | ⟨i, f⟩ | ⟨f, m, s⟩ | ⟨⟩ | ⟨f, l, m, c⟩ | ⟨⟩ | ⟨⟩ | ⟨⟩ <;> rfl
+
+omit [DecidableEq Q] [DecidableEq Γ] in
+/-- Positions are encoded through `Pos.equivSum`: the constructor and its fields. -/
+instance [Encodable Q] [Encodable Γ] : Encodable (Pos Q Γ) := Encodable.ofEquiv _ Pos.equivSum
 
 /-- The default action is `idle`. -/
 instance : Inhabited (Move Q Γ) := ⟨.idle⟩

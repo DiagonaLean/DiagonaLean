@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar
 -/
+module
 
-import Mathlib.Computability.ContextFreeGrammar
+public import Mathlib.Computability.ContextFreeGrammar
 
 @[expose] public section
 

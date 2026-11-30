@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Akhilesh Balaji
 -/
+module
 
-import DiagonaLean.Halt.Encoding
+public import DiagonaLean.Halt.Encoding
 
 @[expose] public section
 

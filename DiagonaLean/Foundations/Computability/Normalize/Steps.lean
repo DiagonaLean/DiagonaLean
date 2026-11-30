@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aristotle (Harmonic)
 -/
+module
 
-import DiagonaLean.Foundations.Computability.Normalize.Invariant
+public import DiagonaLean.Foundations.Computability.Normalize.Invariant
 
 @[expose] public section
 

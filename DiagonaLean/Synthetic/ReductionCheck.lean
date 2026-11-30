@@ -2,10 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Claude Opus
 -/
+module
 
-import Lean
+public meta import Lean
+public meta import Lean.Meta.Constructions.CtorIdx
 
-@[expose] public section
+public meta section
 
 /-! # Checking that reductions are computed by compiled definitions
 

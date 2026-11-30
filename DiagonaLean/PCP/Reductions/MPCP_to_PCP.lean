@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar
 -/
+module
 
-import DiagonaLean.MPCP.Basic
-import DiagonaLean.PCP.Basic
-import DiagonaLean.Synthetic.Definitions
+public import DiagonaLean.MPCP.Basic
+public import DiagonaLean.PCP.Basic
+public import DiagonaLean.Synthetic.Definitions
 
 @[expose] public section
 

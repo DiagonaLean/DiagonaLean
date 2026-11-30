@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar
 -/
+module
 
-import DiagonaLean.Halt.Basic
-import DiagonaLean.MPCP.AlphabetLift
-import DiagonaLean.Foundations.Computability.Normalize.Normalize
-import DiagonaLean.Foundations.Computability.ListMachine
+public import DiagonaLean.Halt.Basic
+public import DiagonaLean.MPCP.AlphabetLift
+public import DiagonaLean.Foundations.Computability.Normalize.Normalize
+public import DiagonaLean.Foundations.Computability.ListMachine
 
 @[expose] public section
 

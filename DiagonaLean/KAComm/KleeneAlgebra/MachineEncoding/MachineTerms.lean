@@ -2,10 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import Mathlib.Tactic.DeriveEncodable
-import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.LanguageSoundness
-import DiagonaLean.KAComm.KleeneAlgebra.Syntax
+public import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.LanguageSoundness
+public import DiagonaLean.KAComm.KleeneAlgebra.Syntax
 
 @[expose] public section
 
@@ -29,7 +29,27 @@ namespace DiagonaLean.KAComm.KleeneAlgebra.Enc
 
 open Cslib.Turing TD FreePreKA RExp
 
-deriving instance Encodable for Letter
+/-- A letter is a value of `Unit ⊕ Unit ⊕ Option Sym ⊕ Option St × Option Sym`, one summand per
+constructor in order. -/
+def Letter.equivSum {Sym St : Type} :
+    Letter Sym St ≃ Unit ⊕ Unit ⊕ Option Sym ⊕ Option St × Option Sym where
+  toFun
+    | .lend => .inl ()
+    | .rend => .inr (.inl ())
+    | .cell o => .inr (.inr (.inl o))
+    | .head q o => .inr (.inr (.inr (q, o)))
+  invFun
+    | .inl () => .lend
+    | .inr (.inl ()) => .rend
+    | .inr (.inr (.inl o)) => .cell o
+    | .inr (.inr (.inr (q, o))) => .head q o
+  left_inv x := by cases x <;> rfl
+  right_inv x := by rcases x with ⟨⟩ | ⟨⟩ | o | ⟨q, o⟩ <;> rfl
+
+/-- Letters are encoded through `Letter.equivSum`: the end markers, a cell by its symbol, and a
+head letter by its state and symbol. -/
+instance {Sym St : Type} [Encodable Sym] [Encodable St] : Encodable (Letter Sym St) :=
+  Encodable.ofEquiv _ Letter.equivSum
 
 variable {Sym : Type} [Inhabited Sym] [Fintype Sym] {M : SingleTapeTM Sym}
 
