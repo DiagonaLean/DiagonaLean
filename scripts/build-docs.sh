@@ -5,9 +5,10 @@
 #   scripts/build-docs.sh --website-theme   also load the website's docs theme on every page
 #                                           (used by .github/workflows/docs.yml)
 #
-# doc-gen4 documents everything the library imports. The pages of the packages listed in
-# DOCS_PRUNE_ROOTS (default: Mathlib) are removed again from the output, since Mathlib's own docs
-# already exist and are huge. See scripts/prune-docs.py. DOCS_PRUNE_ROOTS="" keeps everything.
+# doc-gen4 documents everything the library imports. Only DiagonaLean's own pages are kept: the
+# pages of every dependency are removed again, and links into them go to the docs that Mathlib and
+# Cslib host (scripts/prune-docs.py). Those sites document the current `master` of Mathlib and
+# `main` of Cslib, so a link to a declaration that was renamed since our pinned commit can miss.
 #
 # Serve the result over http (the pages do not work from file://), e.g.
 #   (cd docbuild/.lake/build/doc && python3 -m http.server)
@@ -50,8 +51,16 @@ PY
 
 lake build DiagonaLean:docs
 
-# shellcheck disable=SC2086  # the roots are a word list on purpose
-python3 "$repo/scripts/prune-docs.py" .lake/build/doc ${DOCS_PRUNE_ROOTS-Mathlib}
+# The hosted docs of each top-level module that DiagonaLean imports. Mathlib's site also
+# documents Lean's own modules and Mathlib's dependencies.
+mathlib_docs=https://leanprover-community.github.io/mathlib4_docs/
+cslib_docs=https://api.cslib.io/docs/
+external=(Cslib="$cslib_docs")
+for root in Init Std Lean Lake Mathlib Batteries Aesop Qq ProofWidgets Plausible \
+    LeanSearchClient ImportGraph; do
+  external+=("$root=$mathlib_docs")
+done
+python3 "$repo/scripts/prune-docs.py" .lake/build/doc --keep DiagonaLean "${external[@]}"
 
 if $website_theme; then
   # The website (diagonalean.vercel.app) serves these pages under /docs/ and provides

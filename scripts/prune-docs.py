@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Remove whole packages (e.g. Mathlib) from a doc-gen4 output directory.
+"""Replace the pages of dependencies in a doc-gen4 output directory by links to their hosted docs.
 
-    prune-docs.py DOC_DIR [ROOT ...]
+    prune-docs.py DOC_DIR --keep ROOT[,ROOT...] [ROOT=URL ...]
 
-doc-gen4 renders every module that the library imports. For each ROOT (a top-level module name such
-as `Mathlib`) this removes again
+doc-gen4 renders every module that the library imports. For each `ROOT=URL` (ROOT a top-level
+module name such as `Mathlib`, URL the address of the doc-gen4 site that hosts it) this
 
-  * `ROOT.html` and the `ROOT/` directory,
-  * its entry in the module tree of the sidebar (`navbar.html`),
-  * its entries in the search index (`declarations/declaration-data.bmp`, which is JSON) and the
-    per-module `declarations/declaration-data-ROOT*.bmp` files.
+  * deletes `ROOT.html` and the `ROOT/` directory,
+  * cuts its entry out of the module tree of the sidebar (`navbar.html`),
+  * drops its entries from the search index (`declarations/declaration-data.bmp`, which is JSON)
+    and the per-module `declarations/declaration-data-ROOT*.bmp` files,
+  * rewrites every link of the remaining pages into ROOT to point into URL.
 
-Links from the remaining pages into the removed ones are left as they are. The website redirects
-`/docs/ROOT/...` to the hosted documentation of that package (see `vercel.json` in the website repo),
-so they keep working. Running this twice, or on a directory without ROOT, changes nothing.
+It then fails if a top-level module outside the `--keep` list is still in the output, so a new
+dependency is linked to its hosted docs instead of hosted here. Running this twice changes nothing.
 
 Standard library only.
 """
@@ -23,6 +23,9 @@ import re
 import shutil
 import sys
 from pathlib import Path
+
+ROOT_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+TOKEN = re.compile(r"<details\b|</details>")
 
 
 def in_root(module: str, root: str) -> bool:
@@ -43,9 +46,6 @@ def prune_pages(doc: Path, root: str) -> int:
     return removed
 
 
-TOKEN = re.compile(r"<details\b|</details>")
-
-
 def prune_navbar(doc: Path, root: str) -> bool:
     """Cut the top-level `<details>` node of ROOT out of navbar.html."""
     navbar = doc / "navbar.html"
@@ -64,8 +64,14 @@ def prune_navbar(doc: Path, root: str) -> bool:
     raise SystemExit(f"{navbar}: unbalanced <details> around {root}")
 
 
-def prune_index(doc: Path, roots: list[str]) -> tuple[int, int]:
-    """Drop the roots' modules and declarations from the search index; returns (before, after)."""
+def is_pruned_link(link: str, roots: list[str]) -> bool:
+    return any(link.startswith((f"./{r}/", f"./{r}.html")) for r in roots)
+
+
+def prune_index(doc: Path, roots: list[str]) -> tuple[int, int, set[str]]:
+    """Drop the roots' modules and declarations from the search index.
+
+    Returns the number of declarations before and after, and the modules left."""
     for root in roots:
         for f in (doc / "declarations").glob(f"declaration-data-{root}*.bmp"):
             if in_root(f.name[len("declaration-data-"):-len(".bmp")], root):
@@ -73,14 +79,11 @@ def prune_index(doc: Path, roots: list[str]) -> tuple[int, int]:
 
     index_file = doc / "declarations" / "declaration-data.bmp"
     if not index_file.is_file():
-        return 0, 0
+        return 0, 0, set()
     index = json.loads(index_file.read_text(encoding="utf-8"))
 
-    def pruned_link(link: str) -> bool:
-        return any(link.startswith((f"./{r}/", f"./{r}.html")) for r in roots)
-
     decls = index["declarations"]
-    gone = {name for name, d in decls.items() if pruned_link(d["docLink"])}
+    gone = {name for name, d in decls.items() if is_pruned_link(d["docLink"], roots)}
     gone_modules = {m for m in index["modules"] if any(in_root(m, r) for r in roots)}
 
     out = {
@@ -93,30 +96,60 @@ def prune_index(doc: Path, roots: list[str]) -> tuple[int, int]:
         "instancesFor": {t: [i for i in xs if i not in gone]
                          for t, xs in index["instancesFor"].items() if t not in gone},
     }
-    index_file.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    return len(decls), len(out["declarations"])
+    index_file.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")),
+                          encoding="utf-8")
+    return len(decls), len(out["declarations"]), set(out["modules"])
+
+
+def relink_pages(doc: Path, urls: dict[str, str]) -> int:
+    """Point the links of every page into a pruned root at its hosted docs.
+
+    doc-gen4 writes a link to module `A.B` as `href="<site root>A/B.html#decl"`, where the site
+    root is `./` after one `../` per directory level. Returns the number of links changed."""
+    alternatives = "|".join(re.escape(r) for r in urls)
+    link = re.compile(rf'(href|src)="(?:\.\./)*\./({alternatives})(/|\.html)')
+    changed = 0
+    for page in doc.rglob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        new, n = link.subn(lambda m: f'{m[1]}="{urls[m[2]]}{m[2]}{m[3]}', html)
+        if n:
+            page.write_text(new, encoding="utf-8")
+            changed += n
+    return changed
+
+
+def parse_args(argv: list[str]) -> tuple[Path, set[str], dict[str, str]]:
+    if len(argv) < 3 or argv[1] != "--keep":
+        sys.exit(__doc__)
+    doc, keep, urls = Path(argv[0]), set(argv[2].split(",")), {}
+    for spec in argv[3:]:
+        root, sep, url = spec.partition("=")
+        if not sep or not ROOT_NAME.fullmatch(root) or not url.startswith("https://"):
+            sys.exit(f"prune-docs: '{spec}' is not ROOT=https://...")
+        urls[root] = url if url.endswith("/") else url + "/"
+    return doc, keep, urls
 
 
 def main(argv: list[str]) -> None:
-    if not argv:
-        sys.exit(__doc__)
-    doc, roots = Path(argv[0]), argv[1:]
-    if not roots:
-        print("prune-docs: nothing to prune")
-        return
+    doc, keep, urls = parse_args(argv)
     if not (doc / "index.html").is_file() or not (doc / "navbar.html").is_file():
         sys.exit(f"prune-docs: {doc} does not look like a doc-gen4 output directory")
-    for root in roots:
-        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", root):
-            sys.exit(f"prune-docs: '{root}' is not a top-level module name")
 
+    roots = list(urls)
     for root in roots:
         files = prune_pages(doc, root)
         in_nav = prune_navbar(doc, root)
         print(f"prune-docs: {root}: removed {files} files" + (", sidebar entry" if in_nav else ""))
-    before, after = prune_index(doc, roots)
+    before, after, modules = prune_index(doc, roots)
     if before:
         print(f"prune-docs: search index: {before} -> {after} declarations")
+    if roots:
+        print(f"prune-docs: {relink_pages(doc, urls)} links now point to hosted docs")
+
+    hosted = sorted({m.split(".")[0] for m in modules} - keep)
+    if hosted:
+        sys.exit("prune-docs: no hosted docs given for " + ", ".join(hosted)
+                 + "; add ROOT=URL for each")
 
 
 if __name__ == "__main__":
