@@ -1,0 +1,60 @@
+name: Docs
+
+# Builds the API documentation with doc-gen4 and publishes it to GitHub Pages. The website
+# (https://diagonalean.vercel.app) serves it under /docs/ through a rewrite in its vercel.json.
+# Only DiagonaLean's own pages are published: the pages of Mathlib, Cslib and the other
+# dependencies are pruned from the output, and links into them go to the docs those projects host
+# (scripts/prune-docs.py).
+#
+# One-time setup: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Actions are pinned by commit; Dependabot (.github/dependabot.yml) proposes updates.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # Installs the toolchain, fetches the Mathlib cache and builds the library, so that
+      # doc-gen4 only has to document it. Tests and the linter run in lean_action_ci.yml.
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          build: true
+          test: false
+          lint: false
+
+      - name: Build the documentation
+        run: bash scripts/build-docs.sh --website-theme
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: docbuild/.lake/build/doc
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
