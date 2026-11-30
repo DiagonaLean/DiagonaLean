@@ -861,6 +861,28 @@ example :
           DiagonaLean.MatrixGame.WinsFrom (eve, adam) σ 1 :=
   @DiagonaLean.MatrixGame.eveWins_iff
 
+/-! Rabin's game is stated for the standard primitive recursive codes: `PayoffCode` has exactly the
+constructors matched below, with their usual meaning, and `DecisionProblem c` asks whether Player I
+wins the game with payoff `c.eval`. A new constructor makes the match fail. -/
+
+example :
+    ∀ c : DiagonaLean.Rabin.PayoffCode, c.eval = match c with
+      | .zero => fun _ => 0
+      | .succ => Nat.succ
+      | .left => fun n => n.unpair.1
+      | .right => fun n => n.unpair.2
+      | .pair f g => fun n => Nat.pair (f.eval n) (g.eval n)
+      | .comp f g => fun n => f.eval (g.eval n)
+      | .prec f g => Nat.unpaired fun z n =>
+          n.rec (f.eval z) fun y acc => g.eval (Nat.pair z (Nat.pair y acc)) := by
+  intro c
+  cases c <;> rfl
+
+example :
+    ∀ c : DiagonaLean.Rabin.PayoffCode,
+      DiagonaLean.Rabin.DecisionProblem c ↔ ∃ (i : ℕ) (last : ℕ → ℕ), ∀ j, c.eval (last j) = i + j :=
+  fun _ => Iff.rfl
+
 /-! The matrix game, stated by strategies (above), is membership of the identity in the attractor of
 zero (`MatrixGame/Attractor.lean`); and with Adam's moves fixed to `±1`, it is matrix mortality. -/
 
