@@ -28,7 +28,7 @@ outputs `[false]` they are not (`sepRed_separates`). So β-conversion separates
 
 * [A. Church, *An Unsolvable Problem of Elementary Number Theory*][Church1936]
   (for the λI-calculus)
-* R. M. Smullyan, *Undecidability and recursive inseparability* (1958)
+* [R. M. Smullyan, *Undecidability and recursive inseparability*][Smullyan1958]
 -/
 
 namespace DiagonaLean.BetaConv.Reduction

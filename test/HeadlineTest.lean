@@ -880,3 +880,39 @@ example :
       DiagonaLean.UTMHalt.UniversalTuringMachine.IsWeaklyUniversal U →
         ¬ ∃ D : Cslib.Turing.SingleTapeTM Bool, DiagonaLean.UTMHalt.IsHaltDeciderFor U D :=
   @DiagonaLean.UTMHalt.Reduction.not_exists_haltDeciderFor_of_isWeaklyUniversal
+
+/-! ### Problems pinned by their definitions
+
+These problems have no curried form, so their `DecisionProblem` is pinned by unfolding it to the
+statement of the problem, by `Iff.rfl`. -/
+
+example {α : Type} (P : DiagonaLean.PCP.Stack α) :
+    DiagonaLean.PCP.DecisionProblem P ↔
+      ∃ A : DiagonaLean.PCP.Stack α,
+        A ≠ [] ∧ (∀ t ∈ A, t ∈ P) ∧ DiagonaLean.PCP.τ1 A = DiagonaLean.PCP.τ2 A :=
+  Iff.rfl
+
+example (Ms : Finset (Matrix (Fin 3) (Fin 3) ℤ)) :
+    DiagonaLean.MatMort.DecisionProblem Ms ↔
+      ∃ Ms' : List (Matrix (Fin 3) (Fin 3) ℤ), (∀ M ∈ Ms', M ∈ Ms) ∧ Ms'.prod = 0 :=
+  Iff.rfl
+
+example (p : List DiagonaLean.CM2.Instr) :
+    DiagonaLean.CM2.DecisionProblem p ↔
+      ∃ t, Relation.ReflTransGen (fun x y => DiagonaLean.CM2.step p x = some y) ⟨0, 0, 0⟩ t ∧
+        p.length ≤ t.pc :=
+  Iff.rfl
+
+example {T : Type} (G : ContextFreeGrammar T) :
+    DiagonaLean.AmbigCFG.DecisionProblem G ↔
+      ∃ t1 t2 : DiagonaLean.AmbigCFG.ParseTree G G.initial, t1 ≠ t2 ∧ t1.yield = t2.yield :=
+  Iff.rfl
+
+example (C : Set (ℕ →. ℕ)) (c : Nat.Partrec.Code) :
+    DiagonaLean.Rice.DecisionProblem C c ↔ c.eval ∈ C :=
+  Iff.rfl
+
+example (x : DiagonaLean.Foundations.Computability.CanonTM × List Bool) :
+    DiagonaLean.Foundations.Computability.HaltCanon x ↔
+      DiagonaLean.Halt.Halts x.1.toTM.toSingleTapeTM x.2 :=
+  Iff.rfl

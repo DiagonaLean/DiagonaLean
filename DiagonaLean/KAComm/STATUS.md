@@ -4,7 +4,7 @@ Authors: Prathamesh TVH, Claude Opus
 ```
 # Status of the formalisation
 
-How much of *Kleene algebra with commutativity conditions is undecidable* (arXiv:2411.15979) is formalised, and what is still open. Assessed on 2026-11-16, updated 2026-11-19; update it when a gap below is closed.
+How much of *Kleene algebra with commutativity conditions is undecidable* (arXiv:2411.15979) is formalised, and what is still open. Assessed on 2026-11-16, updated 2026-11-30; update it when a gap below is closed.
 
 The paper's main result, from its abstract: *"the equational theory of Kleene algebra with commutativity conditions on primitives (or atomic terms) is undecidable … our results hold even for weaker theories that do not support the induction axioms of Kleene algebra."*
 
@@ -17,7 +17,8 @@ The paper's main result, from its abstract: *"the equational theory of Kleene al
 | Any theory between pre-Kleene algebra and the language model (Theorem 18, general form) | `not_machineDecidable_between` (inequalities), `not_machineDecidable_eq_between` (equations), `not_machineDecidable_eqVia` (any `X` the language map factors through), all in `KleeneAlgebra/Between.lean` | **Done, no hypotheses**, over `ℕ` (`encNat`); the first two also over `{0, 1}` (`…_bool`, `encBool`) |
 | Theorem 18 on `X` itself | `not_machineDecidable_eqOn` | Given a machine computing `l'` on expression codes, which is the paper's hypothesis that `l'` is computable |
 | Equality and inclusion of languages, `L Σ̈` | `not_machineDecidable_langEq`, `…_langEqBool`, `…_modelLe`, `…_modelLeBool`; `KAComm.LangEq.not_computablePred`, `…_langEqBool`, `…_modelLe`, `…_modelLeBool`; `KAComm.LangEq.synthComplFromHalt`, `KAComm.ModelLe.synthComplFromHalt` and their `Bool` versions (`SynthHaltReduction`, for the complement) | **Done, no hypotheses** |
-| Theorem 6, Corollary 7 | `FiniteLangCounterexample.lean`, `FiniteLangExpansion.lean` | False as stated (counterexample at `e = 1∗`); a repaired version is proved |
+| Theorem 6, Corollary 7 | `FiniteLangCounterexample.lean`, `FiniteLangExpansion.lean` | False as stated (counterexample at `e = 1∗`, `one_kstar_ne_one`). A repaired version is proved (`eq_sum_of_guarded_of_finite_lang`) for guarded terms, which allow `e∗` only for `e` without the empty word, so in effect for star-free terms; no proof in the library uses it, so the claim that it covers every use in the paper's proof is not checked by Lean |
+| Theorem 9 | `FiniteLangCounterexample.lean`, `PreKleene.lean` | False for arbitrary finite languages (`not_forall_finite_lang_mul_kstar_le`, again at `e = 1∗`); the form for strings is proved (`list_prod_mul_kstar_le`) |
 
 The headline statement:
 
@@ -37,6 +38,8 @@ theorem not_machineDecidable_kaTermEqBool : ¬ MachineDecidable encBool KATermEq
 
 ## Resolved
 
+* **Recursive enumerability** (2026-11-28): `TermEq`, `KATermEq` and their `{0, 1}` forms are recursively enumerable (`X.rePred` in `X/RE.lean`, from `equiv_iff_checks`, `kaEquiv_iff_checks` and `checks_prim`), so with their halting-hardness they are exactly as hard as the halting problem. `LangEq` and `ModelLe` are equalities and inclusions of languages and models, quantified over all words or models, and need not be recursively enumerable.
+
 * **The theories match the paper** (checked 2026-11-17 against Section 2 and Definition 12 of arXiv:2411.15979v1).
   * `Equiv` (`KleeneAlgebra/Free.lean`) has exactly the paper's pre-Kleene algebra equations: the semiring laws (associativity, commutativity, units, zeros, both distributive laws), idempotence `x + x = x`, and left unfolding `x∗ = 1 + x x∗`, closed under congruence. The paper's list of equations omits idempotence, but its text says "idempotent semiring", so idempotence is part of its definition.
   * The commutation hypotheses `DComm` are the paper's `Σ̈ = Σ ⊕ Σ` for discrete `Σ`: every left letter commutes with every right letter. The paper's relation is also reflexive, which only adds the trivial equations `x x = x x`. The paper builds `T X` as `T' (S X)`, while `Equiv` adds `x y = y x` for each commuting pair; with congruence and associativity these give the same theory.
@@ -51,4 +54,3 @@ theorem not_machineDecidable_kaTermEqBool : ¬ MachineDecidable encBool KATermEq
 
 1. Optionally, prove `kaRed` itself computable, which would make the `…_of_computes` statements unconditional and follow the paper's proof more closely. The main cost is recomputing the derived `Encodable Letter` codes on numbers.
 2. Optionally, `{0, 1}` versions of `not_machineDecidable_eqVia` and `not_machineDecidable_eqOn` (Theorem 18 on a model `X`). These need `LangFactor` over `TD Bool`. The between-forms over `{0, 1}` are done (2026-11-18).
-3. Done (2026-11-28): `TermEq`, `KATermEq` and their `{0, 1}` forms are recursively enumerable (`X.rePred` in `X/RE.lean`, from `equiv_iff_checks`, `kaEquiv_iff_checks` and `checks_prim`), so with their halting-hardness they are exactly as hard as the halting problem. `LangEq` and `ModelLe` are equalities and inclusions of languages and models, quantified over all words or models, and need not be recursively enumerable.

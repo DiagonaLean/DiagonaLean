@@ -19,6 +19,7 @@ concatenations (`τ1`, `τ2`).
 
 * [J. E. Hopcroft, R. Motwani, J. D. Ullman,
   *Introduction to Automata Theory, Languages, and Computation*][HopcroftMotwaniUllman2006]
+* [E. L. Post, *A variant of a recursively unsolvable problem*][Post1946]
 * [Y. Forster, E. Heiter, G. Smolka,
   *Verification of PCP-Related Computational Reductions in Coq*][ForsterHeiterSmolka2018]
 -/
@@ -78,7 +79,8 @@ theorem τ2_append (A B : Stack α) :
   | nil => simp
   | cons t A ih => simp [ih, List.append_assoc]
 
-/-- `P` has a solution if some non-empty subsequence `A` of `P` satisfies `τ1 A = τ2 A`. -/
+/-- `P` has a solution if some non-empty sequence `A` of tiles of `P`, repetitions allowed,
+satisfies `τ1 A = τ2 A`. -/
 def DecisionProblem (P : Stack α) : Prop :=
   ∃ A : Stack α, A ≠ [] ∧ (∀ t ∈ A, t ∈ P) ∧ τ1 A = τ2 A
 
