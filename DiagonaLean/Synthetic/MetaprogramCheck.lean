@@ -313,8 +313,6 @@ def parseFile (env : Environment) (fileName src : String) : IO (Array Syntax × 
 def allowances : List (String × List String) := [
   -- defines `#check_reductions`, whose messages name the escape hatches it reports
   ("DiagonaLean/Synthetic/ReductionCheck.lean", ["unsafe", "implemented_by"]),
-  -- not imported by `DiagonaLean.lean`; evaluates a reduction to show that it runs
-  ("DiagonaLean/Synthetic/EvalExample.lean", ["eval"]),
   -- `register_label_attr undecReduction` and `register_option undec.showRoute`, which register a
   -- tag and an option and add no declarations
   ("DiagonaLean/Synthetic/Tactics/ReductionPath.lean", ["initialize", "search"]),

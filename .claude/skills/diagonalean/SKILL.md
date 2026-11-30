@@ -111,8 +111,7 @@ the context (where), and the closure (what the question asks).
   no Mathlib name with another meaning (`Rewrites` is one step in Mathlib); words `u v`, rules
   `l r` or `ρ`.
 * A namespace follows the role of its file, never the file's name: `X.Reduction` in `Reductions/`,
-  `X.AlphabetLift`, `X` for results. (`X.MachineLevel` outlived its file; its old names are aliases
-  in `DiagonaLean/Aliases/MachineLevel.lean`.)
+  `X.AlphabetLift`, `X` for results.
 
 ## 3. Adding an undecidable problem: the workflow
 
@@ -387,9 +386,9 @@ When wrapping prose, never split a backticked code span across lines.
   restate them.
 * **`Nat.pair` on literals** blows up unification: `attribute [local irreducible] Nat.pair`.
 * **Renaming**: keep the old name as `@[deprecated New (since := "YYYY-MM-DD")] abbrev old := @New`,
-  removed once no active branch uses it (the aliases of the phase 3 renaming went on 2026-11-27),
-  and move use sites from the build's deprecation warnings (`scripts/rename_packages.py uses`
-  does this from `scripts/rename-packages.tsv`). A warning inside a macro expansion points at the
+  removed once no active branch uses it (the aliases of the phase 3 renaming went on 2026-11-27,
+  those of the `MachineLevel` namespaces on 2026-11-29), and move use sites from the build's
+  deprecation warnings. A warning inside a macro expansion points at the
   macro call; check the token before replacing it. When an alias replaces a declaration, move its
   docstring to the new declaration. An `alias` of a lemma breaks field notation under the old
   type name; restate the lemma instead.
