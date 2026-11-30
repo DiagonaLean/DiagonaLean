@@ -308,7 +308,6 @@ import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.Halting
 import DiagonaLean.Degrees.Complete
 import DiagonaLean.Degrees.Rewriting
 import DiagonaLean.Degrees.Matrices
-import DiagonaLean.Aliases.MachineLevel
 
 /-! # DiagonaLean
 
