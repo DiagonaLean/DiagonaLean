@@ -15,7 +15,7 @@ the library is an `Undecidable` result as stated. Unfolded, it says that no comp
 function decides `P`: there is no `f : β → Bool` with `Computable f` and `Decider f P`
 (`P x ↔ f x = true` for every `x`), which is `undecidable_iff`. Without the condition
 `Computable f` the statement would be false for every `P`, since `Classical.propDecidable` gives a
-Boolean decider for any predicate (`SDecidable`).
+Boolean decider for any predicate.
 
 ## Main statements
 
@@ -44,7 +44,7 @@ abbrev Undecidable (P : β → Prop) : Prop := ¬ ComputablePred P
 
 /-- **Undecidability is the absence of a computable decider.** The condition `Computable f` is
 what gives the statement content: a Boolean decider with no such condition exists for every `P`,
-classically (`SDecidable`). -/
+classically. -/
 theorem undecidable_iff : Undecidable P ↔ ¬ ∃ f : β → Bool, Computable f ∧ Decider f P := by
   refine not_congr ⟨fun h => ?_, fun ⟨f, hf, hd⟩ =>
     ComputablePred.computable_iff.2 ⟨f, hf, funext fun x => propext (hd x)⟩⟩

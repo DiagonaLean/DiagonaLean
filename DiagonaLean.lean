@@ -233,6 +233,7 @@ public import DiagonaLean.Foundations.Computability.ListHalt
 public import DiagonaLean.Foundations.Computability.ListHaltRE
 public import DiagonaLean.Foundations.Computability.Reaches
 public import DiagonaLean.Foundations.Computability.CoHalt
+public import DiagonaLean.Foundations.Computability.HaltK
 public import DiagonaLean.Foundations.Computability.Normalize.Table
 public import DiagonaLean.Foundations.Computability.Normalize.Conditions
 public import DiagonaLean.Foundations.Computability.Normalize.Normalize
