@@ -2,12 +2,17 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.Rabin.FixedGame
-import DiagonaLean.Rabin.Undecidable
-import DiagonaLean.Rabin.SynthHardness
-import DiagonaLean.MatrixGame.Undecidable
-import DiagonaLean.MatrixGame.SynthHardness
+public import DiagonaLean.Rabin.FixedGame
+public import DiagonaLean.Rabin.Undecidable
+public import DiagonaLean.Rabin.SynthHardness
+public import DiagonaLean.MatrixGame.Undecidable
+public import DiagonaLean.MatrixGame.SynthHardness
+public meta import DiagonaLean.MatrixGame.Search
+public meta import DiagonaLean.MatrixGame.Reductions.MatMort_to_MatrixGame
+
+@[expose] public section
 
 /-! # Two game reductions
 
@@ -29,7 +34,7 @@ example {enc : MatrixGame.Arena → List Bool} (he : Computable enc) :
     ¬ MachineDecidable enc MatrixGame.DecisionProblem := by
   undec? from PCP.PCProblem
 
--- The shift matrix has a nonzero square and zero cube. Adam can only change its sign.
-private def shift : MatrixGame.Position := !![0, 1, 0; 0, 0, 1; 0, 0, 0]
+/-- The shift matrix, which has a nonzero square and zero cube. Adam can only change its sign. -/
+def shift : MatrixGame.Position := !![0, 1, 0; 0, 0, 1; 0, 0, 0]
 #eval (MatrixGame.winsWithin (MatrixGame.Reduction.signGame {shift}) 2 1,
        MatrixGame.winsWithin (MatrixGame.Reduction.signGame {shift}) 3 1)
