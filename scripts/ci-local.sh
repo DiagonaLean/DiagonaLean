@@ -45,8 +45,9 @@ if ! lake build > "$logs/build.log" 2>&1; then
 fi
 # A warning with a position comes from Lean, including Mathlib's linters, and fails the check.
 # Lake's own warnings carry no position; "consider adding `module`" says that a file is not a
-# module, and fails the check too, since every library file is one. Locally, Lake also warns that
-# the "repository has local changes", which does not count.
+# module, and fails the check too, since every file that `lake build` builds, in the library and
+# in `examples/`, is one. Locally, Lake also warns that the "repository has local changes", which
+# does not count.
 # Only the repository's own files count: a warning in a dependency (`.lake/packages/...`) does not.
 if grep -E '^warning: [^ ]+\.lean:[0-9]+:[0-9]+:' "$logs/build.log" |
     grep -vE '^warning: [^ ]*\.lake/packages/' > "$logs/warnings.log"; then
@@ -54,10 +55,7 @@ if grep -E '^warning: [^ ]+\.lean:[0-9]+:[0-9]+:' "$logs/build.log" |
   echo "build: $(sort -u "$logs/warnings.log" | wc -l | tr -d ' ') distinct warnings; fix them"
   exit 1
 fi
-# Only library files must be modules; `examples/` is not (`derive_primcodable` does not yet
-# work in a module).
-if grep -F 'consider adding `module`' "$logs/build.log" | grep -E '^warning: (\./)*DiagonaLean' \
-    > "$logs/module.log"; then
+if grep -F 'consider adding `module`' "$logs/build.log" > "$logs/module.log"; then
   sort -u "$logs/module.log" | head -40
   echo "build: files without \`module\`; start each with \`module\` and use \`public import\`"
   exit 1
