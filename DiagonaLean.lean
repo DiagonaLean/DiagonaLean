@@ -20,6 +20,9 @@ public import DiagonaLean.UTMHalt.Undecidable
 public import DiagonaLean.MPCP.Basic
 public import DiagonaLean.MPCP.AlphabetLift
 public import DiagonaLean.MPCP.Undecidable
+public import DiagonaLean.MPCP.HaltToMPCP.Tiles
+public import DiagonaLean.MPCP.HaltToMPCP.Forward
+public import DiagonaLean.MPCP.HaltToMPCP.Backward
 public import DiagonaLean.MPCP.Reductions.Halt_to_MPCP
 public import DiagonaLean.MPCP.SynthHardness
 public import DiagonaLean.MPCP.Reductions.HaltCanon_to_MPCP
