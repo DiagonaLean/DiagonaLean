@@ -487,6 +487,42 @@ example :
       DiagonaLean.Synthetic.Definitions.Complement (@DiagonaLean.TeamGame.DecisionProblemSafety ℕ _) :=
   DiagonaLean.TeamGame.synthComplFromHalt
 
+example :
+    DiagonaLean.Foundations.Computability.HaltHard (@DiagonaLean.TeamGame.DecisionProblem ℕ _) :=
+  @DiagonaLean.TeamGame.haltHard
+
+example :
+    ¬ComputablePred (@DiagonaLean.TeamGame.DecisionProblem ℕ _) :=
+  @DiagonaLean.TeamGame.not_computablePred
+
+example :
+    ∀ {enc : DiagonaLean.TeamGame.Game ℕ × ℕ → List Bool},
+      Computable enc → ¬DiagonaLean.Synthetic.Definitions.MachineDecidable enc
+          (@DiagonaLean.TeamGame.DecisionProblem ℕ _) :=
+  @DiagonaLean.TeamGame.not_machineDecidable
+
+example :
+    DiagonaLean.Foundations.Computability.HaltHard
+      (DiagonaLean.Synthetic.Definitions.Complement
+        (@DiagonaLean.TeamGame.DecisionProblemSafety ℕ _)) :=
+  @DiagonaLean.TeamGame.Compl.haltHard
+
+example :
+    ¬ComputablePred (DiagonaLean.Synthetic.Definitions.Complement
+      (@DiagonaLean.TeamGame.DecisionProblemSafety ℕ _)) :=
+  @DiagonaLean.TeamGame.Compl.not_computablePred
+
+example :
+    ∀ {enc : DiagonaLean.TeamGame.Game ℕ × ℕ → List Bool},
+      Computable enc → ¬DiagonaLean.Synthetic.Definitions.MachineDecidable enc
+          (DiagonaLean.Synthetic.Definitions.Complement
+            (@DiagonaLean.TeamGame.DecisionProblemSafety ℕ _)) :=
+  @DiagonaLean.TeamGame.Compl.not_machineDecidable
+
+example :
+    ¬ComputablePred (@DiagonaLean.TeamGame.DecisionProblemSafety ℕ _) :=
+  @DiagonaLean.TeamGame.Safety.not_computablePred
+
 /-! ## Recursive enumerability
 
 The three rewriting problems, PCP, MPCP, matrix mortality, the matrix game, the four KAComm
@@ -884,14 +920,21 @@ example :
 
 example :
     ∀ {α : Type} [DecidableEq α] (G : DiagonaLean.TeamGame.Game α) (d : α),
-      DiagonaLean.TeamGame.DecisionProblem (G, d) ↔ DiagonaLean.TeamGame.TeamWinsReach G d :=
+      DiagonaLean.TeamGame.DecisionProblem (G, d) ↔
+        G.Total ∧ DiagonaLean.TeamGame.TeamWinsReach G d :=
   @DiagonaLean.TeamGame.decisionProblem_mk
 
 example :
     ∀ {α : Type} [DecidableEq α] (G : DiagonaLean.TeamGame.Game α) (d : α),
       DiagonaLean.TeamGame.DecisionProblemSafety (G, d) ↔
-        DiagonaLean.TeamGame.TeamWinsSafety G d :=
+        G.Total ∧ DiagonaLean.TeamGame.TeamWinsSafety G d :=
   @DiagonaLean.TeamGame.decisionProblemSafety_mk
+
+example :
+    ∀ {α : Type} (G : DiagonaLean.TeamGame.Game α),
+      G.Total ↔ ∀ v, (v = G.init ∨ ∃ e ∈ G.edges, v = e.1 ∨ v = e.2.2.2) →
+        ∀ a₀ ∈ G.acts, ∀ a₁ ∈ G.acts, ∃ v', (v, a₀, a₁, v') ∈ G.edges :=
+  fun _ => Iff.rfl
 
 example :
     ∀ (eve adam : Finset DiagonaLean.MatrixGame.Position),
