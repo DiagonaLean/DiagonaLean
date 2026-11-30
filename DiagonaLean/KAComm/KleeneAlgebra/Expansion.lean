@@ -46,7 +46,8 @@ theorem size_letter : ∀ x : A ⊕ A, size (letter x) = 1
 /-- A string of size `0` is empty. -/
 theorem eq_one_of_size_eq_zero {s : W A} (h : size s = 0) : s = 1 := by
   unfold size at h
-  exact Prod.ext (FreeMonoid.length_eq_zero.1 (by omega)) (FreeMonoid.length_eq_zero.1 (by omega))
+  exact Prod.ext (FreeMonoid.ext (List.length_eq_zero_iff.1 (by omega)))
+    (FreeMonoid.ext (List.length_eq_zero_iff.1 (by omega)))
 
 /-- A string is in the language of a finite sum iff it is in the language of some summand. -/
 theorem mem_pl_sum {ι : Type*} (T : Finset ι) (f : ι → TD A) (s : W A) :

@@ -46,7 +46,7 @@ noncomputable def crun : TD (Letter Sym M.State) :=
 theorem R_cells_le (a : List (Option Sym)) : R (w (cells a)) ≤ (Cr M)∗ := by
   rw [R, FreeMonoid.lift_apply]
   refine list_prod_le_kstar _ _ fun x hx => ?_
-  simp only [FreeMonoid.toList_ofList, cells, List.map_map, List.mem_map, Function.comp] at hx
+  simp only [cells, List.map_map, List.mem_map, Function.comp] at hx
   obtain ⟨o, -, rfl⟩ := hx
   exact le_sum_of_mem (fun o => R (FreeMonoid.of (Letter.cell o))) (Finset.mem_univ o)
 
@@ -56,7 +56,7 @@ theorem R_wdF_le_crun (d : Data M) (hd : d.Running) : R (wdF d) ≤ crun M := by
   · simp [Data.Running] at hd
   have : wdF (⟨some q, l, h, r⟩ : Data M) = FreeMonoid.of .lend * w (cells l.reverse) *
       FreeMonoid.of (.head (some q) h) * w (cells r) * FreeMonoid.of .rend := by
-    apply FreeMonoid.toList.injective
+    apply FreeMonoid.ext
     simp [wdF, wd, w, FreeMonoid.toList_mul, FreeMonoid.toList_of]
   rw [this, map_mul, map_mul, map_mul, map_mul, crun]
   refine mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' le_rfl (R_cells_le _)) ?_)

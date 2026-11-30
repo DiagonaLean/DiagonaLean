@@ -57,6 +57,6 @@ halt_results DecisionProblem from fromHalt
 theorem not_machineDecidable_signGame {enc : Finset Position → List Bool} (he : Computable enc) :
     ¬ MachineDecidable enc (fun moves => DecisionProblem (signGame moves)) :=
   (show (fun moves => DecisionProblem (signGame moves)) = MatMort.DecisionProblem from
-    setOf_signGame_eq_mortal) ▸ MatMort.not_machineDecidable he
+    congrArg Set.Mem setOf_signGame_eq_mortal) ▸ MatMort.not_machineDecidable he
 
 end DiagonaLean.MatrixGame

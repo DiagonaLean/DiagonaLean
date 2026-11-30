@@ -321,7 +321,7 @@ theorem macro_step (w : List Bool) (i : ℕ) (hi : i < w.length) :
     all_goals unfold startRight
     all_goals aesop
   · convert scan_right _ _ _ _ using 1
-    all_goals (intro b; rfl)
+    intro b; rfl
   · convert Relation.ReflTransGen.trans ( Relation.ReflTransGen.head _ _ ) _ using 1
     · exact cfgOf ( .fwd2 w[i]! ) ( none :: List.map some ( List.drop ( i + 1 ) w ).reverse ++
         none :: startLeft w i ) ( none :: List.map some ( List.take i w ) )
@@ -351,8 +351,7 @@ theorem macro_step (w : List Bool) (i : ℕ) (hi : i < w.length) :
         · convert step_left _ using 1
           · unfold pairSelfTM
             rfl
-          all_goals first
-            | rfl
+          rfl
         · convert (run_restore w[i]! ( List.reverse ( List.drop ( i + 1 ) w ) ) ( startLeft w i )
           ( List.map some ( List.take i w ).reverse.reverse ++ [ some w[i]! ] )) using 1
           · simp +decide [ startLeft ]

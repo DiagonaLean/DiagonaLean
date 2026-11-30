@@ -123,7 +123,7 @@ theorem mem_haltT (a : Sym) (x : W (Letter Sym M.State)) (hx : SetSemiring.Mem x
   refine ⟨c, c', ?_⟩
   simp only [Prod.mk_mul_mk, mul_one]
   congr 1
-  apply FreeMonoid.toList.injective
+  apply FreeMonoid.ext
   simp [w, FreeMonoid.toList_mul, FreeMonoid.toList_of]
 
 /-- Every string of `crun M + T_a` has empty left component. -/
@@ -157,7 +157,7 @@ theorem R_blanks_le {a : List (Option Sym)} (ha : ∀ o ∈ a, o = none) :
     R (w (cells a)) ≤ (R (FreeMonoid.of (Letter.cell none : Letter Sym M.State)))∗ := by
   rw [R, FreeMonoid.lift_apply]
   refine list_prod_le_kstar _ _ fun x hx => ?_
-  simp only [FreeMonoid.toList_ofList, cells, List.map_map, List.mem_map, Function.comp] at hx
+  simp only [cells, List.map_map, List.mem_map, Function.comp] at hx
   obtain ⟨o, ho, rfl⟩ := hx
   rw [ha o ho]
   exact (FreeMonoid.lift_eval_of _ _).symm.le
@@ -173,7 +173,7 @@ theorem R_wdF_le_haltT {a : Sym} {d : Data M} (hd : cfgOf d = M.haltCfg [a]) :
   have hr' := stk_eq_nil (l := r) hr
   have : wdF (⟨none, l, some a, r⟩ : Data M) = FreeMonoid.of .lend * w (cells l.reverse) *
       FreeMonoid.of (.head none (some a)) * w (cells r) * FreeMonoid.of .rend := by
-    apply FreeMonoid.toList.injective
+    apply FreeMonoid.ext
     simp [wdF, wd, w, FreeMonoid.toList_mul, FreeMonoid.toList_of]
   rw [this, map_mul, map_mul, map_mul, map_mul, haltT]
   exact mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' le_rfl
@@ -393,7 +393,7 @@ theorem not_pl_le_of_outputs {input : List Sym} {a b : Sym} (h : M.Outputs input
   · exact not_mem_crun _ hm hn
   · obtain ⟨c, c', he⟩ := mem_haltT a _ hn
     have h2 := congrArg FreeMonoid.toList (congrArg Prod.snd he)
-    simp only [s, wdF, wd, w, FreeMonoid.toList_ofList, List.cons.injEq, true_and] at h2
+    simp only [s, wdF, wd, FreeMonoid.toList_ofList, List.cons.injEq, true_and] at h2
     obtain ⟨-, -, ho, -⟩ := cells_append_head_inj h2
     have hb : ((dstep M)^[m] (initData input : Data M)).h = some b :=
       congrArg (fun c : M.Cfg => c.BiTape.head) hcfg

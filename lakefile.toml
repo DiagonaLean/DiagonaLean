@@ -56,12 +56,12 @@ weak.linter.missingDocs = false
 [[require]]
 name = "cslib"
 scope = "leanprover"
-rev = "v4.35.0"
+rev = "v4.36.0"
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.35.0"
+rev = "v4.36.0"
 
 # Mathlib's standard linters. The header linter is off: it asks for Mathlib's copyright line and
 # for the module docstring before `@[expose] public section`, and the library uses neither.

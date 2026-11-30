@@ -4,6 +4,7 @@ Authors: Aalok Thakkar, Claude Opus
 -/
 
 import DiagonaLean.Foundations.Computability.ComputableReduction
+import DiagonaLean.Foundations.Computability.ReduceFrom
 import DiagonaLean.Synthetic.Tactics.UndecFrom
 
 @[expose] public section
@@ -84,11 +85,21 @@ def resolveHardness (stx : Syntax) (mayPostpone := false) : TacticM (Expr × Exp
   throwErrorAt stx m!"missing hardness theorem for {arg}. Supply a proof of {wanted} \
     or register one with @[undecHardness]."
 
-/-- Try the library's computability lemmas in isolation. An open goal rejects this edge. -/
+/-- Try the library's computability lemmas in isolation, then again on the function the link was
+built from (`ReduceFrom.unfoldFunction`). An open goal rejects this edge. -/
 def certificate? (type : Expr) : TacticM (Option Expr) := observing? do
   let g ← mkFreshExprSyntheticOpaqueMVar type
   let tac ← `(tactic| first | assumption | fun_prop | (apply Primrec.to_comp; fun_prop))
-  let [] ← withoutRecover <| evalTacticAt tac g.mvarId! | failure
+  let left ← try withoutRecover <| evalTacticAt tac g.mvarId! catch _ => do
+    let saved ← getGoals
+    setGoals [g.mvarId!]
+    try
+      ReduceFrom.unfoldFunction
+      let [g'] ← getGoals | failure
+      withoutRecover <| evalTacticAt tac g'
+    finally
+      setGoals saved
+  let [] := left | failure
   return ← instantiateMVars g
 
 /-- The type `Computable r.f` of a computability certificate for the edge `r`. -/

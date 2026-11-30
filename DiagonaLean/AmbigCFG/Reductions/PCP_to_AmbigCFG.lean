@@ -563,9 +563,9 @@ theorem ambiguous_if_pcp (h : PCP.DecisionProblem P) :
     [ Symbol.nonterminal PCPNonterm.A ] ⟩ SA_mem ( .consN ( buildA is ( by grind ) ) .nil )
   · exact @ParseTree.node _ ( Stack.toGrammar P ) ⟨ PCPNonterm.S,
     [ Symbol.nonterminal PCPNonterm.B ] ⟩ SB_mem ( .consN ( buildB is ( by grind ) ) .nil )
-  · exact (by all_goals generalize_proofs at *; grind)
+  · exact (by generalize_proofs at *; grind)
   · exact (by
-    all_goals generalize_proofs at *;
+    generalize_proofs at *;
     erw [yield_SA, yield_SB, buildA_yield, buildB_yield]
     exact encodeA_eq_encodeB_iff.mpr ( by aesop ))
 

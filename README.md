@@ -172,7 +172,7 @@ Problems on tuples (MPCP, the grammar problems, the Kleene algebra problems) hav
 ## How to Use It
 
 ### Build
-You need [elan](https://github.com/leanprover/elan). The toolchain is pinned in `lean-toolchain` (Lean `v4.35.0`).
+You need [elan](https://github.com/leanprover/elan). The toolchain is pinned in `lean-toolchain` (Lean `v4.36.0`).
 
 ```sh
 git clone https://github.com/DiagonaLean/DiagonaLean

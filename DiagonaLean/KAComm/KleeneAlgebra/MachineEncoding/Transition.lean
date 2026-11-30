@@ -164,7 +164,7 @@ theorem mem_RM (s : W (Letter Sym M.State)) :
 
 /-- Distinct configurations have distinct words in the free monoid. -/
 theorem wdF_injective : Function.Injective (wdF : Data M → FreeMonoid (Letter Sym M.State)) :=
-  fun _ _ h => wd_injective h
+  fun _ _ h => wd_injective (congrArg FreeMonoid.toList h)
 
 variable (M) in
 /-- The set of configuration words. -/

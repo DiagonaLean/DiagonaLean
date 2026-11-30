@@ -285,7 +285,7 @@ theorem cd_injective : Function.Injective (cd wordOf) := fun u v h => by
   rw [hu, hv] at h'
   have := congrArg decW h'
   rw [decW_flatMap, decW_flatMap] at this
-  exact FreeMonoid.toList.injective this
+  exact FreeMonoid.ext this
 
 /-- The letters `0` and `1` of `ℕ`. -/
 def boolNat (b : Bool) : ℕ := b.toNat

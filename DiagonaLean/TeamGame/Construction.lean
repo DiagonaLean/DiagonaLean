@@ -187,7 +187,7 @@ def WinSafety : Prop :=
 /-- The successors of every position are non-empty. -/
 theorem succs_ne_nil (p : Pos Q Γ) (a₀ a₁ : Move Q Γ) : succs δ bl c₀ var p a₀ a₁ ≠ [] := by
   unfold succs
-  split_ifs <;> try simp only [ne_eq, List.cons_ne_self, not_false_eq_true]
+  split_ifs <;> simp only [ne_eq, List.cons_ne_self, not_false_eq_true]
   rcases p with _ | ⟨_ | _⟩ | _ <;> simp_all [isWaiting, natureMoves]
 
 /-- The positions of the play built from the policy `pol` of Nature, up to round `k`: at each

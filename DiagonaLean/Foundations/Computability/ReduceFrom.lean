@@ -269,15 +269,30 @@ partial def unfoldField (e : Expr) (fuel : Nat := 64) : MetaM Expr := do
     unfoldField (mkAppN (.proj S i r') e.getAppArgs) (fuel - 1)
   | _ => return e
 
+/-- Apply `unfoldField` to every projection inside `e`, such as the fields `r₁.f` and `r₂.f` of
+the composition `r₂.f ∘ r₁.f`. A projection that only becomes a primitive projection, such as `x.1`
+for a variable `x`, is kept. -/
+def unfoldFields (e : Expr) : MetaM Expr :=
+  Meta.transform e (pre := fun s => do
+    let isProj ← match s.getAppFn with
+      | .const n _ => pure (← getProjectionFnInfo? n).isSome
+      | .proj .. => pure true
+      | _ => pure false
+    if !isProj then return .continue
+    let s' ← unfoldField s
+    if s' == s || s'.getAppFn.isProj then return .continue
+    return .visit s')
+
 /-- On a goal `Computable e` or `Primrec e`, unfold `e` to its function: a link's field `r.f`
-reduces to the function it was built from, which `fun_prop` can then read. -/
+reduces to the function it was built from, which `fun_prop` can then read, and so does every field
+of a link inside `e`. -/
 def unfoldFunction : TacticM Unit := withMainContext do
   let g ← getMainGoal
   let tgt ← instantiateMVars (← g.getType)
   let some (f, mk) := (if tgt.isAppOf ``Computable || tgt.isAppOf ``Primrec then
       some (tgt.appArg!, fun e => mkApp tgt.appFn! e) else none)
     | throwError "not a computability goal"
-  let f' ← unfoldField f
+  let f' ← unfoldFields f
   if f' == f then throwError "nothing to unfold"
   replaceMainGoal [← g.change (mk f')]
 

@@ -4,6 +4,7 @@ Authors: Prathamesh TVH, Claude Opus
 -/
 
 import Mathlib.Algebra.FreeMonoid.Basic
+import Mathlib.Algebra.GroupWithZero.Commute
 import DiagonaLean.KAComm.KleeneAlgebra.Free
 import DiagonaLean.KAComm.KleeneAlgebra.SetStar
 
@@ -92,7 +93,7 @@ theorem ofPair_list_prod (l : List (W A)) : ofPair l.prod = (l.map ofPair).prod 
   | cons a l ih => rw [List.prod_cons, ofPair_mul, ih, List.map_cons, List.prod_cons]
 
 /-- The singleton language `{s}`. -/
-def single (s : W A) : _root_.SetSemiring (W A) := Set.up {s}
+def single (s : W A) : _root_.SetSemiring (W A) := _root_.SetSemiring.ofSet {s}
 
 /-- `t ∈ {s}` iff `t = s`. -/
 theorem mem_single (s t : W A) : SetSemiring.Mem t (single s) ↔ t = s := Iff.rfl
@@ -229,8 +230,9 @@ theorem zero_ne_one : (0 : TD A) ≠ 1 := fun h => by
   exact SetSemiring.mem_zero _ this
 
 /-- A product of two words is empty iff both words are empty. -/
-theorem fm_mul_eq_one {u u' : FreeMonoid A} : u * u' = 1 ↔ u = 1 ∧ u' = 1 :=
-  List.append_eq_nil_iff
+theorem fm_mul_eq_one {u u' : FreeMonoid A} : u * u' = 1 ↔ u = 1 ∧ u' = 1 := by
+  simp only [FreeMonoid.ext_iff, FreeMonoid.toList_mul, FreeMonoid.toList_one,
+    List.append_eq_nil_iff]
 
 /-- A product of two strings over `Σ̈` is empty iff both strings are empty. -/
 theorem W.mul_eq_one {s t : W A} : s * t = 1 ↔ s = 1 ∧ t = 1 := by
@@ -315,11 +317,11 @@ theorem nul_mul (e f : TD A) : nul (e * f) = nul e * nul f := by
   · rw [ite_eq_right (by rw [nullable_mul]; tauto), ite_eq_right he, ite_eq_right hf, mul_zero]
 
 /-- The size `|s| = |π_l s| + |π_r s|` of a string over `Σ̈`. -/
-def size (s : W A) : ℕ := s.1.length + s.2.length
+def size (s : W A) : ℕ := s.1.toList.length + s.2.toList.length
 
 /-- Size is additive: `|s t| = |s| + |t|`. -/
 @[simp] theorem size_mul (s t : W A) : size (s * t) = size s + size t := by
-  simp only [size, Prod.fst_mul, Prod.snd_mul, FreeMonoid.length_mul]; omega
+  simp only [size, Prod.fst_mul, Prod.snd_mul, FreeMonoid.toList_mul, List.length_append]; omega
 
 /-- The empty string has size `0`. -/
 @[simp] theorem size_one : size (1 : W A) = 0 := rfl

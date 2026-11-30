@@ -274,11 +274,27 @@ def ModuleClass.inScope (mc : ModuleClass) (env : Environment) (onlyLocal : Bool
   | some idx => !onlyLocal && mc.library[idx.toNat]?.getD false
   | none => onlyLocal
 
+/-- `impl` is the code that Lean gives the constructor index `T.ctorIdx` of an inductive type `T`:
+`T.ctorIdx._impl`, which reads the tag of the constructor (`getObjTagNat`). Since Lean 4.36,
+`T.ctorIdx` has `@[implemented_by T.ctorIdx._impl]` when `T` has several constructors, and the
+`DecidableEq` instances derived for `T` use it. Its body, after the binders, is exactly
+`getObjTagNat T x` with `x` the last bound variable; the check on that shape keeps a user from
+attaching other code under that name. -/
+def isCtorIdxImpl (env : Environment) (c impl : Name) : Bool :=
+  (isCtorIdxCore? env c).isSome && impl == .str c "_impl" &&
+    match env.find? impl with
+    | some (.defnInfo d) =>
+      let body := lamBody d.value
+      body.isAppOfArity ``getObjTagNat 2 && body.appArg! == .bvar 0
+    | _ => false
+
 /-- The escape hatch on `c`, if any: a way for its compiled code to differ from its logical
-meaning, or for it to have no logical body. `sorryAx` counts, although it is in `Init`. -/
+meaning, or for it to have no logical body. `sorryAx` counts, although it is in `Init`. The code
+that Lean gives a constructor index does not count (`isCtorIdxImpl`). -/
 def escapeHatch (env : Environment) (c : Name) : Option String :=
   if c == ``sorryAx then some "is `sorry`"
-  else if (Compiler.getImplementedBy? env c).isSome then some "uses `implemented_by`"
+  else if let some impl := Compiler.getImplementedBy? env c then
+    if isCtorIdxImpl env c impl then none else some "uses `implemented_by`"
   else if isExtern env c then some "uses `extern`"
   else match env.find? c with
     | some (.opaqueInfo _) => some "is `opaque` or `partial`"

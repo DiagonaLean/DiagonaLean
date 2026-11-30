@@ -120,7 +120,13 @@ theorem length_wd_dstep (d : Data M) : (wd (dstep M d)).length ≤ (wd d).length
   · simp only [length_wd, dstep]
     rcases M.tr q h with ⟨⟨wr, _ | _ | _⟩, q'⟩
     · simp
-    · cases l <;> (simp; try omega)
-    · cases r <;> (simp; try omega)
+    · cases l
+      · simp
+      · simp
+        omega
+    · cases r
+      · simp
+      · simp
+        omega
 
 end DiagonaLean.KAComm.KleeneAlgebra.Enc

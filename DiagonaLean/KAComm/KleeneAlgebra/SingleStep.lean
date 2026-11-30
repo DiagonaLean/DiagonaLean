@@ -95,7 +95,7 @@ theorem exists_le_sigNe_of_not_prefix (s u : FreeMonoid A) (h₁ : ¬ s.toList <
   refine ⟨(FreeMonoid.ofList u₁, FreeMonoid.ofList s₁), fun Z => ?_⟩
   have hsplit : ((u, s) : W A) = (FreeMonoid.ofList s₀, FreeMonoid.ofList s₀) *
       (FreeMonoid.of b, FreeMonoid.of a) * (FreeMonoid.ofList u₁, FreeMonoid.ofList s₁) := by
-    refine Prod.ext ?_ ?_ <;> apply FreeMonoid.toList.injective <;>
+    refine Prod.ext ?_ ?_ <;> apply FreeMonoid.ext <;>
       simp [FreeMonoid.toList_mul, hs, hu]
   rw [R_mul_L, hsplit, ofPair_mul, ofPair_mul, mul_assoc, mul_assoc]
   refine mul_le_mul' (dg_le_sig_kstar _) (mul_le_mul' ?_ le_rfl)
@@ -131,7 +131,7 @@ theorem rel_resid_of_finiteStateLe {L : Set (FreeMonoid A)} (hpf : PrefixFree L)
     fun r Z hZ => mul_le_mul' (ofPair_le_sigAll_kstar r) hZ
   have single : ∀ s ∈ L, R s * e ≤ dg s * rtS (hfin {s}).toFinset + err ρ := by
     intro s hsL
-    set n := s.length
+    set n := s.toList.length
     obtain ⟨B, T, es, hB, hT, hes, heq⟩ := hexp ((k + 1) * (n + 1) + 1)
     have hTe : ∑ t ∈ T, ofPair t * es t ≤ e := by
       conv_rhs => rw [heq]
@@ -168,25 +168,24 @@ theorem rel_resid_of_finiteStateLe {L : Set (FreeMonoid A)} (hpf : PrefixFree L)
         exact (mul_le_mul' le_rfl hw).trans
           ((le_sum_of_mem (fun t => ofPair t * es t) htT).trans hTe)
       obtain ⟨hsize, hbound⟩ := hT t htT
-      have hlong : n < t.1.length := by
+      have hlong : n < t.1.toList.length := by
         by_contra hle
         push Not at hle
-        have h1 : (t.1.length + 1) * k ≤ (n + 1) * k := Nat.mul_le_mul_right _ (by omega)
+        have h1 : (t.1.toList.length + 1) * k ≤ (n + 1) * k := Nat.mul_le_mul_right _ (by omega)
         have h2 : (k + 1) * (n + 1) = (n + 1) * k + n + 1 := by ring
         unfold size at hsize
         omega
       have hwL := hl _ htw
       have d₂ : ¬ t.1.toList <+: s.toList := fun h => by
         have := h.length_le
-        have e1 : t.1.toList.length = t.1.length := rfl
         have e2 : s.toList.length = n := rfl
         omega
       have d₁ : ¬ s.toList <+: t.1.toList := fun h => by
         have hpre : s.toList <+: (t * w).1.toList := by
           simp only [Prod.fst_mul, FreeMonoid.toList_mul]; exact h.trans (List.prefix_append _ _)
         have heq' := hpf s hsL _ hwL hpre
-        have : (t * w).1.length = s.length := by rw [heq']
-        simp only [Prod.fst_mul, FreeMonoid.length_mul] at this
+        have : (t * w).1.toList.length = s.toList.length := by rw [heq']
+        simp only [Prod.fst_mul, FreeMonoid.toList_mul, List.length_append] at this
         omega
       obtain ⟨r, hr'⟩ := exists_le_sigNe_of_not_prefix s t.1 d₁ d₂
       rw [ofPair, mul_assoc, ← mul_assoc (R s)]
