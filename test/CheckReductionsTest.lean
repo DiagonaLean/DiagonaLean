@@ -157,6 +157,20 @@ partial def spin (n : ℕ) : ℕ := spin (n + 1)
 def bad15 : (fun n : ℕ => Even n) ⪯_s fun n : ℕ => Even n :=
   ⟨fun n => if spin n = 0 then n else n, fun _ => by simp⟩
 
+/-- Two shades. Lean gives `Shade.ctorIdx` the code `Shade.ctorIdx._impl`. -/
+inductive Shade where
+  | light
+  | dark
+
+/-- Code that claims every shade is the first. -/
+def shadeIdxStub (_ : Shade) : ℕ := 0
+
+attribute [implemented_by shadeIdxStub] Shade.ctorIdx
+
+/-- A reduction that depends on `Shade.ctorIdx` with other code than Lean's. -/
+def bad55 : (fun s : Shade => s.ctorIdx = 0) ⪯_s fun b : Bool => b = true :=
+  ⟨fun s => decide (s.ctorIdx = 0), fun _ => by simp⟩
+
 /-- warning: declaration uses `sorry` -/
 #guard_msgs in
 /-- A reduction whose function is `sorry`: it compiles, and `sorryAx` is in `Init`. -/
@@ -376,6 +390,17 @@ theorem good8 (r : HaltProblem ⪯_s HaltProblem) : HaltProblem ⪯_s[r.f] HaltP
 
 /-- A hypothesis that produces reductions. -/
 theorem good9 (_ : ℕ → SynthHaltReduction HaltProblem) : True := trivial
+
+/-- Two colours, with a derived `DecidableEq`, which compares constructor indices. -/
+inductive Colour where
+  | red
+  | green
+  deriving DecidableEq
+
+/-- A reduction through the derived `DecidableEq`: the code Lean gives `Colour.ctorIdx` is
+allowed. -/
+def good10 : (fun c : Colour => c = .red) ⪯_s fun b : Bool => b = true :=
+  ⟨fun c => decide (c = .red), fun _ => by simp⟩
 
 /-- A claim that a *computable* reduction exists (`⪯[f]`) has content, unlike `∃ f, p ⪯_s[f] q`:
 it is Mathlib's `ManyOneReducible`, so it may be stated. -/
@@ -600,6 +625,8 @@ error: `bad4` builds a reduction but is marked `noncomputable`; build its functi
 error: `bad5` states a proposition that a reduction exists; state the result as a definition whose value is the reduction
 ---
 error: `bad54` builds a reduction but is marked `noncomputable`; build its function from compiled definitions, or, for a result proved classically, prove `Computable` of it and state a proved reduction (`⪯`, `HaltReduction`) instead
+---
+error: `bad55` builds a reduction that depends on `Shade.ctorIdx`, which uses `implemented_by`, via bad55 → Shade.ctorIdx; remove the escape hatch from that dependency, or state a proved reduction (`⪯`), which needs none
 ---
 error: `bad6` states a proposition that a reduction exists; state the result as a definition whose value is the reduction
 ---

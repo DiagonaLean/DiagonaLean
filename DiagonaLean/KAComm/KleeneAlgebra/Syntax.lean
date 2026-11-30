@@ -252,7 +252,7 @@ theorem wmap_injective {g : A → B} (hg : Function.Injective g) :
   have h : Function.Injective (FreeMonoid.map g) := fun u v huv => by
     have := congrArg FreeMonoid.toList huv
     simp only [FreeMonoid.toList_map] at this
-    exact FreeMonoid.toList.injective ((List.map_injective_iff.2 hg) this)
+    exact FreeMonoid.ext ((List.map_injective_iff.2 hg) this)
   exact Prod.map_injective.2 ⟨h, h⟩
 
 /-- The language of a renamed expression is the image of the language. -/

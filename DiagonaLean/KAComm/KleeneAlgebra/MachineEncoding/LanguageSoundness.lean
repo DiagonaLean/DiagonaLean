@@ -65,7 +65,7 @@ theorem mem_crun (x : W (Letter Sym M.State)) (hx : SetSemiring.Mem x (pl (crun 
   refine ⟨a, q, h, b, ?_⟩
   simp only [Prod.mk_mul_mk, mul_one]
   congr 1
-  apply FreeMonoid.toList.injective
+  apply FreeMonoid.ext
   simp [w, FreeMonoid.toList_mul, FreeMonoid.toList_of]
 
 /-- Every string of `crun M + R t` has empty left component. -/
@@ -82,7 +82,7 @@ theorem not_mem_crun (d : Data M) (hd : ¬ d.Running) :
   intro hx
   obtain ⟨a, q, h, b, he⟩ := mem_crun _ hx
   have h2 := congrArg FreeMonoid.toList (congrArg Prod.snd he)
-  simp only [wdF, wd, w, FreeMonoid.toList_ofList, List.cons.injEq, true_and] at h2
+  simp only [wdF, wd, FreeMonoid.toList_ofList, List.cons.injEq, true_and] at h2
   obtain ⟨-, hq, -⟩ := cells_append_head_inj h2
   exact hd (by simp [Data.Running, hq])
 

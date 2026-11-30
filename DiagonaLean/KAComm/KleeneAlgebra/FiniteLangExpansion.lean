@@ -118,7 +118,7 @@ theorem eq_sum_of_guarded_of_finite_lang (r : RExp (A ⊕ A)) (hg : guarded r = 
     obtain ⟨b, hb⟩ := Set.nonempty_iff_ne_empty.2 hf
     have hmem : ∀ x y, x ∈ lng (mk e : TD A) → y ∈ lng (mk f : TD A) →
         x * y ∈ lng (mk (mul e f) : TD A) := fun x y hx hy => by
-      change SetSemiring.Mem _ _
+      change SetSemiring.Mem _ (pl _)
       rw [mk_mul, pl_mul, SetSemiring.mem_mul]; exact ⟨x, hx, y, hy, rfl⟩
     have hfe : (lng (mk e : TD A)).Finite :=
       (hfin.preimage (mul_left_injective b).injOn).subset fun x hx => hmem x b hx hb

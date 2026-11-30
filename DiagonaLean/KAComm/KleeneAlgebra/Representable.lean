@@ -84,7 +84,7 @@ theorem dgS_mul_kstar_le (Λ : Finset (FreeMonoid A)) : dgS Λ * sig∗ ≤ (sig
 variable [DecidableEq A]
 
 /-- Equality of words is decidable when equality of letters is. -/
-instance : DecidableEq (FreeMonoid A) := inferInstanceAs (DecidableEq (List A))
+instance : DecidableEq (FreeMonoid A) := fun _ _ => decidable_of_iff _ FreeMonoid.ext_iff.symm
 
 /-- `Σ^≠ = Σ_{x ≠ y} x_l y_r`. -/
 def sigNe : TD A := ∑ a, ∑ b ∈ Finset.univ.filter (· ≠ a), of (Sum.inl a) * of (Sum.inr b)
