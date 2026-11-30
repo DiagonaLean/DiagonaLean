@@ -14,7 +14,8 @@ A weakly universal machine `U` halts on `instanceEncoding M w` exactly when `M` 
 (`halt_iff_weakutmhalt`), and the same holds for a universal machine (`halt_iff_utmhalt`). A
 machine deciding the halting problem of a weakly universal machine decides the general halting
 problem (`isHaltDecider_of_isHaltDeciderFor`). These are equivalences of propositions; no
-many-one reduction is built, since no universal machine is constructed.
+many-one reduction is built, since the weakly universal machine of `exists_isWeaklyUniversal` is
+obtained classically.
 -/
 
 namespace DiagonaLean.UTMHalt.Reduction

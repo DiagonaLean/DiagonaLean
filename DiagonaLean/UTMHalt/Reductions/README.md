@@ -18,4 +18,4 @@ If a machine `D` satisfies `IsHaltDeciderFor U D` for a weakly universal `U`, th
 | `isHaltDecider_of_isHaltDeciderFor` | a machine with `IsHaltDeciderFor U D` is a decider for `HaltProblem` |
 
 ### Undecidability
-`Undecidable.lean` collects `not_exists_haltDeciderFor_of_isWeaklyUniversal`: for a weakly universal machine `U`, no machine `D` satisfies `IsHaltDeciderFor U D`. Its proof applies `isHaltDecider_of_isHaltDeciderFor` and contradicts `halt_undecidable`. No universal machine is constructed, so this is a statement about machines, not a many-one reduction to `UTMHaltProblem`.
+`Undecidable.lean` collects `not_exists_haltDeciderFor_of_isWeaklyUniversal`: for a weakly universal machine `U`, no machine `D` satisfies `IsHaltDeciderFor U D`. Its proof applies `isHaltDecider_of_isHaltDeciderFor` and contradicts `halt_undecidable`. `exists_not_exists_haltDeciderFor` applies it to the weakly universal machine of `exists_isWeaklyUniversal`. That machine is obtained classically, so this is a statement about machines, not a many-one reduction to `UTMHaltProblem`.

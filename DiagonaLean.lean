@@ -14,6 +14,7 @@ public import DiagonaLean.Halt.Inseparable
 public import DiagonaLean.UTMHalt.Basic
 public import DiagonaLean.UTMHalt.UniversalTuringMachine.Basic
 public import DiagonaLean.UTMHalt.UniversalTuringMachine.Translation
+public import DiagonaLean.UTMHalt.UniversalTuringMachine.Existence
 public import DiagonaLean.UTMHalt.Reductions.Halt_to_UTMHalt
 public import DiagonaLean.UTMHalt.Undecidable
 

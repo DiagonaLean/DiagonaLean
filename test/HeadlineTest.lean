@@ -880,3 +880,14 @@ example :
       DiagonaLean.UTMHalt.UniversalTuringMachine.IsWeaklyUniversal U →
         ¬ ∃ D : Cslib.Turing.SingleTapeTM Bool, DiagonaLean.UTMHalt.IsHaltDeciderFor U D :=
   @DiagonaLean.UTMHalt.Reduction.not_exists_haltDeciderFor_of_isWeaklyUniversal
+
+example :
+    ∃ U : Cslib.Turing.SingleTapeTM Bool,
+      DiagonaLean.UTMHalt.UniversalTuringMachine.IsWeaklyUniversal U :=
+  DiagonaLean.UTMHalt.UniversalTuringMachine.exists_isWeaklyUniversal
+
+example :
+    ∃ U : Cslib.Turing.SingleTapeTM Bool,
+      DiagonaLean.UTMHalt.UniversalTuringMachine.IsWeaklyUniversal U ∧
+        ¬ ∃ D : Cslib.Turing.SingleTapeTM Bool, DiagonaLean.UTMHalt.IsHaltDeciderFor U D :=
+  DiagonaLean.UTMHalt.Reduction.exists_not_exists_haltDeciderFor
