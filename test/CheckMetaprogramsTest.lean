@@ -56,6 +56,56 @@ T.lean:5: `evalConst` runs code at elaboration time -/
 #eval report "def a := Lean.addDecl\ndef b := IR.declMapExt.addEntry\ndef c := «addDecl»\n\
   def d := x.addDecl'\ndef e := evalConst"
 
+-- The functions that add declarations, apply attributes or run code, found in the review of
+-- 2026-11-30, and the prefixes `addDecl`, `compileDecl`, `evalConst` and `evalExpr`.
+/-- info:
+T.lean:1: `mkAuxTheorem` adds a declaration from a metaprogram
+T.lean:2: `mkAuxDefinition` adds a declaration from a metaprogram
+T.lean:3: `addDecls` adds a declaration from a metaprogram
+T.lean:4: `addDeclCore` adds a declaration from a metaprogram
+T.lean:5: `applyAttributes` changes the environment from a metaprogram
+T.lean:6: `setParam` changes the environment from a metaprogram
+T.lean:7: `evalTerm` runs code at elaboration time
+T.lean:8: `evalExprCore` runs code at elaboration time
+T.lean:9: `compileDeclsNew` adds a declaration from a metaprogram -/
+#guard_msgs in
+#eval report "def a := Lean.Meta.mkAuxTheorem
+def b := mkAuxDefinition
+def c := addDecls
+  def d := Lean.addDeclCore
+def e := Term.applyAttributes
+def f := ParametricAttribute.setParam
+  def g := Term.evalTerm
+def h := evalExprCore
+def i := compileDeclsNew"
+
+-- `eval` and `compile` alone are not forbidden prefixes: `Code.eval` and `compiled` are names.
+/-- info: clean -/
+#guard_msgs in
+#eval report "def a := Code.eval
+def compiled := 1
+def b := evalTactic"
+
+/-! ### Name literals are read as the names they denote
+
+Found in the review of 2026-11-30: an `elab` tactic could switch off the kernel with a name literal,
+``withOptions (·.setBool `debug.skipKernelTC true) …``, which was not reported. -/
+
+/-- info:
+T.lean:1: `debug.` sets a debug option, such as `debug.skipKernelTC`
+T.lean:2: `addDecl` adds a declaration from a metaprogram
+T.lean:3: `modifyEnv` changes the environment from a metaprogram -/
+#guard_msgs in
+#eval report "def o (x : Lean.Options) := x.setBool `debug.skipKernelTC true
+  def n := `Lean.addDecl
+def m := ``modifyEnv"
+
+-- A name literal that breaks no rule is clean.
+/-- info: clean -/
+#guard_msgs in
+#eval report "def n := `Nat.succ
+def d := `debug"
+
 -- A longer identifier, or one that runs into a non-ASCII letter, is a different name.
 /-- info: clean -/
 #guard_msgs in
@@ -91,7 +141,7 @@ T.lean:2: `: command` defines a command, which can change the environment -/
 #guard_msgs in
 #eval report "elab \"foo\" : command => pure ()\nelab \"bar\" :\n  command => pure ()"
 
--- A new tactic is not a command.
+-- A new tactic is not a command, and a tactic macro is not an elaborator.
 /-- info: clean -/
 #guard_msgs in
 #eval report "macro \"foo\" : tactic => `(tactic| rfl)"
@@ -164,6 +214,56 @@ DiagonaLean/Foundations/Computability/DerivePrimrec.lean:3: `: command` defines 
 #guard_msgs in
 #eval report "elab (name := derivePrimrec) \"a\" : command => pure ()"
 
+/-! ### Tactic elaborators are allowed per syntax kind
+
+Found in the review of 2026-11-30: `elab`, `elab_rules` and `@[tactic]` were accepted in any file,
+although a tactic elaborator runs arbitrary code. -/
+
+-- Outside the allowlist, each kind of tactic elaborator is reported: a named and an unnamed
+-- `elab`, `elab_rules : tactic`, `elab_rules` with tactic patterns and no category, and
+-- `@[tactic k]`, also through the `attribute` command.
+/-- info:
+T.lean:1: `elab foo` defines a tactic elaborator, which runs arbitrary code; review it, name it, and list its syntax kind in `tacticAllowances`
+T.lean:2: `elab` defines a tactic elaborator, which runs arbitrary code; review it, name it, and list its syntax kind in `tacticAllowances`
+T.lean:3: `elab_rules tacticRfl` defines a tactic elaborator, which runs arbitrary code; review it, name it, and list its syntax kind in `tacticAllowances`
+T.lean:4: `elab_rules tacticTrivial` defines a tactic elaborator, which runs arbitrary code; review it, name it, and list its syntax kind in `tacticAllowances`
+T.lean:5: `@[tactic] skip` defines a tactic elaborator, which runs arbitrary code; review it, name it, and list its syntax kind in `tacticAllowances`
+T.lean:6: `@[tactic] done` defines a tactic elaborator, which runs arbitrary code; review it, name it, and list its syntax kind in `tacticAllowances` -/
+#guard_msgs in
+#eval report "elab (name := foo) \"foo\" : tactic => pure ()
+elab \"bar\" : tactic => pure ()
+  elab_rules : tactic | `(tactic| rfl) => pure ()
+elab_rules | `(tactic| trivial) => pure ()
+  @[tactic Lean.Parser.Tactic.skip] def s : Lean.Elab.Tactic.Tactic := fun _ => pure ()
+  attribute [tactic Lean.Parser.Tactic.done] s"
+
+-- The allowed kinds of an allowlisted file are clean, each pattern of a rules command included.
+/-- info: clean -/
+#guard_msgs in
+#eval report "elab (name := tacticUpgrade_) \"upgrade \" s:term:max : tactic => pure ()"
+  (rel := "DiagonaLean/Foundations/Computability/Upgrade.lean")
+
+/-- info: clean -/
+#guard_msgs in
+#eval report "open DiagonaLean.Synthetic.Notation
+elab_rules : tactic
+  | `(tactic| undec from $h) => pure ()
+  | `(tactic| undec from $h via?) => pure ()"
+  (rel := "DiagonaLean/Synthetic/Tactics/UndecFrom.lean")
+
+-- A second elaborator for an allowed kind, an unnamed `elab` and a new kind are reported in an
+-- allowlisted file.
+/-- info:
+DiagonaLean/Foundations/Computability/Upgrade.lean:2: `elab tacticUpgrade_` defines a tactic elaborator, which runs arbitrary code; review it, name it, and list its syntax kind in `tacticAllowances`
+DiagonaLean/Foundations/Computability/Upgrade.lean:3: `elab` defines a tactic elaborator, which runs arbitrary code; review it, name it, and list its syntax kind in `tacticAllowances`
+DiagonaLean/Foundations/Computability/Upgrade.lean:4: `elab_rules tacticRfl` defines a tactic elaborator, which runs arbitrary code; review it, name it, and list its syntax kind in `tacticAllowances` -/
+#guard_msgs in
+#eval report "elab (name := tacticUpgrade_) \"upgrade \" s:term:max : tactic => pure ()
+  elab (name := tacticUpgrade_) \"upgrade2 \" : tactic => pure ()
+  elab \"upgrade3 \" : tactic => pure ()
+elab_rules : tactic | `(tactic| rfl) => pure ()"
+  (rel := "DiagonaLean/Foundations/Computability/Upgrade.lean")
+
 /-! ### Rules for existing command or term syntax (the `expander` rule)
 
 A `macro_rules` on `#check_reductions local` silenced the check, and one on `¬` made a theorem
@@ -213,6 +313,13 @@ T.lean:2: `priority` changes what existing command or term syntax means, which c
 #guard_msgs in
 #eval report "macro (priority := high) \"¬\" p:term:40 : term => `(True ∨ $p)\n\
   notation (priority := high) \"¬\" p:40 => True ∨ p"
+
+-- The category is read from the command's own position, not from a `:` in its body (review of
+-- 2026-11-30: `abbrev tactic := Prop` used in the body made a term macro count as a tactic).
+/-- info: T.lean:2: `priority` changes what existing command or term syntax means, which can silence a check or change what a statement says; only tactic syntax may get new rules or a priority -/
+#guard_msgs in
+#eval report "abbrev tactic := Prop
+  macro (priority := high) \"¬\" p:term:40 : term => `((True ∨ $p : tactic))"
 
 -- Rules and priorities on tactic syntax, and new term syntax without a priority, are allowed.
 /-- info: clean -/

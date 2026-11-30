@@ -10,6 +10,11 @@ test                      lake test
 reductions                lake env lean scripts/CheckReductions.lean
 # The declarations tagged for `undec from` are well formed.
 undec-tags                lake env lean scripts/CheckUndecTags.lean
+# Every declaration of the library replays through Lean's kernel (`leanchecker`, formerly
+# `lean4checker`), so none was added without it.
+kernel                    lake env lean --run scripts/CheckKernel.lean
+# The kernel check rejects a theorem that the kernel never checked.
+kernel-fixture            scripts/check-kernel-fixture.sh
 # Every declaration uses only the standard axioms.
 axioms                    lake env lean --run scripts/CheckAxioms.lean
 # No metaprogram changes the environment.

@@ -35,7 +35,8 @@ untrusted definition, other than a reduction itself, whose body mentions a carri
    use, depend on no axiom beyond `propext`, `Classical.choice` and `Quot.sound`: not `sorry`, not
    an `axiom` of the library, and not `native_decide`, whose proofs trust compiled code that an
    escape hatch can make lie. Likewise every `@[csimp]` lemma, since it replaces the compiled code
-   of a definition and a false one makes a classical definition compile.
+   of a definition and a false one makes a classical definition compile; and the code that a
+   `@[csimp]` lemma puts in place of a definition is free of escape hatches too.
 2. **Reductions are not wrapped.** A definition returns a reduction only as its result, never
    inside another type such as an `Equiv` or a pair, and no constructor of a structure, inductive
    type or inductive proposition takes one. Otherwise a reduction could be passed around inside a
@@ -81,7 +82,10 @@ untrusted definition, other than a reduction itself, whose body mentions a carri
    `macro "¬" p:term:36 "∧" q:term:35 : term => `(True ∨ ($p ∧ $q))` makes every `¬ A ∧ B` state
    `True ∨ (A ∧ B)`. So each `term` or `command` syntax of the library starts with a token that no
    other parser of its category starts with (read from its `ParserDescr`; for trailing syntax, the
-   token after the left-hand side), unless it is listed in `syntaxOverlapAllowances`. Rules on
+   token after the left-hand side), unless it is listed in `syntaxOverlapAllowances`. Every token
+   it can start with counts, both branches of `<|>` and the token after an optional part
+   included. Syntax of these categories whose tokens cannot be read, such as a `Parser` declared
+   with `@[term_parser]` instead of a `ParserDescr`, is reported. Rules on
    existing syntax (`macro_rules`, a priority) are rejected by `MetaprogramCheck`, which reads the
    sources; this rule reads the parser tables, which the sources do not show.
 
@@ -100,10 +104,17 @@ body, and `opaque`, `partial` and `unsafe` definitions have no logical body to c
 definition with `@[implemented_by stub]` and a classical body, such as `decide (HaltProblem x)`,
 gives every definition that calls it compiled code, while logically they decide the halting problem.
 Rule 1 therefore walks the dependencies of each reduction: every constant used by a definition's
-body, transitively. The walk does not enter theorems, since proofs are erased before compilation,
-and stops at constants from the trusted packages (`trustedPrefixes`), whose escape hatches are
-taken on trust. The one exception is `sorryAx`: a definition that uses `sorry` compiles, so the walk
-reports it although it comes from `Init`.
+body outside the types of its binders, transitively, and from each constant to the definition that
+a `@[csimp]` lemma runs in its place, also when the constant is trusted. A `@[csimp]` lemma with an
+honest proof can still replace a definition by code with an escape hatch, as
+`@[csimp] theorem : @Nat.bodd = @boddLogical := rfl` with `@[implemented_by stub] def boddLogical`
+does. The walk does not enter theorems, since proofs are erased before compilation, nor
+definitions whose values are types or propositions, such as a problem `DecisionProblem`, which the
+compiler erases too (`isErased`). It does not enter the bodies of constants from the trusted
+packages (`trustedPrefixes`), whose escape hatches are taken on trust. The one exception is
+`sorryAx`: a definition that uses `sorry` compiles, so the walk reports it although it comes from
+`Init`. A `noncomputable` definition counts as an escape hatch: a definition that reaches it
+compiles only because some code was replaced along the way.
 
 Declarations that Lean generates are not checked; they are recognised by their kind and shape, not
 their name alone, since a user can write `def foo_sunfold`, `theorem foo._bar` or
@@ -116,10 +127,11 @@ reduction with `addDecl`, which the kernel accepts, and then copy the compiled c
 stub into the compiler's tables: the result is safe, not `noncomputable`, and has code, so it passes
 the check, and rechecking the library with the kernel, as `lean4checker` does, accepts it too. A
 metaprogram can also add a declaration without the kernel (`debug.skipKernelTC`), such as a "proof"
-of `False` that uses no axiom, which neither this check nor `#print axioms` can see. So
+of `False` that uses no axiom, which neither this check nor `#print axioms` can see; CI replays the
+library through the kernel (`scripts/CheckKernel.lean`), which catches that one. So
 `scripts/CheckMetaprograms.lean`, run by CI, rejects the commands and functions that change the
 environment (`run_cmd`, `#eval`, `addDecl`, `modifyEnv`, …) in the library's sources outside an
-allowlist; the tactics that the library defines with `elab` are reviewed by hand.
+allowlist; the tactic elaborators of the library, which it lists, are reviewed by hand.
 
 Passing these checks shows that every reduction runs as a Lean program. It does not show that a
 Turing machine computes it on encoded inputs; that is the `ComputesReduction` hypothesis of
@@ -291,13 +303,17 @@ def isCtorIdxImpl (env : Environment) (c impl : Name) : Bool :=
     | _ => false
 
 /-- The escape hatch on `c`, if any: a way for its compiled code to differ from its logical
-meaning, or for it to have no logical body. `sorryAx` counts, although it is in `Init`. The code
-that Lean gives a constructor index does not count (`isCtorIdxImpl`). -/
+meaning, or for it to have no logical body or no code. `sorryAx` counts, although it is in `Init`.
+The code that Lean gives a constructor index does not count (`isCtorIdxImpl`). A `noncomputable`
+definition counts: a definition that uses it compiles only if a `@[csimp]` lemma or an
+`implemented_by` replaces the code somewhere along the way, so the walk reports it as well as the
+replacement. -/
 def escapeHatch (env : Environment) (c : Name) : Option String :=
   if c == ``sorryAx then some "is `sorry`"
   else if let some impl := Compiler.getImplementedBy? env c then
     if isCtorIdxImpl env c impl then none else some "uses `implemented_by`"
   else if isExtern env c then some "uses `extern`"
+  else if isNoncomputable env c then some "is marked `noncomputable`"
   else match env.find? c with
     | some (.opaqueInfo _) => some "is `opaque` or `partial`"
     | some (.defnInfo d) => if d.safety != .safe then some "is `unsafe` or `partial`" else none
@@ -324,17 +340,61 @@ def compiledViolation (mc : ModuleClass) (env : Environment) (c : Name) : Option
   (programViolationIn mc env c).orElse fun _ =>
     if (IR.findEnvDecl env c).isNone then some "has no compiled code" else none
 
-/-- The untrusted definitions that reach an untrusted escape hatch through the bodies of untrusted
-definitions: every `root` for which `hatchInDeps` can succeed. Computed once, by searching backwards
-from the escape hatches, so that `hatchInDeps` walks only from these. -/
+/-- The definition whose compiled code replaces that of `c` through a `@[csimp]` lemma, if any.
+The compiler runs this definition wherever `c` is used, so the walks of rule 1 follow the edge from
+`c` to it, also when `c` is trusted. -/
+def csimpTarget? (env : Environment) (c : Name) : Option Name :=
+  ((Compiler.CSimp.ext.getState env).map.find? c).map (·.toDeclName)
+
+/-- The definition `d` is erased by the compiler wherever it is used: its type, after its
+parameters, is a sort, so its values are types or propositions, such as a problem
+`DecisionProblem : Inst → Prop`. Its body carries no code, so the walks of rule 1 neither enter it
+nor report it: a predicate may be stated with classical or `noncomputable` notions. -/
+def isErased (d : DefinitionVal) : Bool :=
+  (conclusion d.type).isSort
+
+/-- `e` with the types of its `λ` and `let` binders, and its `∀` types, replaced by `Prop`. The
+compiler erases them, so their constants are not part of the code of `e`. -/
+partial def eraseBinderTypes (e : Expr) : Expr :=
+  e.replace fun t => match t with
+    | .lam n _ b bi => some (.lam n (.sort .zero) (eraseBinderTypes b) bi)
+    | .letE n _ v b nd => some (.letE n (.sort .zero) (eraseBinderTypes v) (eraseBinderTypes b) nd)
+    | .forallE .. => some (.sort .zero)
+    | _ => none
+
+/-- The constants of the body of a definition that its code can use: those outside the types of
+binders (`eraseBinderTypes`). A hypothesis `hF : pl a = pl b → …` of a reduction mentions `pl`,
+which is not part of the code. -/
+def codeConstants (e : Expr) : Array Name :=
+  (eraseBinderTypes e).getUsedConstants
+
+/-- The constants that a walk of rule 1 follows from `c`: the replacement of `c` by a `@[csimp]`
+lemma (`csimpTarget?`), and, unless `c` is trusted (`sorryAx` excepted), the constants used by its
+body, outside the types of its binders (`codeConstants`), if it is a definition that is not erased
+(`isErased`). -/
+def walkEdges (mc : ModuleClass) (env : Environment) (c : Name) : Array Name :=
+  let csimp := (csimpTarget? env c).toArray
+  if mc.isTrusted env c && c != ``sorryAx then csimp
+  else match env.find? c with
+    | some (.defnInfo d) => if isErased d then csimp else csimp ++ codeConstants d.value
+    | _ => csimp
+
+/-- The definitions that reach an untrusted escape hatch through the bodies of untrusted
+definitions and the replacements of `@[csimp]` lemmas: every `root` for which `hatchInDeps` can
+succeed. Computed once, by searching backwards from the escape hatches, so that `hatchInDeps` walks
+only from these. -/
 def taintedConstants (mc : ModuleClass) (env : Environment) : NameSet := Id.run do
   let mut users : NameMap (Array Name) := {}
   let mut todo : Array Name := #[``sorryAx]
+  for (_, e) in (Compiler.CSimp.ext.getState env).map.toList do
+    users := users.insert e.toDeclName ((users.getD e.toDeclName #[]).push e.fromDeclName)
   for (n, ci) in env.constants.toList do
     if mc.isTrusted env n then continue
+    if let .defnInfo d := ci then
+      if isErased d then continue
     if (escapeHatch env n).isSome then todo := todo.push n
     let .defnInfo d := ci | continue
-    for u in d.value.getUsedConstants do
+    for u in codeConstants d.value do
       users := users.insert u ((users.getD u #[]).push n)
   let mut tainted : NameSet := {}
   while h : todo.size > 0 do
@@ -348,7 +408,8 @@ def taintedConstants (mc : ModuleClass) (env : Environment) : NameSet := Id.run 
 
 /-- The first escape hatch among the dependencies of `root`, other than `root` itself, with the
 chain of definitions from `root` that reaches it. Follows the constants used by each definition's
-body; does not enter theorems, and stops at trusted constants other than `sorryAx`. `tainted` is
+body and the replacement of each constant by a `@[csimp]` lemma (`walkEdges`); does not enter
+theorems, and does not enter the bodies of trusted constants other than `sorryAx`. `tainted` is
 `taintedConstants env`. -/
 def hatchInDeps (mc : ModuleClass) (env : Environment) (tainted : NameSet) (root : Name) :
     Option (List Name × String) := Id.run do
@@ -359,8 +420,10 @@ def hatchInDeps (mc : ModuleClass) (env : Environment) (tainted : NameSet) (root
   while h : todo.size > 0 do
     let c := todo.back
     todo := todo.pop
-    if mc.isTrusted env c && c != ``sorryAx then continue
-    if c != root then
+    let erased := match env.find? c with
+      | some (.defnInfo d) => isErased d
+      | _ => false
+    if c != root && !erased && !(mc.isTrusted env c && c != ``sorryAx) then
       if let some why := escapeHatch env c then
         let mut path := [c]
         let mut cur := c
@@ -368,8 +431,7 @@ def hatchInDeps (mc : ModuleClass) (env : Environment) (tainted : NameSet) (root
           path := p :: path
           cur := p
         return some (path, why)
-    let some (.defnInfo d) := env.find? c | continue
-    for n in d.value.getUsedConstants do
+    for n in walkEdges mc env c do
       if !seen.contains n then
         seen := seen.insert n
         parent := parent.insert n c
@@ -639,21 +701,59 @@ def reductionCarriers (mc : ModuleClass) : MetaM NameSet := do
         todo := todo.push n
   return carriers
 
-/-- The first token of the syntax declared by a `ParserDescr` value, read from the expression of
-the declaration (`syntax`, `notation`, `macro` and `elab` declare a constant of type `ParserDescr`
-or `TrailingParserDescr`): the first symbol after the node, and for trailing syntax after the
-left-hand side. `none` if the syntax does not start with a symbol, or if the value is not a
-`ParserDescr` term. -/
-partial def firstSymbol (e : Expr) : Option String :=
+/-- The `ParserDescr.const` parsers that consume no input: spacing hints for the pretty printer
+and checks of the column. -/
+def emptyParsers : List Name :=
+  [`ppSpace, `ppHardSpace, `ppLine, `ppHardLineUnlessUngrouped, `ppDedentIfGrouped, `colGt,
+    `colGe, `colEq]
+
+/-- The `ParserDescr.unary` combinators that may match no input, as `optional p` and `many p` do. -/
+def optionalCombinators : List Name := [`optional, `many]
+
+/-- The tokens that can start the syntax described by the `ParserDescr` expression `e`, with
+whether it can also match no input. `syntax`, `notation`, `macro` and `elab` declare a constant of
+type `ParserDescr` or `TrailingParserDescr`; for trailing syntax, the expression starts after the
+left-hand side. Both branches of `<|>` count, and the parser after an optional one, so
+`("a" <|> "b") term` starts with `a` or `b` and `"a"? "b"` with `a` or `b`. A constant whose value
+is a `ParserDescr`, as from a `syntax` abbreviation, is unfolded. `none` if the syntax can start
+with something other than a symbol, such as an identifier or a term, or if `e` is not a
+`ParserDescr` term of this form. -/
+partial def leadingSymbols (env : Environment) (e : Expr) : Option (List String × Bool) :=
   let e := e.consumeMData
   match e.getAppFn.constName?, e.getAppArgs with
-  | some ``ParserDescr.symbol, #[.lit (.strVal s)] => some s.trimAscii.toString
-  | some ``ParserDescr.nonReservedSymbol, #[.lit (.strVal s), _] => some s.trimAscii.toString
-  | some ``ParserDescr.unicodeSymbol, #[.lit (.strVal s), _, _] => some s.trimAscii.toString
-  | some ``ParserDescr.node, #[_, _, p] => firstSymbol p
-  | some ``ParserDescr.trailingNode, #[_, _, _, p] => firstSymbol p
-  | some ``ParserDescr.binary, #[_, p, _] => firstSymbol p
-  | some ``ParserDescr.unary, #[_, p] => firstSymbol p
+  | some ``ParserDescr.symbol, #[.lit (.strVal s)] => some ([s.trimAscii.toString], false)
+  | some ``ParserDescr.nonReservedSymbol, #[.lit (.strVal s), _] =>
+    some ([s.trimAscii.toString], false)
+  | some ``ParserDescr.unicodeSymbol, #[.lit (.strVal s), .lit (.strVal a), _] =>
+    some ([s.trimAscii.toString, a.trimAscii.toString], false)
+  | some ``ParserDescr.node, #[_, _, p] => leadingSymbols env p
+  | some ``ParserDescr.trailingNode, #[_, _, _, p] => leadingSymbols env p
+  | some ``ParserDescr.nodeWithAntiquot, #[_, _, p] => leadingSymbols env p
+  | some ``ParserDescr.unary, #[n, p] =>
+    if optionalCombinators.any (n.name? == some ·) then
+      (leadingSymbols env p).map fun (ts, _) => (ts, true)
+    else leadingSymbols env p
+  | some ``ParserDescr.binary, #[n, p, q] => do
+    let (ts, emptyP) ← leadingSymbols env p
+    match n.name? with
+    | some `andthen =>
+      if emptyP then
+        let (us, emptyQ) ← leadingSymbols env q
+        pure (ts ++ us, emptyQ)
+      else pure (ts, false)
+    | some `orelse =>
+      let (us, emptyQ) ← leadingSymbols env q
+      pure (ts ++ us, emptyP || emptyQ)
+    | _ => none
+  | some ``ParserDescr.sepBy, #[p, _, _, _] => (leadingSymbols env p).map fun (ts, _) => (ts, true)
+  | some ``ParserDescr.sepBy1, #[p, _, _, _] => leadingSymbols env p
+  | some ``ParserDescr.const, #[n] =>
+    if emptyParsers.any (n.name? == some ·) then some ([], true) else none
+  | some c, #[] =>
+    match env.find? c with
+    | some (.defnInfo d) =>
+      if d.type.isConstOf ``ParserDescr then leadingSymbols env d.value else none
+    | _ => none
   | _, _ => none
 
 /-- The syntax categories whose overlapping syntax rule 5 rejects: those of statements and
@@ -663,12 +763,13 @@ def overlapCategories : List Name := [`term, `command]
 /-- The syntax kinds that may share their first token with other syntax, after review. -/
 def syntaxOverlapAllowances : List Name := []
 
-/-- Rule 5: each syntax kind in scope in a category of `overlapCategories` starts with a token
-that no other parser of the category starts with. Lean resolves overlapping syntax by the longest
-parse and reports only a tie, so new syntax that shares a first token and parses further takes
-over silently: `macro "¬" p:term:36 "∧" q:term:35 : term => `(True ∨ ($p ∧ $q))` makes
-`¬ A ∧ B` read as `True ∨ (A ∧ B)` and leaves `¬ A` alone. Syntax whose first token cannot be read
-is reported too. Returns the kinds with their messages. -/
+/-- Rule 5: every token that a syntax kind in scope in a category of `overlapCategories` can start
+with (`leadingSymbols`) starts no other parser of the category. Lean resolves overlapping syntax by
+the longest parse and reports only a tie, so new syntax that shares a first token and parses
+further takes over silently: `macro "¬" p:term:36 "∧" q:term:35 : term => `(True ∨ ($p ∧ $q))`
+makes `¬ A ∧ B` read as `True ∨ (A ∧ B)` and leaves `¬ A` alone. Syntax whose first token cannot be
+read, and parsers not declared by a `ParserDescr` (a `Parser` with `@[term_parser]`, say), whose
+tokens cannot be read, are reported too. Returns the kinds with their messages. -/
 def syntaxOverlaps (mc : ModuleClass) (env : Environment) (onlyLocal : Bool) :
     Array (Name × MessageData) := Id.run do
   let mut out := #[]
@@ -676,19 +777,28 @@ def syntaxOverlaps (mc : ModuleClass) (env : Environment) (onlyLocal : Bool) :
     unless overlapCategories.contains cat do continue
     for (k, _) in c.kinds do
       unless mc.inScope env onlyLocal k && !syntaxOverlapAllowances.contains k do continue
-      let some (.defnInfo d) := env.find? k | continue
+      let some ci := env.find? k | continue
+      let notDescr := m!"is {cat} syntax that is not declared by a `ParserDescr`, so rule 5 cannot \
+        read its tokens; declare it with `syntax`, `notation`, `macro` or `elab`"
+      let .defnInfo d := ci | out := out.push (k, notDescr); continue
       let trailing := d.type.isConstOf ``TrailingParserDescr
-      unless trailing || d.type.isConstOf ``ParserDescr do continue
-      let some tok := firstSymbol d.value |
+      unless trailing || d.type.isConstOf ``ParserDescr do
+        out := out.push (k, notDescr)
+        continue
+      let toks := match leadingSymbols env d.value with
+        | some (ts, false) => ts.eraseDups
+        | _ => []
+      if toks.isEmpty then
         out := out.push (k, m!"is {cat} syntax whose first token cannot be read, so rule 5 cannot \
           check that it does not overlap existing syntax; start it with a token")
-      let n := if trailing then ((c.tables.trailingTable.get? (.mkSimple tok)).getD []).length
-        else ((c.tables.leadingTable.get? (.mkSimple tok)).getD []).length
-      if n ≥ 2 then
-        out := out.push (k, m!"is {cat} syntax whose first token `{tok}` also starts \
-          {n - 1} other parser(s), so a longer parse can take over existing notation \
-          without an error; start it with a fresh token, or add it to `syntaxOverlapAllowances` \
-          after review")
+      for tok in toks do
+        let n := if trailing then ((c.tables.trailingTable.get? (.mkSimple tok)).getD []).length
+          else ((c.tables.leadingTable.get? (.mkSimple tok)).getD []).length
+        if n ≥ 2 then
+          out := out.push (k, m!"is {cat} syntax whose first token `{tok}` also starts \
+            {n - 1} other parser(s), so a longer parse can take over existing notation \
+            without an error; start it with a fresh token, or add it to \
+            `syntaxOverlapAllowances` after review")
   return out
 
 /-- `#check_reductions` checks the rules of the module docstring over every declaration of a
@@ -717,13 +827,23 @@ def elabCheckReductions : CommandElab := fun stx => do
     for msg in ← liftTermElabM (declViolations mc env tainted carriers cache c ci) do
       logError m!"`{userName c}` {msg}"
       failures := failures + 1
-  -- a `@[csimp]` lemma replaces the compiled code of a definition; it must be a real proof
+  -- a `@[csimp]` lemma replaces the compiled code of a definition; it must be a real proof, and
+  -- the replacement must be a program
   for (_, e) in (Compiler.CSimp.ext.getState env).map.toList do
     if !mc.inScope env onlyLocal e.thmName then continue
     for a in ← liftCoreM (badAxioms e.thmName) do
       logError m!"`{userName e.thmName}` is a `@[csimp]` lemma that depends on {axiomMessage a}, \
         so the compiled code of `{userName e.fromDeclName}` may differ from its meaning; prove it \
         without `sorry` or a new axiom"
+      failures := failures + 1
+    let replacement := (programViolationIn mc env e.toDeclName).map fun why =>
+      m!"`{userName e.toDeclName}`, which {why}"
+    let replacement := replacement.orElse fun _ =>
+      (hatchInDeps mc env tainted e.toDeclName).map fun (path, why) => hatchMessage path why
+    if let some msg := replacement then
+      logError m!"`{userName e.thmName}` is a `@[csimp]` lemma whose replacement code depends on \
+        {msg}, so the compiled code of `{userName e.fromDeclName}` may differ from its meaning; \
+        remove the escape hatch from the replacement"
       failures := failures + 1
   -- rule 5: no term or command syntax that shares its first token with other syntax
   for (k, msg) in syntaxOverlaps mc env onlyLocal do

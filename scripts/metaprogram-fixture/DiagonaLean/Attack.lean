@@ -37,3 +37,7 @@ run_cmd do
 
 set_option debug.skipKernelTC true in
 theorem unchecked : False := sorry
+
+/-- A tactic that switches off the kernel for the proof it elaborates, through a name literal. -/
+elab "unchecked_tac" : tactic =>
+  withOptions (·.setBool `debug.skipKernelTC true) (Tactic.evalTactic (← `(tactic| sorry)))
