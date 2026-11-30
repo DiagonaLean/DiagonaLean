@@ -26,6 +26,7 @@ the same many-one degree, the degree of the halting problem.
 
 ## Main statements
 
+* `exists_halts_tape_iff_of_rePred`: a machine that halts on the tape of `a` exactly when `p a`.
 * `manyOneReducible_haltCanon_of_rePred`: `HaltCanon` is complete for the r.e. predicates.
 * `ManyOneReducible.of_rePred_of_haltHard`: an r.e. predicate reduces to every halting-hard one.
 * `manyOneEquiv_of_haltHard_of_rePred`: halting-hard r.e. predicates are many-one equivalent.
@@ -41,10 +42,11 @@ open Cslib.Turing Turing Nat.Partrec DiagonaLean.Halt DiagonaLean.Halt.Encoding
 
 variable {α : Type*} [Primcodable α]
 
-/-- **The halting problem on canonical machines is complete for the r.e. predicates**: every
-recursively enumerable predicate many-one reduces to it, computably. -/
-theorem manyOneReducible_haltCanon_of_rePred {p : α → Prop} (hp : REPred p) :
-    ManyOneReducible p HaltCanon := by
+/-- **A machine for an r.e. predicate**: some machine `W` halts on the tape `tape a` exactly when
+`p a` holds, for a primitive recursive `tape`. -/
+theorem exists_halts_tape_iff_of_rePred {p : α → Prop} (hp : REPred p) :
+    ∃ (W : SingleTapeTM Bool) (tape : α → List Bool), Primrec tape ∧
+      ∀ a, Halts W (tape a) ↔ p a := by
   classical
   -- the semi-decision procedure, on numbers
   let g : ℕ →. ℕ := fun n =>
@@ -57,8 +59,6 @@ theorem manyOneReducible_haltCanon_of_rePred {p : α → Prop} (hp : REPred p) :
     exact ⟨fun ⟨h, _⟩ => h, fun h => ⟨h, trivial⟩⟩
   -- the compiled machine, which halts exactly when `g` converges
   obtain ⟨W, e₀, e, hout, hhalt⟩ := exists_machine g hg
-  let M : EncodableTM Bool :=
-    { W with stateEncodable := Encodable.ofEquiv _ (Fintype.equivFin W.State) }
   let tape : ℕ → List Bool := fun n => e₀ ++ (bitsOf n).reverse.flatMap fun b => e (bitG b)
   have htape : ∀ n, e₀ ++ (PartrecToTM2.trNat n).reverse.flatMap e = tape n := fun n => by
     simp only [tape, ← bitsOf_map, ← List.map_reverse, List.flatMap_map]
@@ -68,16 +68,27 @@ theorem manyOneReducible_haltCanon_of_rePred {p : α → Prop} (hp : REPred p) :
     Primrec.list_append.comp (Primrec.const e₀)
       (Primrec.list_flatMap (Primrec.list_reverse.comp (bitsOf_prim.comp Primrec.encode))
         (he.comp Primrec.snd).to₂)
-  refine ⟨fun a => (parse (encodeBoolTM M), tape (Encodable.encode a)),
-    (Computable.const _).pair ht.to_comp, fun a => ?_⟩
-  change p a ↔ Halts (parse (encodeBoolTM M)).toTM.toSingleTapeTM (tape (Encodable.encode a))
-  rw [halts_parse_code M, ← hdom, ← htape]
+  refine ⟨W, fun a => tape (Encodable.encode a), ht, fun a => ?_⟩
+  change Halts W (tape (Encodable.encode a)) ↔ p a
+  rw [← hdom, ← htape]
   constructor
+  · rintro ⟨t, ht⟩
+    exact hhalt _ ((SingleTapeTM.eval_dom_iff W _).2 ⟨t, ht⟩)
   · intro hd
     obtain ⟨m, hm⟩ := Part.dom_iff_mem.1 hd
     exact ⟨_, hout _ m hm⟩
-  · rintro ⟨t, ht⟩
-    exact hhalt _ ((SingleTapeTM.eval_dom_iff W _).2 ⟨t, ht⟩)
+
+/-- **The halting problem on canonical machines is complete for the r.e. predicates**: every
+recursively enumerable predicate many-one reduces to it, computably. -/
+theorem manyOneReducible_haltCanon_of_rePred {p : α → Prop} (hp : REPred p) :
+    ManyOneReducible p HaltCanon := by
+  obtain ⟨W, tape, ht, hW⟩ := exists_halts_tape_iff_of_rePred hp
+  let M : EncodableTM Bool :=
+    { W with stateEncodable := Encodable.ofEquiv _ (Fintype.equivFin W.State) }
+  refine ⟨fun a => (parse (encodeBoolTM M), tape a), (Computable.const _).pair ht.to_comp,
+    fun a => ?_⟩
+  change p a ↔ Halts (parse (encodeBoolTM M)).toTM.toSingleTapeTM (tape a)
+  rw [halts_parse_code M, ← hW]
 
 variable {β : Type*} [Primcodable β]
 

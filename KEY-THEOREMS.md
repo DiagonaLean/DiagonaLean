@@ -72,6 +72,7 @@ root (from `HaltCanon`); proving the last link computable does not upgrade a syn
 | `REPred.of_exists_primrecPred` | `(∀ a, p a ↔ ∃ k, q a k)` with `q` primitive recursive → `REPred p` (`MachineBridge.lean`) |
 | `REPred.of_exists_primrecPred_witness` | the same with witnesses `w` of any `Primcodable` type, such as the solutions themselves (`MachineBridge.lean`) |
 | `exists_machine` | a partial recursive `g` as one fixed machine that halts on the tape of `n` **exactly** when `g n` is defined (`PartrecToCslib.lean`); the converse through the two custom layers is `eval_dom_of_simulation` (`Simulation.lean`) |
+| `exists_halts_tape_iff_of_rePred` | `REPred p →` one machine halts on the primitive recursive tape of `a` exactly when `p a` (`HaltComplete.lean`); on raw bit strings, `exists_halts_iff_of_rePred` (`UTMHalt/UniversalTuringMachine/Existence.lean`) |
 | `manyOneReducible_haltCanon_of_rePred` | `REPred p → ManyOneReducible p HaltCanon`: `HaltCanon` is complete for the r.e. predicates (`HaltComplete.lean`) |
 | `ManyOneReducible.of_rePred_of_haltHard` | `REPred p → HaltHard q → ManyOneReducible p q` |
 | `manyOneEquiv_of_haltHard_of_rePred` | halting-hard r.e. predicates are `ManyOneEquiv` |
