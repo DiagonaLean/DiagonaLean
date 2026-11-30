@@ -29,7 +29,7 @@ compiled reduction function on a small instance and checks a property of its out
   within three rounds on the image of an unsolvable one (`winsWithin`).
 
 `haltToPcp` is not evaluated here: on the smallest machine it produces 635 tiles, and evaluating
-it takes minutes (`DiagonaLean/Synthetic/EvalExample.lean`).
+it takes minutes.
 -/
 
 namespace DiagonaLean.Test.EvalPCP

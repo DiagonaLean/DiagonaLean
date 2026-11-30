@@ -121,12 +121,12 @@ T.lean:3: `run_cmd` runs code at elaboration time -/
 
 /-- info: clean -/
 #guard_msgs in
-#eval report "#eval 1" (rel := "DiagonaLean/Synthetic/EvalExample.lean")
+#eval report "unsafe def a := 1" (rel := "DiagonaLean/Synthetic/ReductionCheck.lean")
 
 -- The allowlist is per rule: the same file may not use `run_cmd`.
-/-- info: DiagonaLean/Synthetic/EvalExample.lean:1: `run_cmd` runs code at elaboration time -/
+/-- info: DiagonaLean/Synthetic/ReductionCheck.lean:1: `run_cmd` runs code at elaboration time -/
 #guard_msgs in
-#eval report "run_cmd pure ()" (rel := "DiagonaLean/Synthetic/EvalExample.lean")
+#eval report "run_cmd pure ()" (rel := "DiagonaLean/Synthetic/ReductionCheck.lean")
 
 /-! ### Commands are allowed per declaration -/
 
