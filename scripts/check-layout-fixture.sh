@@ -9,7 +9,7 @@ for expected in \
     "DiagonaLean.Orphan is not imported by DiagonaLean.lean" \
     "test/Unlisted.lean is not a root of DiagonaLeanTest" \
     "test/Commented.lean is not a root of DiagonaLeanTest" \
-    "test/Sub/Nested.lean: test files go directly in test/" \
+    "test/Sub/Nested.lean: files go directly in test/" \
     "DiagonaLean/Bad/Basic.lean: does not start with the license header" \
     "DiagonaLean/Bad/Basic.lean: has no module docstring starting with a title" \
     "DiagonaLean/Bad: has no Undecidable.lean" \
