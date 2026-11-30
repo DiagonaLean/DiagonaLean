@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.LangEq.Reductions.Halt_to_LangEq
-import DiagonaLean.KAComm.KleeneAlgebra.Between
-import DiagonaLean.KAComm.KleeneAlgebra.RExpPrimcodable
-import DiagonaLean.Foundations.Computability.Undecidable
+public import DiagonaLean.KAComm.LangEq.Reductions.Halt_to_LangEq
+public import DiagonaLean.KAComm.KleeneAlgebra.Between
+public import DiagonaLean.KAComm.KleeneAlgebra.RExpPrimcodable
+public import DiagonaLean.Foundations.Computability.Undecidable
 
 @[expose] public section
 

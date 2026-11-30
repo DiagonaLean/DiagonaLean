@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.GrammarMem.Basic
-import DiagonaLean.GrammarMem.Reductions.SemiThue_to_GrammarMem
-import DiagonaLean.SemiThue.RE
+public import DiagonaLean.GrammarMem.Basic
+public import DiagonaLean.GrammarMem.Reductions.SemiThue_to_GrammarMem
+public import DiagonaLean.SemiThue.RE
 
 @[expose] public section
 

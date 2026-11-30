@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Akhilesh Balaji
 -/
+module
 
-import DiagonaLean.AmbigCFG.Reductions.PCP_to_AmbigCFG
-import DiagonaLean.AmbigCFG.AlphabetLift
-import DiagonaLean.PCP.SynthHardness
-import DiagonaLean.Foundations.Codes.Tactic
+public import DiagonaLean.AmbigCFG.Reductions.PCP_to_AmbigCFG
+public import DiagonaLean.AmbigCFG.AlphabetLift
+public import DiagonaLean.PCP.SynthHardness
+public import DiagonaLean.Foundations.Codes.Tactic
 
 @[expose] public section
 

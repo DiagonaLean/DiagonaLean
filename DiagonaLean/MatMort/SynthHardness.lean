@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Akhilesh Balaji, Aristotle (Harmonic), Prathamesh Turaga
 -/
+module
 
-import DiagonaLean.MatMort.Reductions.PCP_to_MatMort
-import DiagonaLean.PCP.SynthHardness
+public import DiagonaLean.MatMort.Reductions.PCP_to_MatMort
+public import DiagonaLean.PCP.SynthHardness
 
 @[expose] public section
 

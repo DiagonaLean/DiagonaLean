@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.LangEqBool.Reductions.Halt_to_LangEqBool
+public import DiagonaLean.KAComm.LangEqBool.Reductions.Halt_to_LangEqBool
 
 @[expose] public section
 

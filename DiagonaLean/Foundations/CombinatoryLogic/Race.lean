@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import Cslib.Languages.CombinatoryLogic.Evaluation
-import Cslib.Languages.CombinatoryLogic.PartrecToSKI
-import DiagonaLean.Foundations.CombinatoryLogic.ProofSearch
-import DiagonaLean.Foundations.Computability.ProofRace
+public import Cslib.Languages.CombinatoryLogic.Evaluation
+public import Cslib.Languages.CombinatoryLogic.PartrecToSKI
+public import DiagonaLean.Foundations.CombinatoryLogic.ProofSearch
+public import DiagonaLean.Foundations.Computability.ProofRace
 
 @[expose] public section
 

@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.Prim
+public import DiagonaLean.Foundations.Computability.Prim
 
-@[expose] public section
+public meta section
 
 /-! # `derive_primrec`: the `fun_prop` lemma of a definition
 

@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kshitij Salunke, Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.Rice.Basic
-import DiagonaLean.Foundations.Computability.OutputSearch
+public import DiagonaLean.Rice.Basic
+public import DiagonaLean.Foundations.Computability.OutputSearch
 
 @[expose] public section
 
@@ -81,7 +82,8 @@ theorem eval_reduction_of_not_halts {w : Code} (hw : IsWaiter w) (cT : Code)
     (reduction w cT p).eval = fun _ => Part.none := by
   funext x
   have hd : ¬ (Nat.rfind ((fun k => decide (Test (dataOf p) k) : ℕ → Bool) : ℕ →. Bool)).Dom := by
-    rintro ⟨n, hn, -⟩
+    intro hdom
+    obtain ⟨n, hn, -⟩ := Nat.rfind_dom.1 hdom
     exact h ((halt_iff_test p).2 ⟨n, by simpa using hn⟩)
   rw [eval_reduction hw, Part.eq_none_iff'.2 hd]
   simp

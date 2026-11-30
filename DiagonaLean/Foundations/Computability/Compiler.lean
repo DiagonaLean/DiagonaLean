@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.PartrecToCslib
-import DiagonaLean.Foundations.Computability.Queue
+public import DiagonaLean.Foundations.Computability.PartrecToCslib
+public import DiagonaLean.Foundations.Computability.Queue
 
 @[expose] public section
 

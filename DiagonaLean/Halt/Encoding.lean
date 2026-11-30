@@ -2,8 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Akhilesh Balaji, Shashank Pandey
 -/
+module
 
-import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
+public import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
+public import Mathlib.Tactic.Ring
 
 @[expose] public section
 

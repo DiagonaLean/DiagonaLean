@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import DiagonaLean.KAComm.KleeneAlgebra.Automata
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import DiagonaLean.KAComm.KleeneAlgebra.Automata
 
 @[expose] public section
 

@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KleeneAlgebra.Syntax
-import DiagonaLean.KAComm.KleeneAlgebra.SingleStep
-import DiagonaLean.KAComm.KleeneAlgebra.FiniteLangCounterexample
+public import DiagonaLean.KAComm.KleeneAlgebra.Syntax
+public import DiagonaLean.KAComm.KleeneAlgebra.SingleStep
+public import DiagonaLean.KAComm.KleeneAlgebra.FiniteLangCounterexample
 
 @[expose] public section
 

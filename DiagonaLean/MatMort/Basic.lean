@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Akhilesh Balaji
 -/
+module
 
-import Mathlib.Data.Matrix.Basic
+public import Mathlib.Data.Matrix.Basic
 
 /-! # The Matrix Mortality Problem
 

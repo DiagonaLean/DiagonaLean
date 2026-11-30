@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aristotle (Harmonic), Akhilesh Balaji
 -/
+module
 
-import DiagonaLean.UTMHalt.Reductions.Halt_to_UTMHalt
+public import DiagonaLean.UTMHalt.Reductions.Halt_to_UTMHalt
 
 @[expose] public section
 

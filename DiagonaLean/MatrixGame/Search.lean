@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import Mathlib.Data.Matrix.Mul
-import DiagonaLean.MatrixGame.Attractor
+public import Mathlib.Data.Matrix.Mul
+public import DiagonaLean.MatrixGame.Attractor
 
 @[expose] public section
 

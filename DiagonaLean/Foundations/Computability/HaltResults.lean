@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh Turaga, Claude Sonnet
 -/
+module
 
-import DiagonaLean.Foundations.Computability.Undecidable
-import DiagonaLean.Foundations.Computability.ReduceFrom
-import DiagonaLean.Foundations.Computability.UndecTransfer
-import DiagonaLean.Foundations.Computability.HaltComplete
+public import DiagonaLean.Foundations.Computability.Undecidable
+public import DiagonaLean.Foundations.Computability.ReduceFrom
+public import DiagonaLean.Foundations.Computability.UndecTransfer
+public import DiagonaLean.Foundations.Computability.HaltComplete
 
 @[expose] public section
 

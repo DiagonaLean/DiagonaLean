@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import Mathlib.Computability.StateTransition
-import DiagonaLean.Foundations.Computability.DerivePrimcodable
+public import Mathlib.Computability.StateTransition
+public import DiagonaLean.Foundations.Computability.DerivePrimcodable
 
 @[expose] public section
 

@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.CFGame.Codes
-import DiagonaLean.Synthetic.Tactics.ReductionPath
+public import DiagonaLean.CFGame.Codes
+public import DiagonaLean.Synthetic.Tactics.ReductionPath
 
 @[expose] public section
 

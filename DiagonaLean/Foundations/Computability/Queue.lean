@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import Mathlib.Tactic.DeriveFintype
-import DiagonaLean.Foundations.Computability.ListConfig
+public import Mathlib.Tactic.DeriveFintype
+public import DiagonaLean.Foundations.Computability.ListConfig
 
 @[expose] public section
 

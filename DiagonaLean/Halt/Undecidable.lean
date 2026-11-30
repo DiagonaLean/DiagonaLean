@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Akhilesh Balaji
 -/
+module
 
-import DiagonaLean.Halt.Compositions
-import DiagonaLean.Synthetic.Definitions
+public import DiagonaLean.Halt.Compositions
+public import DiagonaLean.Synthetic.Definitions
 
 @[expose] public section
 
@@ -45,13 +46,15 @@ private theorem trace_diamond {tm : SingleTapeTM Bool}
 
 /-- Post-`D` states of `diagTM D`: `reading` inspects the head of `D`'s output tape;
 `loop` runs forever. -/
-private inductive DiagPost : Type
+inductive DiagPost : Type
+  /-- Inspect the head of `D`'s output tape. -/
   | reading
+  /-- Run forever. -/
   | loop
   deriving DecidableEq, Inhabited
 
 /-- `DiagPost` is finite. -/
-private instance : Fintype DiagPost where
+instance : Fintype DiagPost where
   elems := {DiagPost.reading, DiagPost.loop}
   complete := fun x => by cases x <;> decide
 

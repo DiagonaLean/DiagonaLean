@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.CombinatoryLogic.Race
-import DiagonaLean.Foundations.LambdaCalculus.Translation
+public import DiagonaLean.Foundations.CombinatoryLogic.Race
+public import DiagonaLean.Foundations.LambdaCalculus.Translation
 
 @[expose] public section
 

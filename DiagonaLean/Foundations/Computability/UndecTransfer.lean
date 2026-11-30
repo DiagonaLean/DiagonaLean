@@ -2,12 +2,13 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.ComputableReduction
-import DiagonaLean.Foundations.Computability.ReduceFrom
-import DiagonaLean.Synthetic.Tactics.UndecFrom
+public import DiagonaLean.Foundations.Computability.ComputableReduction
+public import DiagonaLean.Foundations.Computability.ReduceFrom
+public import DiagonaLean.Synthetic.Tactics.UndecFrom
 
-@[expose] public section
+public meta section
 
 /-! # Transferring noncomputability with `undec from`
 

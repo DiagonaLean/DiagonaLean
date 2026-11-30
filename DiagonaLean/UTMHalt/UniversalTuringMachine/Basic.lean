@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aristotle (Harmonic)
 -/
+module
 
-import DiagonaLean.Halt.Undecidable
-import DiagonaLean.Foundations.Computability.CodeSim
+public import DiagonaLean.Halt.Undecidable
+public import DiagonaLean.Foundations.Computability.CodeSim
 
 @[expose] public section
 

@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.LangEq.Basic
-import DiagonaLean.KAComm.KleeneAlgebra.Separation
+public import DiagonaLean.KAComm.LangEq.Basic
+public import DiagonaLean.KAComm.KleeneAlgebra.Separation
 
 @[expose] public section
 

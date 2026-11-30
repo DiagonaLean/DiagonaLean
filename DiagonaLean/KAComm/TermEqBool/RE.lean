@@ -2,12 +2,13 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.TermEqBool.Basic
-import DiagonaLean.KAComm.KleeneAlgebra.ProofSearch
-import DiagonaLean.KAComm.KleeneAlgebra.RExpPrimcodable
-import DiagonaLean.KAComm.KleeneAlgebra.BoolCode
-import DiagonaLean.Foundations.Computability.MachineBridge
+public import DiagonaLean.KAComm.TermEqBool.Basic
+public import DiagonaLean.KAComm.KleeneAlgebra.ProofSearch
+public import DiagonaLean.KAComm.KleeneAlgebra.RExpPrimcodable
+public import DiagonaLean.KAComm.KleeneAlgebra.BoolCode
+public import DiagonaLean.Foundations.Computability.MachineBridge
 
 @[expose] public section
 

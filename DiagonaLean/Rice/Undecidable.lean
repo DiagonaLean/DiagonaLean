@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kshitij Salunke, Aalok Thakkar, Claude Opus
 -/
+module
 
-import Mathlib.Computability.Halting
-import DiagonaLean.Rice.Reductions.Halt_to_Rice
-import DiagonaLean.Foundations.Computability.Undecidable
+public import Mathlib.Computability.Halting
+public import DiagonaLean.Rice.Reductions.Halt_to_Rice
+public import DiagonaLean.Foundations.Computability.Undecidable
 
 @[expose] public section
 

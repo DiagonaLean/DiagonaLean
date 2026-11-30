@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Akhilesh Balaji, Prathamesh Turaga
 -/
+module
 
-import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
+public import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
 
 @[expose] public section
 

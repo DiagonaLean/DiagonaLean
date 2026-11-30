@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.TraceCompleteness
-import DiagonaLean.KAComm.KleeneAlgebra.Soundness
+public import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.TraceCompleteness
+public import DiagonaLean.KAComm.KleeneAlgebra.Soundness
 
 @[expose] public section
 

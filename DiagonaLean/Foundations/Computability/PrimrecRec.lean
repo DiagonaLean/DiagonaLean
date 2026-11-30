@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.Prim
+public import DiagonaLean.Foundations.Computability.Prim
 
 @[expose] public section
 
@@ -221,11 +222,14 @@ theorem primrec₂_of_pair {T : Type*} [Primcodable T] {f : α → T → σ}
 
 open Lean Meta Elab Tactic
 
+meta section
+
 /-- A pattern on `ℕ` in an equation lemma: the literal `c`, or a variable plus `k`. -/
 private inductive NatPat where
   | lit (c : ℕ)
   | var (k : ℕ)
-  deriving Inhabited
+
+private instance : Inhabited NatPat := ⟨.lit 0⟩
 
 /-- Reads a pattern on `ℕ`: `Nat.succ` applied `k` times to a variable or to a literal. Also
 returns the variable, which is only meaningful in the caller's local context. -/
@@ -494,7 +498,11 @@ private def nestedStep (fn : Name) (fx : Fixed) (tName : Name) (recTy listTy σ 
 
 /-- `primrec_rec` proves `Primrec f` or `Primrec₂ f` for a recursion `f` on `ℕ` or on lists;
 see the module docstring. -/
-elab (name := primrecRec) "primrec_rec" : tactic => withMainContext do
+syntax (name := primrecRec) "primrec_rec" : tactic
+
+/-- The elaborator of `primrec_rec`. Its body is not exposed, so it may use the private helpers
+above. -/
+@[no_expose, tactic primrecRec] def evalPrimrecRec : Tactic := fun _ => withMainContext do
   let goal ← getMainGoal
   let tgt ← whnfR (← instantiateMVars (← goal.getType))
   let (two, F) ←
@@ -860,5 +868,7 @@ elab (name := primrecRec) "primrec_rec" : tactic => withMainContext do
     unless (← getGoals).isEmpty do
       throwError "primrec_rec: could not prove the equations of `{fn}` for its table form"
   finish others
+
+end
 
 end DiagonaLean.Foundations.Computability

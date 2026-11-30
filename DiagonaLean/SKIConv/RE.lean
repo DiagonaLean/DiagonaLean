@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh Turaga, Claude Opus
 -/
+module
 
-import DiagonaLean.SKIConv.Basic
-import DiagonaLean.Foundations.CombinatoryLogic.ProofSearch
-import DiagonaLean.Foundations.CombinatoryLogic.Primcodable
-import DiagonaLean.Foundations.Computability.MachineBridge
+public import DiagonaLean.SKIConv.Basic
+public import DiagonaLean.Foundations.CombinatoryLogic.ProofSearch
+public import DiagonaLean.Foundations.CombinatoryLogic.Primcodable
+public import DiagonaLean.Foundations.Computability.MachineBridge
 
 @[expose] public section
 

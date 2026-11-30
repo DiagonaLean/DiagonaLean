@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import Mathlib.Computability.PartrecCode
-import Mathlib.Order.Interval.Finset.Nat
-import DiagonaLean.Rabin.Basic
+public import Mathlib.Computability.PartrecCode
+public import Mathlib.Order.Interval.Finset.Nat
+public import DiagonaLean.Rabin.Basic
 
 @[expose] public section
 
@@ -24,7 +25,7 @@ namespace DiagonaLean.Rabin
 open Nat.Partrec
 
 /-- Program number `e` is challenged on this opening. Spacing the openings leaves gaps. -/
-private def opening (e : ℕ) : ℕ := 2 * e + 2
+def opening (e : ℕ) : ℕ := 2 * e + 2
 
 /-- On the final move `(e, t)`, `rabinFunction` runs reply program `e` on its opening for `t`
 steps. A successful simulation gives Player I the sum needed to defeat that reply. -/

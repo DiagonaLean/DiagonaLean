@@ -2,10 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.Prim
-import Mathlib.Logic.Equiv.Finset
-import Mathlib.Data.List.Sort
+public import DiagonaLean.Foundations.Computability.Prim
+public import Mathlib.Logic.Equiv.Finset
+public import Mathlib.Data.List.Sort
+import all Mathlib.Logic.Equiv.Multiset
 
 @[expose] public section
 
@@ -79,8 +81,8 @@ variable {α β : Type} [Primcodable α] [Primcodable β]
 theorem orderedInsert_eq (a : β) (l : List β) : l.orderedInsert encLE a =
     List.recOn l [a] fun b l ih => if encode a ≤ encode b then a :: b :: l else b :: ih := by
   induction l with
-  | nil => rfl
-  | cons b l ih => simp only [List.orderedInsert, ← ih]; rfl
+  | nil => exact List.orderedInsert_nil encLE a
+  | cons b l ih => simp only [List.orderedInsert_cons, ← ih]; rfl
 
 @[fun_prop] theorem prim_orderedInsert {f : α → β} {g : α → List β} (hf : Primrec f)
     (hg : Primrec g) : Primrec fun x => (g x).orderedInsert encLE (f x) := by
@@ -97,7 +99,8 @@ theorem orderedInsert_eq (a : β) (l : List β) : l.orderedInsert encLE a =
     Primrec fun x => (f x).insertionSort encLE := by
   have h : Primrec fun l : List β => l.foldr (fun b acc => acc.orderedInsert encLE b) [] := by
     fun_prop
-  exact (h.of_eq fun l => by induction l <;> simp_all [List.insertionSort]).comp hf
+  refine (h.of_eq fun l => ?_).comp hf
+  induction l <;> simp_all [List.insertionSort_nil, List.insertionSort_cons]
 
 theorem pred_nodup {f : α → List β} (hf : Primrec f) :
     PrimrecPred fun x => (f x).Nodup := by

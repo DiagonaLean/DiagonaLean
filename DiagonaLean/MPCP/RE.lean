@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh Turaga, Claude Opus
 -/
+module
 
-import DiagonaLean.MPCP.Basic
-import DiagonaLean.PCP.Primrec
-import DiagonaLean.Foundations.Computability.MachineBridge
+public import DiagonaLean.MPCP.Basic
+public import DiagonaLean.PCP.Primrec
+public import DiagonaLean.Foundations.Computability.MachineBridge
 
 @[expose] public section
 

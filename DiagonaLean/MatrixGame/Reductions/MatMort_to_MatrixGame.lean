@@ -2,14 +2,15 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.MatrixGame.Search
-import DiagonaLean.MatMort.Basic
-import DiagonaLean.Foundations.Computability.FinsetPrim
-import DiagonaLean.Foundations.Computability.IntPrim
-import DiagonaLean.Foundations.Computability.MatrixPrim
-import DiagonaLean.Synthetic.Definitions
-import DiagonaLean.Synthetic.Tactics.ReductionPath
+public import DiagonaLean.MatrixGame.Search
+public import DiagonaLean.MatMort.Basic
+public import DiagonaLean.Foundations.Computability.FinsetPrim
+public import DiagonaLean.Foundations.Computability.IntPrim
+public import DiagonaLean.Foundations.Computability.MatrixPrim
+public import DiagonaLean.Synthetic.Definitions
+public import DiagonaLean.Synthetic.Tactics.ReductionPath
 
 @[expose] public section
 

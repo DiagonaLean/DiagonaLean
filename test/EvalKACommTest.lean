@@ -193,9 +193,9 @@ theorem haltEqRed_eq : haltEqRed (haltEnc, [true]) =
   | (.plus e f, g) => f == g && decodesBack haltLhs e && decodesBack haltCrun g
   | _ => false
 
--- The initial word `⊢ [q₀, true] ⊣` starts with the word `110` of `⊢`, whose code is `2`.
-#guard Encodable.encode (Letter.lend : Letter Bool haltTM.State) = 2 &&
-  (rightLetters (sbB haltLhs)).take 3 = [true, true, false]
+-- The initial word `⊢ [q₀, true] ⊣` starts with the word `0` of `⊢`, whose code is `0`.
+#guard Encodable.encode (Letter.lend : Letter Bool haltTM.State) = 0 &&
+  (rightLetters (sbB haltLhs)).take 1 = [false]
 
 /-! ### `ModelLeBool` (`haltRedB`) -/
 

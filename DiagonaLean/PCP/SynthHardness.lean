@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Prathamesh Turaga
 -/
+module
 
-import DiagonaLean.Synthetic.Tactics.UndecFrom
-import DiagonaLean.PCP.Reductions.Halt_to_PCP
+public import DiagonaLean.Synthetic.Tactics.UndecFrom
+public import DiagonaLean.PCP.Reductions.Halt_to_PCP
 
 @[expose] public section
 

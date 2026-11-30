@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import Mathlib.Logic.Relation
-import Mathlib.Data.List.Basic
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.List.Basic
 
 @[expose] public section
 

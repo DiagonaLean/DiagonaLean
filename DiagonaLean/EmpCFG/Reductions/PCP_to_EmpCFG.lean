@@ -2,12 +2,13 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar
 -/
+module
 
-import DiagonaLean.EmpCFG.Basic
-import DiagonaLean.PCP.Basic
-import DiagonaLean.Synthetic.Definitions
-import DiagonaLean.Synthetic.HaltReduction
-import DiagonaLean.Synthetic.Tactics.ReduceFromPCP
+public import DiagonaLean.EmpCFG.Basic
+public import DiagonaLean.PCP.Basic
+public import DiagonaLean.Synthetic.Definitions
+public import DiagonaLean.Synthetic.HaltReduction
+public import DiagonaLean.Synthetic.Tactics.ReduceFromPCP
 
 @[expose] public section
 

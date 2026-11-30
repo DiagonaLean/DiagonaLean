@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import DiagonaLean.KAComm.KleeneAlgebra.PreKleeneNotKleene
-import DiagonaLean.KAComm.KleeneAlgebra.Free
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import DiagonaLean.KAComm.KleeneAlgebra.PreKleeneNotKleene
+public import DiagonaLean.KAComm.KleeneAlgebra.Free
 
 @[expose] public section
 

@@ -2,12 +2,13 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Codes.Unary
-import DiagonaLean.Foundations.Computability.MachineBridge
-import DiagonaLean.Foundations.Computability.Prim
-import DiagonaLean.Foundations.Computability.DerivePrimrec
-import DiagonaLean.Synthetic.HaltReduction
+public import DiagonaLean.Foundations.Codes.Unary
+public import DiagonaLean.Foundations.Computability.MachineBridge
+public import DiagonaLean.Foundations.Computability.Prim
+public import DiagonaLean.Foundations.Computability.DerivePrimrec
+public import DiagonaLean.Synthetic.HaltReduction
 
 @[expose] public section
 

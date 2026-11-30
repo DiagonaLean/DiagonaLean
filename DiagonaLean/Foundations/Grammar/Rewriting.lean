@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Grammar.ToSRS
-import DiagonaLean.Foundations.Rewriting.Primcodable
-import DiagonaLean.Foundations.Computability.StackProof
-import DiagonaLean.Foundations.Computability.DerivePrimrec
+public import DiagonaLean.Foundations.Grammar.ToSRS
+public import DiagonaLean.Foundations.Rewriting.Primcodable
+public import DiagonaLean.Foundations.Computability.StackProof
+public import DiagonaLean.Foundations.Computability.DerivePrimrec
 
 @[expose] public section
 

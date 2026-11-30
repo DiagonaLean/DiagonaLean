@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.Compiler
-import DiagonaLean.Foundations.Computability.Interpreter
-import DiagonaLean.Halt.Undecidable
+public import DiagonaLean.Foundations.Computability.Compiler
+public import DiagonaLean.Foundations.Computability.Interpreter
+public import DiagonaLean.Halt.Undecidable
 
 @[expose] public section
 

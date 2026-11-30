@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.BetaConv.Basic
-import DiagonaLean.Foundations.LambdaCalculus.Race
-import DiagonaLean.Halt.Inseparable
-import DiagonaLean.Foundations.Computability.OutputSearch
+public import DiagonaLean.BetaConv.Basic
+public import DiagonaLean.Foundations.LambdaCalculus.Race
+public import DiagonaLean.Halt.Inseparable
+public import DiagonaLean.Foundations.Computability.OutputSearch
 
 @[expose] public section
 

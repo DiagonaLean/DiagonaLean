@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh Turaga
 -/
+module
 
-import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
-import Cslib.Foundations.Data.BiTape
-import DiagonaLean.Halt.Basic
-import DiagonaLean.Foundations.Computability.Normalize.Properties
+public import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
+public import Cslib.Foundations.Data.BiTape
+public import DiagonaLean.Halt.Basic
+public import DiagonaLean.Foundations.Computability.Normalize.Properties
 
 @[expose] public section
 

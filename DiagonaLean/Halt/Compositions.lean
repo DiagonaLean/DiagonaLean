@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Akhilesh Balaji, Aristotle (Harmonic)
 -/
+module
 
-import Mathlib.Tactic
-import Mathlib.Order.SuccPred.Nat
-import DiagonaLean.Halt.Basic
-import DiagonaLean.Halt.Helpers
+public import Mathlib.Tactic
+public import Mathlib.Order.SuccPred.Nat
+public import DiagonaLean.Halt.Basic
+public import DiagonaLean.Halt.Helpers
 
 @[expose] public section
 

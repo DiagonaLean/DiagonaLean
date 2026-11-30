@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aristotle (Harmonic)
 -/
+module
 
-import Cslib.Foundations.Data.BiTape
-import Mathlib.Tactic
+public import Cslib.Foundations.Data.BiTape
+public import Mathlib.Tactic
 
 @[expose] public section
 

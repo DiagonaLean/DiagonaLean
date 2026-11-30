@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.CM2.Simulation
-import DiagonaLean.Foundations.Computability.Prim
+public import DiagonaLean.CM2.Simulation
+public import DiagonaLean.Foundations.Computability.Prim
 
 @[expose] public section
 

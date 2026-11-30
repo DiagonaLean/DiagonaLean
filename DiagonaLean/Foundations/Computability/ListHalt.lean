@@ -2,12 +2,13 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.ListMachine
-import DiagonaLean.Foundations.Computability.Normalize.Table
-import DiagonaLean.Foundations.Computability.DerivePrimcodable
-import DiagonaLean.Foundations.Computability.DerivePrimrec
-import DiagonaLean.Foundations.Computability.HaltResults
+public import DiagonaLean.Foundations.Computability.ListMachine
+public import DiagonaLean.Foundations.Computability.Normalize.Table
+public import DiagonaLean.Foundations.Computability.DerivePrimcodable
+public import DiagonaLean.Foundations.Computability.DerivePrimrec
+public import DiagonaLean.Foundations.Computability.HaltResults
 
 @[expose] public section
 

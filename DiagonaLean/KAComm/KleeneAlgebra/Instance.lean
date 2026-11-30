@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.RunAfterWrite
-import DiagonaLean.KAComm.KleeneAlgebra.ExprCode
-import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.Halting
+public import DiagonaLean.Foundations.Computability.RunAfterWrite
+public import DiagonaLean.KAComm.KleeneAlgebra.ExprCode
+public import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.Halting
 
 @[expose] public section
 

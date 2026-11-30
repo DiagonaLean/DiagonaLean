@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh Turaga, Claude Opus
 -/
+module
 
-import DiagonaLean.Degrees.Complete
+public import DiagonaLean.Degrees.Complete
 
 @[expose] public section
 

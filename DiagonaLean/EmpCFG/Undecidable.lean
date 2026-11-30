@@ -2,12 +2,13 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.EmpCFG.Reductions.PCP_to_EmpCFGCode
-import DiagonaLean.EmpCFG.AlphabetLift
-import DiagonaLean.PCP.Undecidable
-import DiagonaLean.Foundations.Codes.Tactic
-import DiagonaLean.Foundations.Computability.HaltResults
+public import DiagonaLean.EmpCFG.Reductions.PCP_to_EmpCFGCode
+public import DiagonaLean.EmpCFG.AlphabetLift
+public import DiagonaLean.PCP.Undecidable
+public import DiagonaLean.Foundations.Codes.Tactic
+public import DiagonaLean.Foundations.Computability.HaltResults
 
 @[expose] public section
 

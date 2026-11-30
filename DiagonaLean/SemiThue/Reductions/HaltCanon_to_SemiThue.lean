@@ -2,12 +2,13 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.MPCP.Reductions.HaltCanon_to_MPCP
-import DiagonaLean.SemiThue.Basic
-import DiagonaLean.SemiThue.Reductions.Halt_to_SemiThue
-import DiagonaLean.Foundations.Codes.Rewriting
-import DiagonaLean.Foundations.Computability.HaltCanon
+public import DiagonaLean.MPCP.Reductions.HaltCanon_to_MPCP
+public import DiagonaLean.SemiThue.Basic
+public import DiagonaLean.SemiThue.Reductions.Halt_to_SemiThue
+public import DiagonaLean.Foundations.Codes.Rewriting
+public import DiagonaLean.Foundations.Computability.HaltCanon
 
 @[expose] public section
 

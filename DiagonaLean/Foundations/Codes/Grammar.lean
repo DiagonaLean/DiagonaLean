@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Codes.Basic
-import Mathlib.Computability.ContextFreeGrammar
-import DiagonaLean.Foundations.Grammar.Code
-import DiagonaLean.Foundations.Computability.DerivePrimrec
+public import DiagonaLean.Foundations.Codes.Basic
+public import Mathlib.Computability.ContextFreeGrammar
+public import DiagonaLean.Foundations.Grammar.Code
+public import DiagonaLean.Foundations.Computability.DerivePrimrec
 
 @[expose] public section
 

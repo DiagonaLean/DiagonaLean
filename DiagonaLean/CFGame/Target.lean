@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.CFGame.Simulation
-import DiagonaLean.CFGame.Regular
+public import DiagonaLean.CFGame.Simulation
+public import DiagonaLean.CFGame.Regular
 
 @[expose] public section
 

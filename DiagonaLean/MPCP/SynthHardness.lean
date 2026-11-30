@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Synthetic.Tactics.UndecFrom
-import DiagonaLean.MPCP.Reductions.Halt_to_MPCP
-import DiagonaLean.MPCP.AlphabetLift
-import DiagonaLean.Foundations.Codes.Tactic
+public import DiagonaLean.Synthetic.Tactics.UndecFrom
+public import DiagonaLean.MPCP.Reductions.Halt_to_MPCP
+public import DiagonaLean.MPCP.AlphabetLift
+public import DiagonaLean.Foundations.Codes.Tactic
 
 @[expose] public section
 

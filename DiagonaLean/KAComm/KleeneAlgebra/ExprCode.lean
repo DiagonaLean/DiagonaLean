@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KleeneAlgebra.Inequality
-import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.Halting
-import DiagonaLean.Foundations.Computability.Prim
+public import DiagonaLean.KAComm.KleeneAlgebra.Inequality
+public import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.Halting
+public import DiagonaLean.Foundations.Computability.Prim
 
 @[expose] public section
 

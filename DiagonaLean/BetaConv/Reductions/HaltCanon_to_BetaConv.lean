@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh Turaga, Claude Opus
 -/
+module
 
-import DiagonaLean.BetaConv.Reductions.Halt_to_BetaConv
-import DiagonaLean.Foundations.LambdaCalculus.Primcodable
-import DiagonaLean.Foundations.Computability.CanonRace
-import DiagonaLean.Foundations.Computability.ReduceFrom
+public import DiagonaLean.BetaConv.Reductions.Halt_to_BetaConv
+public import DiagonaLean.Foundations.LambdaCalculus.Primcodable
+public import DiagonaLean.Foundations.Computability.CanonRace
+public import DiagonaLean.Foundations.Computability.ReduceFrom
 
 @[expose] public section
 

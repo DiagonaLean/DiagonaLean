@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.ReduceFrom
+public import DiagonaLean.Foundations.Computability.ReduceFrom
 
-@[expose] public section
+public meta section
 
 /-! # The `upgrade` tactic
 

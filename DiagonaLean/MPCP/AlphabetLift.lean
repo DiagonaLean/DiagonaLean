@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.MPCP.Basic
-import DiagonaLean.PCP.AlphabetLift
+public import DiagonaLean.MPCP.Basic
+public import DiagonaLean.PCP.AlphabetLift
 
 @[expose] public section
 

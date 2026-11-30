@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aristotle (Harmonic)
 -/
+module
 
-import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
-import DiagonaLean.Foundations.Computability.Normalize.Cell
+public import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
+public import DiagonaLean.Foundations.Computability.Normalize.Cell
 
 @[expose] public section
 

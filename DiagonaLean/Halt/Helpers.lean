@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Akhilesh Balaji
 -/
+module
 
-import Mathlib.Logic.Relation
-import DiagonaLean.Halt.Basic
+public import Mathlib.Logic.Relation
+public import DiagonaLean.Halt.Basic
 
 @[expose] public section
 

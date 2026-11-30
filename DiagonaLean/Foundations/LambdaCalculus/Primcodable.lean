@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.LambdaCalculus.Code
-import DiagonaLean.Foundations.Computability.DerivePrimcodable
-import DiagonaLean.Foundations.Computability.TaggedCode
+public import DiagonaLean.Foundations.LambdaCalculus.Code
+public import DiagonaLean.Foundations.Computability.DerivePrimcodable
+public import DiagonaLean.Foundations.Computability.TaggedCode
 
 @[expose] public section
 

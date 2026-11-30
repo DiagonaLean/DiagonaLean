@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh Turaga, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.HaltCanon
-import DiagonaLean.Foundations.Computability.Interpreter
-import DiagonaLean.Foundations.Computability.MachineBridge
+public import DiagonaLean.Foundations.Computability.HaltCanon
+public import DiagonaLean.Foundations.Computability.Interpreter
+public import DiagonaLean.Foundations.Computability.MachineBridge
 
 @[expose] public section
 

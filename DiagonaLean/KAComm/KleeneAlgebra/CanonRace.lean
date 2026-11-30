@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh Turaga, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KleeneAlgebra.BoolCode
-import DiagonaLean.Foundations.Computability.CanonRace
+public import DiagonaLean.KAComm.KleeneAlgebra.BoolCode
+public import DiagonaLean.Foundations.Computability.CanonRace
 
 @[expose] public section
 

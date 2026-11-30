@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.HaltCanon
-import DiagonaLean.Synthetic.ReductionCheck
+public import DiagonaLean.Foundations.Computability.HaltCanon
+public import DiagonaLean.Synthetic.ReductionCheck
 
 @[expose] public section
 
@@ -121,6 +122,8 @@ end DiagonaLean.Foundations.Computability
 namespace DiagonaLean.Foundations.Computability.ReduceFrom
 
 open Lean Meta Elab Tactic
+
+meta section
 
 /-- Whether a reduction is synthetic or proved. -/
 inductive Layer
@@ -676,7 +679,11 @@ def runHardChain (h : Term) (links : List ChainLink) : TacticM Unit := withMainC
 /-- `hard_reduce_from h with f …` on a hard goal: the link is `⟨f, computable, proof⟩`. -/
 def runHard (h f : Term) (how : LinkProof) : TacticM Unit := runHardChain h [.fn f how]
 
+end
+
 end DiagonaLean.Foundations.Computability.ReduceFrom
+
+meta section
 
 open DiagonaLean.Foundations.Computability.ReduceFrom Lean Elab Tactic in
 /-- `reduce_from h via r`: close a goal about `q` from a halting reduction `h` to `p` and a link `r`
@@ -868,3 +875,5 @@ elab_rules : tactic
   | `(tactic| reduce_from $h $l $[, $ls]*) => do
     let links := (← parseLink l) :: (← ls.toList.mapM parseLink)
     if ← isSynthGoal then runWithChain h links else runHardChain h links
+
+end
