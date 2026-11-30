@@ -31,10 +31,10 @@ An instance is a pair of expressions `e₁ e₂ : RExp (Σ ⊕ Σ)` over the dou
 | Equality on `L Σ̈`: do `e₁` and `e₂` have the same language in the model `TD.pl`? | `LangEq` | `LangEqBool` |
 | Inclusion in `L Σ̈`: is the language of `e₁` contained in that of `e₂`? | `ModelLe` | `ModelLeBool` |
 
-The problem `X` is `KAComm.X.DecisionProblem`, named `XProblem`, and its results are in the namespace `DiagonaLean.KAComm.X.Reduction`, for example `KAComm.TermEq.Reduction.undecidableTermEq`.
+The problem `X` is `KAComm.X.DecisionProblem`, named `XProblem`, and its results are in the namespace `DiagonaLean.KAComm.X.Reduction`, for example `KAComm.TermEq.synthFromHalt`.
 
 ## Layout
-* `X/`, for each of the eight problems: `Basic.lean` (the problem), `Reductions/Halt_to_X.lean` (a reduction from `HaltProblem`, to the complement for the four language-model problems) and `Undecidable.lean` (the results).
+* `X/`, for each of the eight problems: `Basic.lean` (the problem), `Reductions/Halt_to_X.lean` (a reduction from `HaltProblem`, to the complement for the four language-model problems), for the four equality problems `Reductions/HaltCanon_to_X.lean` (the reduction from canonical machines), `SynthHardness.lean` (the synthetic result) and `Undecidable.lean` (the undecidability results).
 * `KleeneAlgebra/`: the algebra, the encoding of Turing machines as terms (`KleeneAlgebra/MachineEncoding/`), the race program and Theorem 18 for every theory in between (`KleeneAlgebra/Between.lean`).
 
 The interpreter the race program relies on is in `Foundations/Computability/`.
@@ -55,7 +55,7 @@ so every left letter commutes with every right letter. $\mathrm{Exp}(\ddot\Sigma
 * **Kleene algebra** $\mathsf{KA}$ is $\mathsf{PKA}$ together with Kozen's induction axioms $xy \le y \Rightarrow x^* y \le y$ and $yx \le y \Rightarrow y x^* \le y$, where $x \le y$ means $x + y = y$. Its free model with the conditions is $K\ddot\Sigma$.
 * **The language model.** $\mathcal{L} : \mathrm{Exp}(\ddot\Sigma) \to \mathcal{P}(\Sigma^* \times \Sigma^*)$ is the homomorphism with $\mathcal{L}(a_l) = \{(a, \varepsilon)\}$ and $\mathcal{L}(a_r) = \{(\varepsilon, a)\}$, where products are taken componentwise. The set $\mathcal{L}(e)$ is the relation that a two-tape automaton accepts, and $L\ddot\Sigma$ is its image. The conditions $H_\Sigma$ hold in it, so $\mathsf{PKA} + H_\Sigma \vdash e = f$ implies $\mathsf{KA} + H_\Sigma \vdash e = f$, which in turn implies $\mathcal L(e) = \mathcal L(f)$.
 
-**Decidability** is meant literally. A set $S \subseteq \mathrm{Exp}(\ddot\Sigma)^2$ is *decidable* if some Turing machine over $\{0, 1\}$, given the binary digits of the Gödel number $\ulcorner e, f \urcorner$, halts with output $1$ if $(e, f) \in S$ and $0$ otherwise. The encoding is injective. Every result below also holds for any encoding that a Turing machine computes from this one.
+**Decidability** refers to Turing machines. A set $S \subseteq \mathrm{Exp}(\ddot\Sigma)^2$ is *decidable* if some Turing machine over $\{0, 1\}$, given the binary digits of the Gödel number $\ulcorner e, f \urcorner$, halts with output $1$ if $(e, f) \in S$ and $0$ otherwise. The encoding is injective. Every result below also holds for any encoding that a Turing machine computes from this one.
 
 ### Theorems
 
@@ -64,42 +64,41 @@ so every left letter commutes with every right letter. $\mathrm{Exp}(\ddot\Sigma
 > is undecidable. The same holds for $\Sigma = \mathbb N$.
 
 This is the claim of the paper's title: Kleene algebra with a fixed finite set of commutativity conditions on primitive letters has an undecidable equational theory.
-*Lean:* `KATermEqBool.Reduction.not_machineDecidable_kaTermEqBool`, `KATermEq.Reduction.not_machineDecidable_kaTermEq`.
+*Lean:* `KATermEqBool.Reduction.not_machineDecidable_kaTermEqBool`, `KATermEq.Reduction.not_machineDecidable_kaTermEq`. Also `KAComm.KATermEq.not_computablePred` and `KAComm.KATermEqBool.not_computablePred`.
 
 > **Theorem 2** (without induction). For $\Sigma = \{0, 1\}$ and for $\Sigma = \mathbb N$, the set
 > $$\{\,(e, f) \;:\; \mathsf{PKA} + H_\Sigma \vdash e = f\,\}$$
 > is undecidable.
 
 So undecidability does not come from the induction axioms. The abstract states it as "our results hold even for weaker theories".
-*Lean:* `TermEqBool.Reduction.not_machineDecidable_termEqBool`, `TermEq.Reduction.not_machineDecidable_termEq`.
+*Lean:* `TermEqBool.Reduction.not_machineDecidable_termEqBool`, `TermEq.Reduction.not_machineDecidable_termEq`. Also `KAComm.TermEq.not_computablePred` and `KAComm.TermEqBool.not_computablePred`.
 
 > **Theorem 3** (paper's Theorem 18, for every theory in between). Let $\Sigma = \{0, 1\}$ or $\Sigma = \mathbb N$, and let $S \subseteq \mathrm{Exp}(\ddot\Sigma)^2$ satisfy
 > $$\mathsf{PKA} + H_\Sigma \vdash e \le f \;\Longrightarrow\; (e, f) \in S \;\Longrightarrow\; \mathcal L(e) \subseteq \mathcal L(f).$$
 > Then $S$ is undecidable. The same holds with equations in place of inequalities: if $\mathsf{PKA} + H_\Sigma \vdash e = f \Rightarrow (e, f) \in S \Rightarrow \mathcal L(e) = \mathcal L(f)$, then $S$ is undecidable.
 
-Theorems 1 and 2 are instances of this. The proof reduces from the computably inseparable pair "machine $M$ outputs $1$ on its own code" and "machine $M$ outputs $0$ on its own code". The first is sent to inequalities provable in $\mathsf{PKA} + H_\Sigma$, and the second to inequalities false in $\mathcal L$.
-For $\Sigma = \{0, 1\}$, the instances are translated from $\mathbb N$ by writing the letter $n$ as the word $1^n0$. This substitution preserves provability and reflects language inclusion.
+Theorems 1 and 2 are instances of this. The proof reduces from the computably inseparable pair "machine $M$ outputs $1$ on its own code" and "machine $M$ outputs $0$ on its own code". The first is sent to inequalities provable in $\mathsf{PKA} + H_\Sigma$, and the second to inequalities false in $\mathcal L$. For $\Sigma = \{0, 1\}$, the instances are translated from $\mathbb N$ by writing the letter $n$ as the word $1^n0$. This substitution preserves provability and reflects language inclusion.
 *Lean:* `not_machineDecidable_between`, `not_machineDecidable_eq_between` and their `_bool` versions.
 
 > **Corollary 4.** For $\Sigma = \{0, 1\}$ and for $\Sigma = \mathbb N$:
 > 1. equality $\mathcal L(e) = \mathcal L(f)$ and inclusion $\mathcal L(e) \subseteq \mathcal L(f)$ in the language model are undecidable;
 > 2. for every theory $\mathsf T \supseteq \mathsf{PKA}$ for which $\mathcal L$ is sound under $H_\Sigma$, the set $\{(e, f) : \mathsf T + H_\Sigma \vdash e = f\}$ is undecidable.
 
-*Lean:* `not_machineDecidable_langEqBool`, `not_machineDecidable_modelLeBool`, `not_machineDecidable_langEq`, `not_machineDecidable_modelLe`, each in its problem's `Reduction` namespace; part 2 is Theorem 3 with $S$ the theory.
+*Lean:* `not_machineDecidable_langEqBool`, `not_machineDecidable_modelLeBool`, `not_machineDecidable_langEq`, `not_machineDecidable_modelLe`, each in its problem's `Reduction` namespace; part 2 is Theorem 3 with $S$ the theory. Also `KAComm.LangEq.not_computablePred`, `KAComm.LangEqBool.not_computablePred`, `KAComm.ModelLe.not_computablePred` and `KAComm.ModelLeBool.not_computablePred`.
 
 > **Theorem 5** (Theorem 18 on a model). Let $\Sigma = \mathbb N$. Suppose the language map factors through a set $X$ as
 > $$T\ddot\Sigma \xrightarrow{\ \varphi\ } X \xrightarrow{\ g\ } L\ddot\Sigma, \qquad g \circ \varphi = \mathcal L.$$
 > Then $\{(e, f) : \varphi[e] = \varphi[f]\}$ is undecidable.
 
-This is the paper's form of Theorem 18. Taking $X = T\ddot\Sigma$, $K\ddot\Sigma$ or $L\ddot\Sigma$ gives Theorems 2, 1 and Corollary 4 again. If moreover a Turing machine computes $\varphi$ on codes, equality on $X$ itself is undecidable.
-*Lean:* `not_machineDecidable_eqVia`; `not_machineDecidable_eqOn_of_computes` for equality on $X$.
+This is the paper's form of Theorem 18. Taking $X = T\ddot\Sigma$, $K\ddot\Sigma$ or $L\ddot\Sigma$ gives Theorems 2, 1 and Corollary 4 again. Equality on $X$ itself is undecidable if moreover a Turing machine computes $\varphi$ on the codes of expressions (`not_machineDecidable_eqOn`, in `Between.lean`), or if a Turing machine computes the paper's map $\eta$, which is the paper's hypothesis (`not_machineDecidable_eqOn_of_computes`, in `Separation.lean`).
+*Lean:* `not_machineDecidable_eqVia`; `not_machineDecidable_eqOn` and `not_machineDecidable_eqOn_of_computes` for equality on $X$.
 
 > **Theorem 6** (many-one reductions). Let $\mathrm{HALT}$ be the halting problem for Turing machines over $\{0, 1\}$. Then $\mathrm{HALT} \le_m$ each of
 > $$\{(e, f) : \mathsf{KA} + H_\Sigma \vdash e = f\}, \qquad \{(e, f) : \mathsf{PKA} + H_\Sigma \vdash e = f\}, \qquad \{(e, f) : \mathcal L(e) \ne \mathcal L(f)\}$$
 > and $\{(e, f) : \mathcal L(e) \not\subseteq \mathcal L(f)\}$, for $\Sigma = \{0, 1\}$ and for $\Sigma = \mathbb N$. Each reduction is given as an explicit program.
 
 For the provability problems, the reduction depends on two finite constants that are known to exist only classically: a table for a fixed program interpreter and a "race" program, from the paper's Theorem 19. They are therefore parameters of the reduction. Theorems 1 and 2 do not need them.
-*Lean:* `undecidableKATermEq`, `undecidableTermEq`, `undecidableNotLangEq`, `undecidableNotModelLe` and their `Bool` versions.
+*Lean:* `KAComm.KATermEq.synthFromHalt`, `KAComm.TermEq.synthFromHalt`, `KAComm.LangEq.synthComplFromHalt`, `KAComm.ModelLe.synthComplFromHalt` and their `Bool` versions.
 
 > **Proposition 7** (the axioms are the paper's). Let $\mathsf{KA}'$ be Kleene algebra in Mathlib's formulation: $\mathsf{PKA}$ plus right unfolding $x^* x \le x^*$ and both induction axioms. Then for all $e, f$,
 > $$\mathsf{KA}' + H_\Sigma \vdash e = f \iff \mathsf{KA} + H_\Sigma \vdash e = f.$$
@@ -162,7 +161,7 @@ open DiagonaLean
 | `MachineDecidable`, `TMDeciderFor` | `Synthetic/Definitions.lean` | Some `SingleTapeTM Bool` outputs `[true]` on every yes-instance and `[false]` on every no-instance. |
 | `SingleTapeTM`, `SingleTapeTM.Outputs` | Cslib, `Cslib/Computability/Machines/Turing/SingleTape/Deterministic.lean` (revision pinned in `lake-manifest.json`) | A standard deterministic single-tape machine with finite state and alphabet. "Outputs" means it halts with exactly that list on the tape. |
 
-For Theorems 3–6, also read `Provable`, `ModelLe` (`KleeneAlgebra/Inequality.lean`), `LangFactor`, `EqVia` (`KleeneAlgebra/Separation.lean`), the eight `DecisionProblem`s (`X/Basic.lean`), and `Undecidable`, `ManyOneReduces` and `HaltProblem` (`Synthetic/Undecidability.lean`, `Synthetic/Definitions.lean`, `Halt/Basic.lean`). Use `#print X` to see a definition as Lean elaborated it.
+For Theorems 3–6, also read `Provable`, `ModelLe` (`KleeneAlgebra/Inequality.lean`), `LangFactor`, `EqVia` (`KleeneAlgebra/Separation.lean`), the eight `DecisionProblem`s (`X/Basic.lean`), and `SynthHaltReduction`, `SynthReduction` and `HaltProblem` (`Synthetic/HaltReduction.lean`, `Synthetic/Definitions.lean`, `Halt/Basic.lean`). Use `#print X` to see a definition as Lean elaborated it.
 
 **3. Check the axioms.**
 
@@ -173,6 +172,6 @@ For Theorems 3–6, also read `Provable`, `ModelLe` (`KleeneAlgebra/Inequality.l
 
 The result must list only these three, Lean's standard axioms. Any `sorryAx`, any `Lean.ofReduceBool` (from `native_decide`) or any user-declared axiom means the proof is incomplete or trusts the compiler. Do the same for each result you rely on.
 
-**4. Check the reductions are programs.** Lean is classical, so a value of `Undecidable p` (`HALT ≤ₘ p`) means something only if its function is computable. Otherwise it could just case on whether a machine halts. CI checks every reduction in the library with `#check_reductions` (`scripts/CheckReductions.lean`; rules in [`CONTRIBUTING.md`](../../CONTRIBUTING.md#reductions)). `scripts/check_metaprograms.py` rejects metaprograms that could bypass that check. This only concerns Theorem 6. Theorems 1–5 quantify over Turing machines directly, so they need no such check.
+**4. Check the reductions are programs.** Lean is classical, so a value of `SynthHaltReduction p` (`HaltProblem ⪯_s p`) means something only if its function is computable. Otherwise it could case on whether a machine halts. CI checks every reduction in the library with `#check_reductions` (`scripts/CheckReductions.lean`; rules in [`CONTRIBUTING.md`](../../CONTRIBUTING.md#reductions)). `scripts/CheckMetaprograms.lean` rejects metaprograms that could bypass that check. This only concerns Theorem 6. Theorems 1–5 quantify over Turing machines directly, so they need no such check.
 
-**5. Build from a clean checkout.** Run `lake exe cache get && lake build` and confirm there are no errors and no `sorry` warnings. The commands in steps 1 and 3 can be run with `lake env lean <file>.lean`.
+**5. Build from a fresh checkout.** Run `lake exe cache get && lake build` and confirm there are no errors and no `sorry` warnings. The commands in steps 1 and 3 can be run with `lake env lean <file>.lean`.

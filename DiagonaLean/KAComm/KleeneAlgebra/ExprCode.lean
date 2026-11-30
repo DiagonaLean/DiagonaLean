@@ -2,17 +2,18 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KleeneAlgebra.Inequality
-import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.Halting
-import DiagonaLean.Foundations.Computability.Prim
+public import DiagonaLean.KAComm.KleeneAlgebra.Inequality
+public import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.Halting
+public import DiagonaLean.Foundations.Computability.Prim
 
 @[expose] public section
 
 /-! # Expressions as natural numbers
 
 `rc` codes an expression as a natural number, so that its constructors are plain arithmetic, and
-the `prim` tactic learns to handle those constructors.
+the lemmas for those constructors are registered with `fun_prop`.
 -/
 
 namespace DiagonaLean.KAComm.KleeneAlgebra
@@ -64,19 +65,23 @@ theorem rc_injective : Function.Injective rc := by
   | one => intro f h; cases f <;> simp_all [rc, cz, co, cs, cp, cm, ct, Nat.pair_eq_pair]
   | sym x =>
     intro f h
-    cases f <;> simp [rc, cz, co, cs, cp, cm, ct, Nat.pair_eq_pair] at h
+    cases f <;> simp only [rc, cs, Nat.pair_eq_pair, true_and, cm, Nat.reduceEqDiff, false_and, co,
+                    OfNat.ofNat_ne_one, cp, ct, cz, OfNat.ofNat_ne_zero] at h
     rw [symC_injective h]
   | plus e f ihe ihf =>
     intro g h
-    cases g <;> simp [rc, cz, co, cs, cp, cm, ct, Nat.pair_eq_pair] at h
+    cases g <;> simp only [rc, cp, Nat.pair_eq_pair, true_and, cm, Nat.reduceEqDiff, false_and, co,
+                    OfNat.ofNat_ne_one, cs, Nat.succ_ne_self, ct, cz, OfNat.ofNat_ne_zero] at h
     rw [ihe h.1, ihf h.2]
   | mul e f ihe ihf =>
     intro g h
-    cases g <;> simp [rc, cz, co, cs, cp, cm, ct, Nat.pair_eq_pair] at h
+    cases g <;> simp only [rc, cm, Nat.pair_eq_pair, true_and, co, OfNat.ofNat_ne_one, false_and,
+                    cp, Nat.succ_ne_self, cs, Nat.reduceEqDiff, ct, cz, OfNat.ofNat_ne_zero] at h
     rw [ihe h.1, ihf h.2]
   | star e ih =>
     intro g h
-    cases g <;> simp [rc, cz, co, cs, cp, cm, ct, Nat.pair_eq_pair] at h
+    cases g <;> simp only [rc, ct, Nat.pair_eq_pair, true_and, cm, Nat.succ_ne_self, false_and, co,
+                    OfNat.ofNat_ne_one, cp, Nat.reduceEqDiff, cs, cz, OfNat.ofNat_ne_zero] at h
     rw [ih h]
 
 section Prim
@@ -84,28 +89,22 @@ section Prim
 variable {α : Type*} [Primcodable α]
 
 /-- `cs` applied to a primitive recursive function is primitive recursive. -/
-theorem prim_cs {f : α → ℕ} (hf : Primrec f) : Primrec fun x => cs (f x) :=
+@[fun_prop] theorem prim_cs {f : α → ℕ} (hf : Primrec f) : Primrec fun x => cs (f x) :=
   prim_natPair (Primrec.const 2) hf
 
 /-- `cp` applied to primitive recursive functions is primitive recursive. -/
-theorem prim_cp {f g : α → ℕ} (hf : Primrec f) (hg : Primrec g) :
+@[fun_prop] theorem prim_cp {f g : α → ℕ} (hf : Primrec f) (hg : Primrec g) :
     Primrec fun x => cp (f x) (g x) := prim_natPair (Primrec.const 3) (prim_natPair hf hg)
 
 /-- `cm` applied to primitive recursive functions is primitive recursive. -/
-theorem prim_cm {f g : α → ℕ} (hf : Primrec f) (hg : Primrec g) :
+@[fun_prop] theorem prim_cm {f g : α → ℕ} (hf : Primrec f) (hg : Primrec g) :
     Primrec fun x => cm (f x) (g x) := prim_natPair (Primrec.const 4) (prim_natPair hf hg)
 
 /-- `ct` applied to a primitive recursive function is primitive recursive. -/
-theorem prim_ct {f : α → ℕ} (hf : Primrec f) : Primrec fun x => ct (f x) :=
+@[fun_prop] theorem prim_ct {f : α → ℕ} (hf : Primrec f) : Primrec fun x => ct (f x) :=
   prim_natPair (Primrec.const 5) hf
 
 end Prim
 
-macro_rules
-  | `(tactic| prim_step) => `(tactic| with_reducible first
-    | apply prim_cs
-    | apply prim_cp
-    | apply prim_cm
-    | apply prim_ct)
 
 end DiagonaLean.KAComm.KleeneAlgebra

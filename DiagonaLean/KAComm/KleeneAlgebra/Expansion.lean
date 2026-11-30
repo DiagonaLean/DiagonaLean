@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KleeneAlgebra.Automata
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import DiagonaLean.KAComm.KleeneAlgebra.Automata
 
 @[expose] public section
 
@@ -20,13 +21,11 @@ A state `e` of a finite-state automaton `S` can be unfolded `k` times:
 * [A. Azevedo de Amorim, C. Zhang, M. Gaboardi][AmorimZhangGaboardi2024], Lemma 27
 -/
 
-open scoped Computability
-
 namespace DiagonaLean.KAComm.KleeneAlgebra
 
 namespace TD
 
-open FreePreKA Classical
+open FreePreKA
 
 variable {A : Type*}
 
@@ -48,11 +47,13 @@ theorem size_letter : ∀ x : A ⊕ A, size (letter x) = 1
 /-- A string of size `0` is empty. -/
 theorem eq_one_of_size_eq_zero {s : W A} (h : size s = 0) : s = 1 := by
   unfold size at h
-  exact Prod.ext (FreeMonoid.length_eq_zero.1 (by omega)) (FreeMonoid.length_eq_zero.1 (by omega))
+  exact Prod.ext (FreeMonoid.ext (List.length_eq_zero_iff.1 (by omega)))
+    (FreeMonoid.ext (List.length_eq_zero_iff.1 (by omega)))
 
 /-- A string is in the language of a finite sum iff it is in the language of some summand. -/
 theorem mem_pl_sum {ι : Type*} (T : Finset ι) (f : ι → TD A) (s : W A) :
     SetSemiring.Mem s (pl (∑ i ∈ T, f i)) ↔ ∃ i ∈ T, SetSemiring.Mem s (pl (f i)) := by
+  classical
   induction T using Finset.induction_on with
   | empty =>
     simp only [Finset.sum_empty, pl_zero, Finset.notMem_empty, false_and, exists_false,
@@ -77,6 +78,7 @@ theorem IsAutomaton.expansion {S : Finset (TD A)} (hS : IsAutomaton S) {e : TD A
     (k : ℕ) : ∃ (B T : Finset (W A)) (es : W A → TD A),
       (∀ s, s ∈ B ↔ ofPair s ≤ e ∧ size s < k) ∧ (∀ s ∈ T, size s = k) ∧ (∀ s, es s ∈ S) ∧
       e = ∑ s ∈ B, ofPair s + ∑ s ∈ T, ofPair s * es s := by
+  classical
   induction k with
   | zero =>
     refine ⟨∅, {1}, fun _ => e, fun s => by simp, fun s hs => by simp_all, fun _ => he, ?_⟩

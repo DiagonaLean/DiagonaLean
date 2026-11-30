@@ -2,14 +2,15 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.ModelLeBool.Basic
-import DiagonaLean.KAComm.KleeneAlgebra.Race
-import DiagonaLean.KAComm.KleeneAlgebra.Separation
+public import DiagonaLean.KAComm.ModelLeBool.Basic
+public import DiagonaLean.KAComm.KleeneAlgebra.Race
+public import DiagonaLean.KAComm.KleeneAlgebra.Separation
 
 @[expose] public section
 
-/-! # `HaltProblem ⪯ₘ` the failure of inclusion in `L Σ̈` over `{0, 1}`
+/-! # `HaltProblem ⪯_s` the failure of inclusion in `L Σ̈` over `{0, 1}`
 
 `haltRedB` sends `(M, w)` to the inequality of `haltRed` with each letter `n` replaced by the word
 `1ⁿ0`. `M` halts on `w` iff the inequality over `ℕ` fails in the language model
@@ -21,13 +22,10 @@ import DiagonaLean.KAComm.KleeneAlgebra.Separation
 * [A. Azevedo de Amorim, C. Zhang, M. Gaboardi][AmorimZhangGaboardi2024], Theorem 18, Section 3
 -/
 
-open scoped Computability
-
 namespace DiagonaLean.KAComm.ModelLeBool.Reduction
 
-open DiagonaLean.KAComm.KleeneAlgebra Cslib.Turing RExp TD FreePreKA Nat.Partrec
-  DiagonaLean.Foundations.Computability DiagonaLean.Halt DiagonaLean.Halt.Encoding
-  DiagonaLean.Synthetic.Definitions DiagonaLean.Synthetic.Notation
+open DiagonaLean.KAComm.KleeneAlgebra DiagonaLean.Halt DiagonaLean.Halt.Encoding
+  DiagonaLean.Synthetic.Definitions
 
 /-- The inequality of `haltRed p`, with each letter `n` replaced by the word `1ⁿ0`. -/
 def haltRedB (p : EncodableTM Bool × List Bool) : InstB := sbI (haltRed p)
@@ -35,12 +33,7 @@ def haltRedB (p : EncodableTM Bool × List Bool) : InstB := sbI (haltRed p)
 /-- `haltRedB` reduces `HaltProblem` to the failure of inclusion in the language model over
 `{0, 1}`. -/
 theorem halt_reducesto_not_modelLeBool_spec :
-    HaltProblem ⪯ₘ[haltRedB] Complement ModelLeBoolProblem :=
+    HaltProblem ⪯_s[haltRedB] Complement ModelLeBoolProblem :=
   fun p => (halt_iff_not_modelLe p).trans (not_congr ⟨pl_sb_le wordOf, pl_le_of_sb cd_injective⟩)
-
-/-- **The reduction.** `HaltProblem` many-one reduces to the failure of inclusion in the language
-model over `{0, 1}`. -/
-def haltReducesNotModelLeBool : HaltProblem ⪯ₘ Complement ModelLeBoolProblem :=
-  ⟨haltRedB, halt_reducesto_not_modelLeBool_spec⟩
 
 end DiagonaLean.KAComm.ModelLeBool.Reduction

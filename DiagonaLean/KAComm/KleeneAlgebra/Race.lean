@@ -2,14 +2,15 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.HaltSearch
-import DiagonaLean.Foundations.Computability.Interpreter
-import DiagonaLean.Foundations.Computability.CodeSim
-import DiagonaLean.Foundations.Computability.Computer
-import DiagonaLean.KAComm.KleeneAlgebra.InstanceCode
-import DiagonaLean.KAComm.KleeneAlgebra.ProofSearch
-import DiagonaLean.KAComm.KleeneAlgebra.BinarySubst
+public import DiagonaLean.Foundations.Computability.HaltSearch
+public import DiagonaLean.Foundations.Computability.Interpreter
+public import DiagonaLean.Foundations.Computability.CodeSim
+public import DiagonaLean.Foundations.Computability.Computer
+public import DiagonaLean.KAComm.KleeneAlgebra.InstanceCode
+public import DiagonaLean.KAComm.KleeneAlgebra.ProofSearch
+public import DiagonaLean.KAComm.KleeneAlgebra.BinarySubst
 
 @[expose] public section
 
@@ -24,7 +25,7 @@ Kleene algebra (`true`).
 `reduction B C p` is the instance of that machine over `ℕ`, and `reductionB B C p` its substitution
 over `{0, 1}`. Both are untagged functions of the data of `p`. Their only classical ingredients are
 finite constants: the interpreter's table and tape symbols (`Base`), and the code `C` from
-Mathlib's recursion theorem. So they follow the convention on `ManyOneReduces`. Smullyan's argument
+Mathlib's recursion theorem. So they follow the convention on `SynthReduction`. Smullyan's argument
 gives `HaltProblem p ↔` the instance holds (`halt_iff_rel`, `halt_iff_qb`).
 
 `not_machineDecidable_of_family` is the same argument for real machines: a decider for the instance
@@ -35,16 +36,14 @@ codes (`encNat`, `encBool`).
 ## References
 
 * [A. Azevedo de Amorim, C. Zhang, M. Gaboardi][AmorimZhangGaboardi2024], Theorem 19
-* R. M. Smullyan, *Undecidability and recursive inseparability* (1958)
+* [R. M. Smullyan, *Undecidability and recursive inseparability*][Smullyan1958]
 -/
-
-open scoped Computability
 
 namespace DiagonaLean.KAComm.KleeneAlgebra
 
-open Cslib.Turing SingleTapeTM Enc RExp FreePreKA TD Turing Nat.Partrec
-  DiagonaLean.Foundations.Computability DiagonaLean.Halt DiagonaLean.Halt.Encoding
-  DiagonaLean.Halt.Undecidable DiagonaLean.Halt.Compositions DiagonaLean.Synthetic.Definitions
+open Cslib.Turing SingleTapeTM RExp TD Nat.Partrec DiagonaLean.Foundations.Computability
+  DiagonaLean.Halt DiagonaLean.Halt.Encoding DiagonaLean.Halt.Undecidable
+  DiagonaLean.Halt.Compositions DiagonaLean.Synthetic.Definitions
 
 /-- The data of a `HaltProblem` instance. -/
 abbrev HD := List (ℕ × ℕ) × SC
@@ -170,7 +169,9 @@ theorem race_iff {ka : Bool} {B : Base} {G : List Bool → ℕ × ℕ} {C : Code
     rw [ite_eq_right_of_eq_false _ _ (eq_false hT)] at hm
     exact neg l (by simpa using hout 0 hm) hS
 
-/-- **Smullyan's argument, for any instance family.** -/
+/-- **Smullyan's argument, for any instance family.** If the proof test on the instance family
+`G` decides `Q`, and the interpreter's output on `l` decides `Q l`, then `p` halts iff `Q` holds
+on the tape of the race program of `p`. -/
 theorem halt_iff_of_family {ka : Bool} {B : Base} {G : List Bool → ℕ × ℕ} {C : Code} (hB : B.Good)
     (hC : RaceOn ka B G C) {Q : List Bool → Prop}
     (hQ : ∀ l, Q l ↔ ∃ k, Checks ka k (G l).1 (G l).2)
@@ -192,13 +193,6 @@ def RaceProg (ka : Bool) (B : Base) (C : Code) : Prop := RaceOn ka B (instCode B
 theorem exists_raceProg (ka : Bool) (B : Base) : ∃ C, RaceProg ka B C :=
   exists_raceOn ka B (instCode_prim B.K)
 
-/-- `Rel ka e f` holds iff some `k` passes the proof test on the codes of `e` and `f`. -/
-theorem rel_iff_checks {ka : Bool} {e f : RExp (ℕ ⊕ ℕ)} :
-    Rel ka e f ↔ ∃ k, Checks ka k (rc e) (rc f) := by
-  cases ka
-  · simpa [Rel] using equiv_iff_checks
-  · simpa [Rel] using kaEquiv_iff_checks
-
 /-- If the interpreter outputs `true` on `l`, the two sides of `rInst K l` are related. -/
 theorem rel_pos {ka : Bool} {K : UConst} {l : List Bool} (h : (NM K l).Outputs [] [true]) :
     Rel ka (rInst K l).1 (rInst K l).2 :=
@@ -211,7 +205,8 @@ theorem rel_neg {ka : Bool} {K : UConst} {l : List Bool} (h : (NM K l).Outputs [
   · simpa [Rel] using rInst_neg h
   · simpa [Rel] using rInst_neg_ka h
 
-/-- **Smullyan's argument, for the race program.** -/
+/-- **Smullyan's argument, for the race program.** `p` halts iff the two sides of
+`reduction B C p` are related by `Rel ka`. -/
 theorem halt_iff_rel {ka : Bool} {B : Base} {C : Code} (hB : B.Good) (hC : RaceProg ka B C)
     (p : EncodableTM Bool × List Bool) :
     HaltProblem p ↔ Rel ka (reduction B C p).1 (reduction B C p).2 :=
@@ -307,13 +302,11 @@ theorem not_machineDecidable_of_family {Y : Type*} {enc : Y → List Bool} {P : 
   -- the tape of the race program of a code
   let tape : List Bool → List Bool := fun w =>
     tapeOf B (Encodable.encode (C.curry (Encodable.encode (dataC w))))
-  have htape : Primrec tape := (tapeOf_prim B).comp (Primrec.encode.comp
-    (Code.primrec₂_curry.comp (Primrec.const C) (Primrec.encode.comp dataC_prim)))
-  let F : List Bool → List Bool := fun w => bitsPair (G B.K (tape w)).1 (G B.K (tape w)).2
-  have hF : Primrec F := by
-    have h := (hG B.K).comp htape
-    exact bitsOf_prim.comp (prim_natPair (prim_fst h) (prim_snd h))
-  obtain ⟨R, hR⟩ := exists_computer F hF.to_comp
+  have htape : Primrec tape := by dsimp only [tape]; fun_prop
+  have hGK := hG B.K
+  obtain ⟨R, hR⟩ : ∃ R : SingleTapeTM Bool,
+      ∀ w, R.Outputs w (bitsPair (G B.K (tape w)).1 (G B.K (tape w)).2) := by
+    tm_computer fun w => bitsPair (G B.K (tape w)).1 (G B.K (tape w)).2
   have hiff : ∀ M : EncodableTM Bool, Halts M.toSingleTapeTM (encodeBoolTM M) ↔
       P (inst B.K (tape (encodeBoolTM M))) := fun M =>
     race_iff (Q := fun l => P (inst B.K l)) hB hC (hQ B.K) (pos B.K) (neg B.K)

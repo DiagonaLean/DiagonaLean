@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Halt.Undecidable
+public import DiagonaLean.Halt.Undecidable
 
 @[expose] public section
 
@@ -16,11 +17,11 @@ diagonal argument like the one for the halting problem.
 This is a proof technique, not a notion of undecidability: a function `f` that sends `SelfOut true`
 into `p` and `SelfOut false` outside it, and that a machine computes, shows that no machine decides
 `p` (`not_machineDecidable_of_separation`). Unlike a many-one reduction from `HaltProblem`, it says
-nothing about the machines in neither set, so it does not give `Undecidable p`.
+nothing about the machines in neither set, so it does not give `SynthHaltReduction p`.
 
 ## References
 
-* R. M. Smullyan, *Undecidability and recursive inseparability* (1958)
+* [R. M. Smullyan, *Undecidability and recursive inseparability*][Smullyan1958]
 -/
 
 namespace DiagonaLean.Halt.Inseparable

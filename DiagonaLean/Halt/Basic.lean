@@ -2,19 +2,25 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Akhilesh Balaji
 -/
+module
 
-import DiagonaLean.Halt.Encoding
+public import DiagonaLean.Halt.Encoding
 
-/-! # The Halting Problem: Basic Definitions
+@[expose] public section
+
+/-! # The halting problem
 
 The central notions used in the proof that the halting problem is
 undecidable: the `Halts`, `IsSelfHaltDecider`, and `IsHaltDecider` predicates for TMs
-are used in the statement of the headline theorems of `DiagonaLean.Halt`.
+are used in the statement of the headline theorems of `DiagonaLean.Halt`. The decision problem
+itself is `HaltProblem`, on pairs of an `EncodableTM Bool` and an input.
 
 ## References
 
 * [J. E. Hopcroft, R. Motwani, J. D. Ullman,
   *Introduction to Automata Theory, Languages, and Computation*][HopcroftMotwaniUllman2006]
+* [A. M. Turing,
+  *On computable numbers, with an application to the Entscheidungsproblem*][Turing1936]
 -/
 
 variable {Symbol : Type} [Inhabited Symbol] [Fintype Symbol]

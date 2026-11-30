@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.Transition
-import DiagonaLean.KAComm.KleeneAlgebra.Completeness
+public import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.Transition
+public import DiagonaLean.KAComm.KleeneAlgebra.Completeness
 
 @[expose] public section
 
@@ -29,7 +30,8 @@ variable {Sym : Type} [Inhabited Sym] [Fintype Sym] {M : SingleTapeTM Sym}
 
 variable (M) in
 /-- The sum of the right copies of all cell letters. -/
-noncomputable def Cr : TD (Letter Sym M.State) := ∑ o : Option Sym, R (FreeMonoid.of (Letter.cell o))
+noncomputable def Cr : TD (Letter Sym M.State) :=
+  ∑ o : Option Sym, R (FreeMonoid.of (Letter.cell o))
 
 variable (M) in
 /-- The sum of the right copies of all running head letters. -/
@@ -45,7 +47,7 @@ noncomputable def crun : TD (Letter Sym M.State) :=
 theorem R_cells_le (a : List (Option Sym)) : R (w (cells a)) ≤ (Cr M)∗ := by
   rw [R, FreeMonoid.lift_apply]
   refine list_prod_le_kstar _ _ fun x hx => ?_
-  simp only [FreeMonoid.toList_ofList, cells, List.map_map, List.mem_map, Function.comp] at hx
+  simp only [cells, List.map_map, List.mem_map, Function.comp] at hx
   obtain ⟨o, -, rfl⟩ := hx
   exact le_sum_of_mem (fun o => R (FreeMonoid.of (Letter.cell o))) (Finset.mem_univ o)
 
@@ -55,12 +57,13 @@ theorem R_wdF_le_crun (d : Data M) (hd : d.Running) : R (wdF d) ≤ crun M := by
   · simp [Data.Running] at hd
   have : wdF (⟨some q, l, h, r⟩ : Data M) = FreeMonoid.of .lend * w (cells l.reverse) *
       FreeMonoid.of (.head (some q) h) * w (cells r) * FreeMonoid.of .rend := by
-    apply FreeMonoid.toList.injective
+    apply FreeMonoid.ext
     simp [wdF, wd, w, FreeMonoid.toList_mul, FreeMonoid.toList_of]
   rw [this, map_mul, map_mul, map_mul, map_mul, crun]
   refine mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' le_rfl (R_cells_le _)) ?_)
     (R_cells_le _)) le_rfl
-  exact le_sum_of_mem (fun p : M.State × Option Sym => R (FreeMonoid.of (Letter.head (some p.1) p.2)))
+  exact le_sum_of_mem
+    (fun p : M.State × Option Sym => R (FreeMonoid.of (Letter.head (some p.1) p.2)))
     (Finset.mem_univ (q, h))
 
 variable [DecidableEq Sym] [DecidableEq M.State]

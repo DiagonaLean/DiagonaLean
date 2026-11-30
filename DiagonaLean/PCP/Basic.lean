@@ -2,22 +2,27 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar
 -/
+module
 
-import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
+public import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
+
+@[expose] public section
 
 /-! # Post Correspondence Problem
 
 Central notions/types and the solvability predicate for the Post Correspondence Problem.
+A `Tile` pairs a top word with a bottom word, a `Stack` is a list of tiles, and
+`DecisionProblem P` holds when some non-empty stack drawn from `P` has equal top and bottom
+concatenations (`τ1`, `τ2`).
 
 ## References
 
 * [J. E. Hopcroft, R. Motwani, J. D. Ullman,
   *Introduction to Automata Theory, Languages, and Computation*][HopcroftMotwaniUllman2006]
+* [E. L. Post, *A variant of a recursively unsolvable problem*][Post1946]
 * [Y. Forster, E. Heiter, G. Smolka,
-  *Verification of PCP-Related Computational Reductions in Coq*][ForsterHSmolka2019]
+  *Verification of PCP-Related Computational Reductions in Coq*][ForsterHeiterSmolka2018]
 -/
-
-@[expose] public section
 
 namespace DiagonaLean.PCP
 
@@ -74,7 +79,8 @@ theorem τ2_append (A B : Stack α) :
   | nil => simp
   | cons t A ih => simp [ih, List.append_assoc]
 
-/-- `P` has a solution if some non-empty subsequence `A` of `P` satisfies `τ1 A = τ2 A`. -/
+/-- `P` has a solution if some non-empty sequence `A` of tiles of `P`, repetitions allowed,
+satisfies `τ1 A = τ2 A`. -/
 def DecisionProblem (P : Stack α) : Prop :=
   ∃ A : Stack α, A ≠ [] ∧ (∀ t ∈ A, t ∈ P) ∧ τ1 A = τ2 A
 

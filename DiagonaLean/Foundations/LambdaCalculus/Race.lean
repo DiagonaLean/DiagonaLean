@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.CombinatoryLogic.Race
-import DiagonaLean.Foundations.LambdaCalculus.Translation
+public import DiagonaLean.Foundations.CombinatoryLogic.Race
+public import DiagonaLean.Foundations.LambdaCalculus.Translation
 
 @[expose] public section
 
@@ -22,7 +23,7 @@ the λ-instance of `p` is β-convertible to `tr FF` (`halt_iff_betaConv`).
 
 ## References
 
-* R. M. Smullyan, *Undecidability and recursive inseparability* (1958)
+* [R. M. Smullyan, *Undecidability and recursive inseparability*][Smullyan1958]
 -/
 
 namespace DiagonaLean.Foundations.LambdaCalculus
@@ -36,13 +37,13 @@ def linst (U : SKI) (c : Code) (n : ℕ) : Term ℕ := tr (CombinatoryLogic.inst
 /-- If `c` outputs `1` on `n`, the λ-instance is β-convertible to `tr FF`. -/
 theorem betaConv_linst_of_one {u : Code} {U : SKI} (hu : CombinatoryLogic.IsUniversal u)
     (hU : Computes U u.eval) {c : Code} {n : ℕ} (h : 1 ∈ c.eval n) :
-    BetaConv (linst U c n) (tr FF) :=
+    Conv (linst U c n) (tr FF) :=
   betaConv_of_steps (tr_mRed (CombinatoryLogic.inst_mRed_of_one hu hU h))
 
 /-- If `c` outputs `0` on `n`, the λ-instance is not β-convertible to `tr FF`. -/
 theorem not_betaConv_linst_of_zero {u : Code} {U : SKI} (hu : CombinatoryLogic.IsUniversal u)
     (hU : Computes U u.eval) {c : Code} {n : ℕ} (h : 0 ∈ c.eval n) :
-    ¬ BetaConv (linst U c n) (tr FF) := fun hc =>
+    ¬ Conv (linst U c n) (tr FF) := fun hc =>
   not_betaConv_tr_TT_FF (betaConv_equivalence.trans (betaConv_equivalence.symm
     (betaConv_of_steps (tr_mRed (CombinatoryLogic.inst_mRed_of_zero hu hU h)))) hc)
 
@@ -56,9 +57,8 @@ theorem tc_tr_toChurch (n : ℕ) :
 
 /-- The code of the translation of `toChurch n` is primitive recursive in `n`. -/
 theorem tc_tr_toChurch_prim : Primrec fun n => tc (tr (toChurch n)) := by
-  have h : Primrec fun n : ℕ => (fun m => cp (tc (tr SKI.Succ)) m)^[n] (tc (tr SKI.Zero)) :=
-    Primrec.nat_iterate Primrec.id (Primrec.const _)
-      (prim_cp (Primrec.const _) Primrec.snd).to₂
+  have h : Primrec fun n : ℕ => (fun m => cp (tc (tr SKI.Succ)) m)^[n] (tc (tr SKI.Zero)) := by
+    fun_prop
   exact h.of_eq fun n => (tc_tr_toChurch n).symm
 
 /-- The code of `linst U c n` is built from the codes of its parts with `cp`. -/
@@ -75,7 +75,7 @@ theorem tc_linst_prim (U : SKI) : Primrec fun x : Code × ℕ => tc (linst U x.1
   have h' : Primrec fun x : Code × ℕ =>
       cp (cp (cp (tc (tr U)) (tc (tr (toChurch (Nat.pair (Encodable.encode x.1) x.2)))))
         (tc (tr (K ⬝ FF)))) (tc (tr TT)) := by
-    prim
+    fun_prop
   exact h'.of_eq fun x => (tc_linst U x.1 x.2).symm
 
 /-- The proof test: `k` codes a program that checks the β-conversion with codes `i`. -/
@@ -93,9 +93,11 @@ def instCode (U : SKI) (c : Code) (n : ℕ) : ℕ × ℕ := (tc (linst U c n), t
 theorem instCode_prim (U : SKI) : Primrec₂ (instCode U) :=
   (prim_pair (tc_linst_prim U) (Primrec.const _)).to₂
 
+-- Unification would otherwise evaluate the closed code `tc (tr FF)` (8 s instead of 0.1 s).
+attribute [local irreducible] Nat.pair in
 /-- The λ-instance of `c` on `n` is β-convertible to `tr FF` iff some `k` passes the proof test. -/
 theorem betaConv_iff_chk (U : SKI) (c : Code) (n : ℕ) :
-    BetaConv (linst U c n) (tr FF) ↔ ∃ k, chk k (instCode U c n) = true :=
+    Conv (linst U c n) (tr FF) ↔ ∃ k, chk k (instCode U c n) = true :=
   (betaConv_iff_checks (lc_tr _) (lc_tr _)).trans
     (exists_congr fun k => (decide_eq_true_iff (p := Checks k _ _)).symm)
 
@@ -110,8 +112,8 @@ theorem exists_raceProg (U : SKI) : ∃ C, RaceProg U C :=
 λ-instance of the race program on the data of `p` is β-convertible to `tr FF`. -/
 theorem halt_iff_betaConv {u : Code} {U : SKI} {C : Code} (hu : CombinatoryLogic.IsUniversal u)
     (hU : Computes U u.eval) (hC : RaceProg U C) (p : EncodableTM Bool × List Bool) :
-    HaltProblem p ↔ BetaConv (linst U C (Encodable.encode (dataOf p))) (tr FF) :=
-  ProofRace.halt_iff hC (Q := fun n => BetaConv (linst U C n) (tr FF))
+    HaltProblem p ↔ Conv (linst U C (Encodable.encode (dataOf p))) (tr FF) :=
+  ProofRace.halt_iff hC (Q := fun n => Conv (linst U C n) (tr FF))
     (fun _ => betaConv_iff_chk U C _)
     (fun _ h => betaConv_linst_of_one hu hU h) (fun _ h => not_betaConv_linst_of_zero hu hU h) p
 

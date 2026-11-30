@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KleeneAlgebra.Representable
-import DiagonaLean.KAComm.KleeneAlgebra.Expansion
+public import DiagonaLean.KAComm.KleeneAlgebra.Representable
+public import DiagonaLean.KAComm.KleeneAlgebra.Expansion
 
 @[expose] public section
 
@@ -21,7 +22,7 @@ namespace DiagonaLean.KAComm.KleeneAlgebra
 
 namespace TD
 
-open FreePreKA Classical
+open FreePreKA
 
 variable {A : Type*}
 
@@ -57,7 +58,8 @@ theorem mem_cpf (f : ι → A) (s : W A) :
   rw [cpf, mem_pl_sum]
   simp only [Finset.mem_univ, true_and, dg, mem_ofPair]
 
-/-- The language of `(cpf f)∗`: copies of words over the range of `f`. -/
+/-- The language of `(cpf f)∗` consists of the copies `(w, w)` of words `w` over the range of
+`f`. -/
 theorem mem_cpf_star (f : ι → A) (s : W A) :
     SetSemiring.Mem s (pl (cpf f)∗) ↔
       ∃ c : List ι, s = (FreeMonoid.ofList (c.map f), FreeMonoid.ofList (c.map f)) := by
@@ -120,6 +122,7 @@ theorem FiniteState.ofPair (t : W A) : FiniteState (ofPair t) :=
 /-- A finite sum of finite-state terms is finite-state. -/
 theorem FiniteState.sum {κ : Type*} (T : Finset κ) (g : κ → TD A)
     (h : ∀ i ∈ T, FiniteState (g i)) : FiniteState (∑ i ∈ T, g i) := by
+  classical
   induction T using Finset.induction_on with
   | empty => rw [Finset.sum_empty]; exact FiniteState.zero
   | insert i T hi ih =>

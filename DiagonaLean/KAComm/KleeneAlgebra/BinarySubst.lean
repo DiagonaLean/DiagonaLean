@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KleeneAlgebra.ExprCode
+public import DiagonaLean.KAComm.KleeneAlgebra.ExprCode
 
 @[expose] public section
 
@@ -15,12 +16,10 @@ injective substitution reflects inclusion in the language model (`pl_le_of_sb`);
 prefix code, so it is injective (`cd_injective`). The substitution on expression codes, `subC`, is
 primitive recursive, and `equiv_iff_map` moves provable equality between `Bool ⊕ Bool` and `ℕ ⊕ ℕ`.
 -/
-open scoped Computability
 
 namespace DiagonaLean.KAComm.KleeneAlgebra
 
-open Cslib.Turing Enc RExp FreePreKA TD Nat.Partrec DiagonaLean.Foundations.Computability
-open DiagonaLean.Halt DiagonaLean.Halt.Encoding
+open RExp FreePreKA TD DiagonaLean.Foundations.Computability
 
 section subst
 
@@ -50,7 +49,8 @@ theorem comm_words (u v : List B) :
   refine Commute.list_prod_left _ _ fun x hx => Commute.list_prod_right _ _ fun y hy => ?_
   obtain ⟨a, _, rfl⟩ := List.mem_map.1 hx
   obtain ⟨b, _, rfl⟩ := List.mem_map.1 hy
-  exact (mk_eq_mk (C := DComm)).2 (RExp.Equiv.comm (x := (Sum.inl a : B ⊕ B)) (y := Sum.inr b) trivial)
+  exact (mk_eq_mk (C := DComm)).2
+    (RExp.Equiv.comm (x := (Sum.inl a : B ⊕ B)) (y := Sum.inr b) trivial)
 
 /-- Substitution preserves provable equality in pre-Kleene algebra. -/
 theorem Equiv.sb (w : A → List B) {e f : RExp (A ⊕ A)} (h : Equiv DComm e f) :
@@ -144,7 +144,7 @@ theorem pl_lW (u : List B) : pl (mk (lW u) : TD B) = single (FreeMonoid.ofList u
   | cons a u ih =>
     have : (mk (lW (a :: u)) : TD B) = mk (sym (.inl a)) * mk (lW u) := rfl
     rw [this, pl_mul, ih]
-    show gen (.inl a) * _ = _
+    change gen (.inl a) * _ = _
     simp only [gen, single_mul]
     congr 1
 
@@ -155,7 +155,7 @@ theorem pl_rW (u : List B) : pl (mk (rW u) : TD B) = single (1, FreeMonoid.ofLis
   | cons a u ih =>
     have : (mk (rW (a :: u)) : TD B) = mk (sym (.inr a)) * mk (rW u) := rfl
     rw [this, pl_mul, ih]
-    show gen (.inr a) * _ = _
+    change gen (.inr a) * _ = _
     simp only [gen, single_mul]
     congr 1
 
@@ -222,7 +222,8 @@ theorem wsub_injective {w : A → List B} (h : Function.Injective (cd w)) :
 
 /-- An injective substitution reflects inclusion in the language model. -/
 theorem pl_le_of_sb {w : A → List B} (hw : Function.Injective (cd w)) {e f : RExp (A ⊕ A)}
-    (h : pl (mk (KleeneAlgebra.sb w e)) ≤ pl (mk (KleeneAlgebra.sb w f))) : pl (mk e) ≤ pl (mk f) := by
+    (h : pl (mk (KleeneAlgebra.sb w e)) ≤ pl (mk (KleeneAlgebra.sb w f))) :
+    pl (mk e) ≤ pl (mk f) := by
   intro x hx
   obtain ⟨x', hx', he⟩ := (mem_pl_sb w f _).1 (h ((mem_pl_sb w e _).2 ⟨x, hx, rfl⟩))
   rwa [← wsub_injective hw he]
@@ -285,7 +286,7 @@ theorem cd_injective : Function.Injective (cd wordOf) := fun u v h => by
   rw [hu, hv] at h'
   have := congrArg decW h'
   rw [decW_flatMap, decW_flatMap] at this
-  exact FreeMonoid.toList.injective this
+  exact FreeMonoid.ext this
 
 /-- The letters `0` and `1` of `ℕ`. -/
 def boolNat (b : Bool) : ℕ := b.toNat
@@ -461,37 +462,26 @@ theorem subC_rc (e : RExp (ℕ ⊕ ℕ)) : subC (rc e) = rc (toNat (sbB e)) := b
     · exact (subC_cs _).trans (rc_lW a).symm
     · exact (subC_cs _).trans (rc_rW a).symm
   | plus e f ihe ihf =>
-    show subC (cp (rc e) (rc f)) = cp (rc (toNat (sbB e))) (rc (toNat (sbB f)))
+    change subC (cp (rc e) (rc f)) = cp (rc (toNat (sbB e))) (rc (toNat (sbB f)))
     rw [subC_cp, ihe, ihf]
   | mul e f ihe ihf =>
-    show subC (cm (rc e) (rc f)) = cm (rc (toNat (sbB e))) (rc (toNat (sbB f)))
+    change subC (cm (rc e) (rc f)) = cm (rc (toNat (sbB e))) (rc (toNat (sbB f)))
     rw [subC_cm, ihe, ihf]
   | star e ih =>
-    show subC (ct (rc e)) = ct (rc (toNat (sbB e)))
+    change subC (ct (rc e)) = ct (rc (toNat (sbB e)))
     rw [subC_ct, ih]
 
 /-- `wC` is primitive recursive. -/
-theorem wC_prim : Primrec wC := by
-  unfold wC
-  exact Primrec.nat_iterate (prim_div Primrec.id (Primrec.const 2))
-    (prim_cm (prim_cs (prim_mod Primrec.id (Primrec.const 2))) (Primrec.const co))
-    (Primrec₂.mk (prim_cm (prim_cs (prim_add (Primrec.const 2)
-      (prim_mod Primrec.fst (Primrec.const 2)))) Primrec.snd))
+@[fun_prop] theorem wC_prim : Primrec wC := by
+  unfold wC; fun_prop
 
 /-- `subV` is primitive recursive. -/
-theorem subV_prim : Primrec subV := by
+@[fun_prop] theorem subV_prim : Primrec subV := by
   unfold subV
-  have hw := wC_prim
-  repeat' first
-    | exact hw.comp (prim_snd (prim_unpair (prim_length Primrec.id)))
-    | prim_step
+  fun_prop
 
 /-- `subC` is primitive recursive. -/
-theorem subC_prim : Primrec subC := by
-  have hT : Primrec subT :=
-    Primrec.nat_iterate Primrec.id (Primrec.const [])
-      (Primrec₂.mk (prim_append Primrec.snd
-        (prim_cons (subV_prim.comp Primrec.snd) (Primrec.const []))))
-  exact subV_prim.comp hT
+@[fun_prop] theorem subC_prim : Primrec subC := by
+  unfold subC subT; fun_prop
 
 end DiagonaLean.KAComm.KleeneAlgebra

@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mathlib.Tactic.DeriveFintype
-import DiagonaLean.Foundations.Computability.ListConfig
+public import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mathlib.Tactic.DeriveFintype
+public import DiagonaLean.Foundations.Computability.ListConfig
 
 @[expose] public section
 
@@ -120,7 +121,13 @@ theorem length_wd_dstep (d : Data M) : (wd (dstep M d)).length ≤ (wd d).length
   · simp only [length_wd, dstep]
     rcases M.tr q h with ⟨⟨wr, _ | _ | _⟩, q'⟩
     · simp
-    · cases l <;> (simp; try omega)
-    · cases r <;> (simp; try omega)
+    · cases l
+      · simp
+      · simp
+        omega
+    · cases r
+      · simp
+      · simp
+        omega
 
 end DiagonaLean.KAComm.KleeneAlgebra.Enc

@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.RunAfterWrite
-import DiagonaLean.KAComm.KleeneAlgebra.ExprCode
-import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.Halting
+public import DiagonaLean.Foundations.Computability.RunAfterWrite
+public import DiagonaLean.KAComm.KleeneAlgebra.ExprCode
+public import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.Halting
 
 @[expose] public section
 
@@ -16,14 +17,16 @@ It differs from `eqRed` in three ways: the input is `[]` (the machine ignores it
 renamed by the explicit `letC`, and the sums over all letters follow the explicit order `letters`.
 These sums are provably equal to those of `rhsS`, so the separation facts carry over. If `NM K l`
 outputs `[true]` the two sides are equal in `T Σ̈`, and if it outputs `[false]` they are equal
-neither in `K Σ̈` nor in `T Σ̈`.
--/
+neither in `K Σ̈` nor in `T Σ̈`
 
-open scoped Computability
+## References
+
+* [A. Azevedo de Amorim, C. Zhang, M. Gaboardi][AmorimZhangGaboardi2024], Theorem 18
+-/
 
 namespace DiagonaLean.KAComm.KleeneAlgebra
 
-open Cslib.Turing Enc RExp FreePreKA TD DiagonaLean.Foundations.Computability
+open Enc RExp FreePreKA TD DiagonaLean.Foundations.Computability
 
 section letC
 
@@ -39,7 +42,10 @@ def letC : Letter Bool St → ℕ
 /-- `letC` is injective. -/
 theorem letC_injective : Function.Injective (letC : Letter Bool St → ℕ) := by
   rintro (_ | _ | a | ⟨q, a⟩) (_ | _ | b | ⟨r, b⟩) h <;>
-    simp [letC, Nat.pair_eq_pair] at h ⊢
+    simp only [letC, Nat.pair_eq_pair, Nat.reduceEqDiff, false_and, Nat.succ_ne_self,
+        OfNat.ofNat_ne_one, OfNat.ofNat_ne_zero, OfNat.one_ne_ofNat, OfNat.zero_ne_ofNat,
+        _root_.zero_ne_one, and_true, one_ne_zero, true_and, Letter.cell.injEq,
+        Letter.head.injEq] at h ⊢
   · exact hc_injective h
   · exact ⟨qc_injective h.1, hc_injective h.2⟩
 
@@ -189,7 +195,8 @@ theorem rInst_pos (h : (NM K l).Outputs [] [true]) :
   exact (provable_iff_equiv _).1 this
 
 /-- A machine with output `0` makes `redA K l ≤ redB K l` false in the model. -/
-theorem not_modelLe (h : (NM K l).Outputs [] [false]) : ¬ ModelLe (redA K l, redB K l) := fun hle => by
+theorem not_modelLe (h : (NM K l).Outputs [] [false]) :
+    ¬ ModelLe (redA K l, redB K l) := fun hle => by
   have h₁ := pl_le_of_map letC_injective hle
   rw [mk_rhsN] at h₁
   exact not_pl_le_of_outputs h (by decide) h₁

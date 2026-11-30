@@ -2,42 +2,43 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KATermEqBool.Reductions.Halt_to_KATermEqBool
-import DiagonaLean.Halt.Inseparable
+public import DiagonaLean.KAComm.KATermEqBool.Reductions.Halt_to_KATermEqBool
+public import DiagonaLean.Halt.Inseparable
+public import DiagonaLean.KAComm.KleeneAlgebra.BoolCode
+public import DiagonaLean.KAComm.KATermEqBool.Reductions.HaltCanon_to_KATermEqBool
+public import DiagonaLean.Foundations.Computability.HaltResults
+public import DiagonaLean.Foundations.Computability.ReduceFrom
 
 @[expose] public section
 
 /-! # Undecidability of equality on `K Σ̈` over `{0, 1}`
 
-Provable equality in Kleene algebra with commutativity over `{0, 1}` is `Undecidable`
-(`undecidableKATermEqBool`), given finite constants that are only known to exist. No Turing machine
-decides it under the encoding `encBool` of a pair of expressions as the binary digits of its code
-(`not_machineDecidable_kaTermEqBool`), or under any encoding that a machine computes from `encBool`
-(`not_machineDecidable_kaTermEqBool_of_conv`).
+The reduction from canonical machines, `canonReductionB B C` (`KAComm/KleeneAlgebra/CanonRace.lean`,
+correct by `haltCanon_reducesto_spec` in `Reductions/HaltCanon_to_KATermEqBool.lean`), is proved
+computable, so `KAComm.KATermEqBool.fromHaltWith B C …` is a proved halting reduction to provable
+equality in Kleene algebra with commutativity over `{0, 1}`, for each choice of the interpreter
+constants `B` and the race program `C`. These exist only classically, so halting-hardness, a
+proposition, obtains them in its proof (`KAComm.KATermEqBool.haltHard`); the problem is undecidable
+(`KAComm.KATermEqBool.not_computablePred`) and no machine decides it under any computable encoding
+(`KAComm.KATermEqBool.not_machineDecidable`).
+
+Independently, no Turing machine decides it under the encoding `encBool` of a pair of expressions as
+the binary digits of its code (`not_machineDecidable_kaTermEqBool`), or under any encoding that a
+machine computes from `encBool` (`not_machineDecidable_kaTermEqBool_of_conv`). The synthetic result
+is in `SynthHardness.lean`.
 
 ## References
 
 * [A. Azevedo de Amorim, C. Zhang, M. Gaboardi][AmorimZhangGaboardi2024], Theorems 18 and 19
+* [R. M. Smullyan, *Undecidability and recursive inseparability*][Smullyan1958]
 -/
-
-open scoped Computability
 
 namespace DiagonaLean.KAComm.KATermEqBool.Reduction
 
-open DiagonaLean.KAComm.KleeneAlgebra Cslib.Turing RExp TD FreePreKA Nat.Partrec
-  DiagonaLean.Foundations.Computability DiagonaLean.Halt DiagonaLean.Halt.Encoding
-  DiagonaLean.Synthetic.Definitions DiagonaLean.Synthetic.Notation
-  DiagonaLean.Halt.Undecidable
-
-/-- **Provable equality in Kleene algebra with commutativity over `{0, 1}` is `Undecidable`**, given
-the interpreter constants `B` (`exists_base`) and the race program `C` (`exists_raceProgB`). These
-finite constants are only known to exist, since Mathlib's construction of a program from a `Partrec`
-function is not executable, so they are arguments rather than computed here. The statement without
-them is `not_machineDecidable_kaTermEqBool`. -/
-def undecidableKATermEqBool (B : Base) (C : Code) (hB : B.Good) (hC : RaceProgB true B C) :
-    Undecidable KATermEqBoolProblem :=
-  haltReducesKATermEqBool B C hB hC
+open DiagonaLean.KAComm.KleeneAlgebra Cslib.Turing Nat.Partrec DiagonaLean.Foundations.Computability
+  DiagonaLean.Synthetic.Definitions DiagonaLean.Halt.Undecidable
 
 /-- **No Turing machine decides provable equality in Kleene algebra over `{0, 1}`.** -/
 theorem not_machineDecidable_kaTermEqBool : ¬ MachineDecidable encBool KATermEqBoolProblem :=
@@ -53,3 +54,22 @@ theorem not_machineDecidable_kaTermEqBool_of_conv {enc : InstB → List Bool}
   Halt.Inseparable.not_machineDecidable_of_conv not_machineDecidable_kaTermEqBool hR
 
 end DiagonaLean.KAComm.KATermEqBool.Reduction
+
+namespace DiagonaLean.KAComm.KATermEqBool
+
+open DiagonaLean.KAComm.KleeneAlgebra Nat.Partrec DiagonaLean.Foundations.Computability
+  DiagonaLean.Synthetic.Definitions
+
+/-- **A proved halting reduction**, given the interpreter constants `B` and the race program `C`. -/
+def fromHaltWith (B : Base) (C : Code) (hB : B.Good) (hC : RaceProgB true B C) :
+    HaltReduction KATermEqBoolProblem :=
+  ⟨canonReductionB B C, (canonReductionB_prim B C).to_comp, haltCanon_reducesto_spec hB hC⟩
+
+-- Halting-hardness and its consequences: the interpreter constants and the race program exist
+-- (`exists_base`, `exists_raceProgB`), so the proof obtains them, and only the existence of a
+-- reduction is stated.
+halt_results KATermEqBoolProblem from
+  exists_base.elim fun B hB => (exists_raceProgB true B).elim fun C hC =>
+    ⟨fromHaltWith B C hB hC⟩
+
+end DiagonaLean.KAComm.KATermEqBool

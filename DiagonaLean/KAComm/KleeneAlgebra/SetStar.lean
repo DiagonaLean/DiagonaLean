@@ -2,9 +2,10 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KleeneAlgebra.PreKleene
-import Mathlib.Data.Set.Semiring
+public import Mathlib.Data.Set.Semiring
+public import DiagonaLean.KAComm.KleeneAlgebra.PreKleene
 
 @[expose] public section
 
@@ -28,16 +29,16 @@ namespace DiagonaLean.KAComm.KleeneAlgebra
 
 namespace SetSemiring
 
-open _root_.SetSemiring (down)
+open _root_.SetSemiring (ofSet)
 
 variable {M : Type*}
 
 /-- Membership in an element of `SetSemiring M`. -/
-def Mem (x : M) (s : _root_.SetSemiring M) : Prop := x ∈ s.down
+def Mem (x : M) (s : _root_.SetSemiring M) : Prop := x ∈ s.toSet
 
 /-- Two elements of `SetSemiring M` with the same members are equal. -/
 theorem ext {s t : _root_.SetSemiring M} (h : ∀ x, Mem x s ↔ Mem x t) : s = t :=
-  Set.ext h
+  _root_.SetSemiring.ext (Set.ext h)
 
 /-- Nothing is a member of `0`. -/
 theorem mem_zero (x : M) : ¬ Mem x (0 : _root_.SetSemiring M) := fun h => h
@@ -46,8 +47,8 @@ theorem mem_zero (x : M) : ¬ Mem x (0 : _root_.SetSemiring M) := fun h => h
 theorem mem_add (x : M) (s t : _root_.SetSemiring M) : Mem x (s + t) ↔ Mem x s ∨ Mem x t :=
   Iff.rfl
 
-/-- `x ∈ Set.up s` iff `x ∈ s`. -/
-theorem mem_up (x : M) (s : Set M) : Mem x (Set.up s) ↔ x ∈ s := Iff.rfl
+/-- `x ∈ ofSet s` iff `x ∈ s`. -/
+theorem mem_up (x : M) (s : Set M) : Mem x (ofSet s) ↔ x ∈ s := Iff.rfl
 
 /-- `s ≤ t` iff every member of `s` is a member of `t`. -/
 theorem le_iff (s t : _root_.SetSemiring M) : s ≤ t ↔ ∀ x, Mem x s → Mem x t := Iff.rfl
@@ -60,11 +61,11 @@ theorem mem_one (x : M) : Mem x (1 : _root_.SetSemiring M) ↔ x = 1 := Iff.rfl
 /-- `x ∈ s * t` iff `x = a * b` for some `a ∈ s` and `b ∈ t`. -/
 theorem mem_mul (x : M) (s t : _root_.SetSemiring M) :
     Mem x (s * t) ↔ ∃ a, Mem a s ∧ ∃ b, Mem b t ∧ a * b = x := by
-  unfold Mem; rw [_root_.SetSemiring.down_mul, Set.mem_mul]
+  unfold Mem; rw [_root_.SetSemiring.toSet_mul, Set.mem_mul]
 
 /-- The star of `s` is the set of finite products of members of `s`. -/
 instance instKStar : KStar (_root_.SetSemiring M) :=
-  ⟨fun s => Set.up {x | ∃ l : List M, (∀ y ∈ l, Mem y s) ∧ l.prod = x}⟩
+  ⟨fun s => ofSet {x | ∃ l : List M, (∀ y ∈ l, Mem y s) ∧ l.prod = x}⟩
 
 /-- `x ∈ s∗` iff `x` is the product of a list of members of `s`. -/
 theorem mem_kstar (x : M) (s : _root_.SetSemiring M) :

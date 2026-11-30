@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.Foundations.Computability.CodeSim
-import DiagonaLean.Halt.Helpers
-import DiagonaLean.Halt.Inseparable
+public import DiagonaLean.Foundations.Computability.CodeSim
+public import DiagonaLean.Halt.Helpers
+public import DiagonaLean.Halt.Inseparable
 
 @[expose] public section
 
@@ -45,13 +46,8 @@ theorem readOut_part : Partrec readOut := by
   · have h : Primrec fun y : (List (ℕ × ℕ) × SC) × ℕ => decide (Test y.1 y.2) :=
       test_prim.decide
     exact (h.to_comp.partrec).of_eq fun y => rfl
-  · have hit : Primrec fun y : (List (ℕ × ℕ) × SC) × ℕ => (sstep y.1.1)^[y.2] y.1.2 :=
-      Primrec.nat_iterate Primrec.snd (prim_snd Primrec.fst)
-        (sstep_prim.comp (prim_pair (prim_fst (prim_fst Primrec.fst)) Primrec.snd)).to₂
-    have h : Primrec fun y : (List (ℕ × ℕ) × SC) × ℕ => outBit ((sstep y.1.1)^[y.2] y.1.2) := by
-      unfold outBit
-      exact Primrec.ite (pred_eq (prim_fst (prim_snd (prim_snd hit))) (Primrec.const _))
-        (Primrec.const 1) (Primrec.const 0)
+  · have h : Primrec fun y : (List (ℕ × ℕ) × SC) × ℕ => outBit ((sstep y.1.1)^[y.2] y.1.2) := by
+      unfold outBit; fun_prop
     exact h.to_comp
 
 /-- **The reader returns the output bit.** If `M` outputs `[b]` on `w`, then `readOut` on the
@@ -71,7 +67,7 @@ theorem mem_readOut {M : EncodableTM Bool} {w : List Bool} {b : Bool}
       iterate_absD _ k
     have hk' : ((sstep (rowsE M))^[k] (absD (initData w))).1 = 0 := hk
     rw [hit] at hk'
-    show outBit ((sstep (rowsE M))^[k] (absD (initData w))) = if b then 1 else 0
+    change outBit ((sstep (rowsE M))^[k] (absD (initData w))) = if b then 1 else 0
     rw [hit]
     generalize hD : (dstep M.toSingleTapeTM)^[k] (initData w : Data M.toSingleTapeTM) = D at hk' ⊢
     have hs : D.state = Option.none := by

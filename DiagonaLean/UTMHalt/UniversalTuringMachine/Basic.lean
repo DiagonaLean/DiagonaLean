@@ -2,20 +2,29 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aristotle (Harmonic)
 -/
+module
 
-import DiagonaLean.Halt.Undecidable
+public import DiagonaLean.Halt.Undecidable
+public import DiagonaLean.Foundations.Computability.CodeSim
 
-/-! # Universal Turing Machines
+@[expose] public section
 
-A universal Turing machine is a single machine that can simulate every other machine.
+/-! # Universal Turing machines
+
+A universal Turing machine is a single machine that can simulate every other machine. A machine
+`U` is weakly universal (`IsWeaklyUniversal`) if it halts on `instanceEncoding tm w` exactly when
+`tm` halts on `w`, and universal (`IsUniversal`) if it also produces the same output. Both are
+instances of `IsWeaklyUniversalWrt` and `IsUniversalWrt` for an arbitrary `InstanceEncoding`.
+
+Equal instance encodings give machines that halt and output alike on equal inputs
+(`halts_iff_of_instanceEncoding_eq`, `outputs_iff_of_instanceEncoding_eq`), so the conditions
+of `IsUniversal` on two machines with the same code do not conflict.
 
 ## References
 
 * [J. E. Hopcroft, R. Motwani, J. D. Ullman,
   *Introduction to Automata Theory, Languages, and Computation*][HopcroftMotwaniUllman2006]
 -/
-
-@[expose] public section
 
 open Cslib.Turing SingleTapeTM DiagonaLean.Halt DiagonaLean.Halt.Encoding
      DiagonaLean.Halt.Helpers
@@ -32,6 +41,29 @@ abbrev InstanceEncoding := List Bool → List Bool → List Bool
 `tm`, paired with the input `w`. -/
 noncomputable def instanceEncoding (tm : EncodableTM Bool)
     (w : List Bool) : List Bool := encodePair (encodeBoolTM tm) w
+
+/-- If `instanceEncoding tm₁ w₁ = instanceEncoding tm₂ w₂`, then the two machine codes are equal
+and the two inputs are equal. -/
+theorem instanceEncoding_inj {tm₁ tm₂ : EncodableTM Bool} {w₁ w₂ : List Bool}
+    (h : instanceEncoding tm₁ w₁ = instanceEncoding tm₂ w₂) :
+    encodeBoolTM tm₁ = encodeBoolTM tm₂ ∧ w₁ = w₂ :=
+  encodePair_encodeBoolTM_inj h
+
+/-- If `instanceEncoding tm₁ w₁ = instanceEncoding tm₂ w₂`, then `tm₁` halts on `w₁` iff `tm₂`
+halts on `w₂`. -/
+theorem halts_iff_of_instanceEncoding_eq {tm₁ tm₂ : EncodableTM Bool} {w₁ w₂ : List Bool}
+    (h : instanceEncoding tm₁ w₁ = instanceEncoding tm₂ w₂) :
+    Halts tm₁.toSingleTapeTM w₁ ↔ Halts tm₂.toSingleTapeTM w₂ := by
+  obtain ⟨hc, rfl⟩ := instanceEncoding_inj h
+  exact Foundations.Computability.halts_iff_of_code_eq hc w₁
+
+/-- If `instanceEncoding tm₁ w₁ = instanceEncoding tm₂ w₂`, then `tm₁` outputs `v` on `w₁` iff
+`tm₂` outputs `v` on `w₂`. -/
+theorem outputs_iff_of_instanceEncoding_eq {tm₁ tm₂ : EncodableTM Bool} {w₁ w₂ : List Bool}
+    (h : instanceEncoding tm₁ w₁ = instanceEncoding tm₂ w₂) (v : List Bool) :
+    tm₁.toSingleTapeTM.Outputs w₁ v ↔ tm₂.toSingleTapeTM.Outputs w₂ v := by
+  obtain ⟨hc, rfl⟩ := instanceEncoding_inj h
+  exact Foundations.Computability.outputs_iff_of_code_eq hc w₁ v
 
 /-- `U` is *weakly universal* with respect to the pairing `pair` if, for every machine
 `tm` and input `w`, it halts on `pair ⟪tm⟫ w` exactly when `tm` halts on `w`. -/

@@ -2,11 +2,15 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar
 -/
+module
 
-import DiagonaLean.MPCP.Basic
-import DiagonaLean.PCP.Basic
+public import DiagonaLean.MPCP.Basic
+public import DiagonaLean.PCP.Basic
+public import DiagonaLean.Synthetic.Definitions
 
-/-! # MPCP ⪯ₘ PCP
+@[expose] public section
+
+/-! # MPCP ⪯_s PCP
 
 Many-one reduction from the Modified Post Correspondence Problem to PCP,
 following the Hopcroft–Ullman construction and the Coq formalisation of
@@ -14,10 +18,13 @@ Forster, Heiter, and Smolka [ForsterHeiterSmolka2018].
 
 The alphabet `α` is extended with two fresh markers `⋕` and `₹`.
 The interleaving functions `hashL` (hash before) and `hashR` (hash after)
-satisfy the key duality `hashL x ++ [⋕] = ⋕ :: hashR x`, which is what
+satisfy the duality `hashL x ++ [⋕] = ⋕ :: hashR x`, which is what
 allows the end tile to close a solution. The three tile roles are:
 `tileStart` (forces every solution to begin with it), `tileReg` (encodes
 an MPCP card), and `tileEnd` (closes the match).
+
+`mpcp_iff_pcp` proves the equivalence, and `mpcp_reducesto_pcp_spec` states it as a many-one
+reduction through `fun x => mpcpToPcp x.1 x.2`.
 
 ## References
 
@@ -26,8 +33,6 @@ an MPCP card), and `tileEnd` (closes the match).
 * [Y. Forster, E. Heiter, G. Smolka,
   *Verification of PCP-Related Computational Reductions in Coq*][ForsterHeiterSmolka2018]
 -/
-
-@[expose] public section
 
 namespace DiagonaLean.PCP.Reduction
 
@@ -95,7 +100,7 @@ theorem hashR_append (x y : List α) :
   | nil => simp
   | cons a x ih => simp [ih]
 
-/-- Key duality: `hashL x ++ [⋕] = ⋕ :: hashR x`.
+/-- `hashL x ++ [⋕] = ⋕ :: hashR x`.
 This allows the end tile to close a solution by converting a `hashL` suffix
 into a `hashR` prefix. -/
 theorem hashL_snoc_eq (x : List α) :
@@ -111,7 +116,7 @@ theorem hashL_ne_hash_hashR (x y : List α) :
   induction x generalizing y with
   | nil => simp
   | cons a x ih =>
-    simp
+    simp only [hashL_cons, ne_eq, List.cons.injEq, true_and]
     intro h
     cases y with
     | nil => simp at h
@@ -258,11 +263,11 @@ theorem τ2_ne_hash_head (c : Tile α) (R : Stack α) (B : Stack (Ext α))
         (by cases d; simp_all)
 
 /-- Any non-empty matching PCP solution drawn from `mpcpToPcp c R` must begin
-with the start tile. This is the key invariant for the backward direction. -/
+with the start tile. The backward direction rests on this invariant. -/
 theorem match_start (c : Tile α) (R : Stack α)
     (d : Tile (Ext α)) (B : Stack (Ext α))
     (hmem : ∀ t ∈ d :: B, t ∈ mpcpToPcp c R)
-    (heq  : τ1 (d :: B) = τ2 (d :: B)) :
+    (heq : τ1 (d :: B) = τ2 (d :: B)) :
     d = tileStart c := by
   have hd : d ∈ mpcpToPcp c R := hmem d (List.mem_cons_self)
   have hB : ∀ t ∈ B, t ∈ mpcpToPcp c R :=
@@ -307,7 +312,7 @@ private theorem τ1_regsOf (A : Stack α) :
   induction A with
   | nil => rfl
   | cons s A ih =>
-    show τ1 (List.filterMap _ (s :: A)) = hashL (τ1 (s :: A))
+    change τ1 (List.filterMap _ (s :: A)) = hashL (τ1 (s :: A))
     rw [List.filterMap_cons, τ1_cons, hashL_append]
     by_cases h : s.top ≠ [] ∨ s.bot ≠ []
     · rw [ite_eq_left h]
@@ -324,7 +329,7 @@ private theorem τ2_regsOf (A : Stack α) :
   induction A with
   | nil => rfl
   | cons s A ih =>
-    show τ2 (List.filterMap _ (s :: A)) = hashR (τ2 (s :: A))
+    change τ2 (List.filterMap _ (s :: A)) = hashR (τ2 (s :: A))
     rw [List.filterMap_cons, τ2_cons, hashR_append]
     by_cases h : s.top ≠ [] ∨ s.bot ≠ []
     · rw [ite_eq_left h]
@@ -347,7 +352,7 @@ private theorem mem_regsOf (A : Stack α) (t : Tile (Ext α))
 /-- If `(c, R)` admits an MPCP solution `A`, then `mpcpToPcp c R` admits a PCP solution. -/
 theorem mpcp_to_pcp_solution (c : Tile α) (R : Stack α)
     (A : Stack α)
-    (hA  : ∀ t ∈ A, t ∈ c :: R)
+    (hA : ∀ t ∈ A, t ∈ c :: R)
     (heq : c.top ++ τ1 A = c.bot ++ τ2 A) :
     ∃ B : Stack (Ext α),
       B ≠ [] ∧
@@ -397,7 +402,8 @@ theorem hashL_append_rupee_ne (x y : List α) (w₁ w₂ : List (Ext α)) :
     | nil => intro h; simp at h
     | cons b y =>
       intro h
-      simp at h
+      simp only [hashL_cons, List.cons_append, hashR_cons, List.cons.injEq, Ext.sym.injEq,
+          true_and] at h
       exact ih y h.2
 
 /-- `hashR x ++ ₹ :: w₁ = hashR y ++ ₹ :: w₂` implies `x = y`.
@@ -413,7 +419,7 @@ theorem hashR_append_rupee_inj (x y : List α) (w₁ w₂ : List (Ext α))
     cases y with
     | nil => simp at h
     | cons b y =>
-      simp at h
+      simp only [hashR_cons, List.cons_append, List.cons.injEq, Ext.sym.injEq, true_and] at h
       obtain ⟨h1, h2⟩ := h
       rw [h1, ih y h2]
 
@@ -422,7 +428,7 @@ reduced instance, and a matching state `(u, v)` capturing accumulated tops and b
 reconstruct an MPCP-style match. This drives the inductive step of the backward direction. -/
 theorem pcp_to_mpcp_solution_gen (c : Tile α) (R : Stack α)
     (B : Stack (Ext α)) (u v : List α)
-    (hB  : ∀ t ∈ B, t ∈ mpcpToPcp c R)
+    (hB : ∀ t ∈ B, t ∈ mpcpToPcp c R)
     (hmatch : hashL u ++ τ1 B = ⋕ :: hashR v ++ τ2 B) :
     ∃ A : Stack α, (∀ t ∈ A, t ∈ c :: R) ∧
       u ++ τ1 A = v ++ τ2 A := by
@@ -471,9 +477,9 @@ theorem pcp_to_mpcp_solution_gen (c : Tile α) (R : Stack α)
 /-- If the reduced PCP instance has a solution, the original MPCP instance has a solution. -/
 theorem pcp_to_mpcp_solution (c : Tile α) (R : Stack α)
     (B : Stack (Ext α))
-    (hne  : B ≠ [])
-    (hB   : ∀ t ∈ B, t ∈ mpcpToPcp c R)
-    (heq  : τ1 B = τ2 B) :
+    (hne : B ≠ [])
+    (hB : ∀ t ∈ B, t ∈ mpcpToPcp c R)
+    (heq : τ1 B = τ2 B) :
     ∃ A : Stack α, (∀ t ∈ A, t ∈ c :: R) ∧
       c.top ++ τ1 A = c.bot ++ τ2 A := by
   cases B with
@@ -492,7 +498,7 @@ theorem pcp_to_mpcp_solution (c : Tile α) (R : Stack α)
 /-- MPCP reduces many-one to PCP via `mpcpToPcp`: `(c, R)` has an MPCP solution
 iff `mpcpToPcp c R` has a PCP solution. -/
 theorem mpcp_iff_pcp (c : Tile α) (R : Stack α) :
-    MPCP.DecisionProblem c R ↔ PCP.DecisionProblem (mpcpToPcp c R) := by
+    MPCP.Solvable c R ↔ PCP.DecisionProblem (mpcpToPcp c R) := by
   constructor
   · rintro ⟨A, hA, heq⟩
     obtain ⟨B, hne, hB, heqB⟩ := mpcp_to_pcp_solution c R A hA heq
@@ -500,5 +506,13 @@ theorem mpcp_iff_pcp (c : Tile α) (R : Stack α) :
   · rintro ⟨B, hne, hB, heq⟩
     obtain ⟨A, hA, heqA⟩ := pcp_to_mpcp_solution c R B hne hB heq
     exact ⟨A, hA, heqA⟩
+
+open DiagonaLean.Synthetic.Definitions
+
+/-- `mpcpToPcp` witnesses that MPCP many-one reduces to PCP over the extended alphabet. -/
+theorem mpcp_reducesto_pcp_spec :
+    (@MPCP.DecisionProblem α) ⪯_s[fun x => mpcpToPcp x.1 x.2]
+      (@PCP.DecisionProblem (Ext α)) :=
+  fun x => mpcp_iff_pcp x.1 x.2
 
 end DiagonaLean.PCP.Reduction

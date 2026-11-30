@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KleeneAlgebra.Doubled
+public import DiagonaLean.KAComm.KleeneAlgebra.Doubled
 
 @[expose] public section
 
@@ -18,8 +19,6 @@ of a monoid is shown to be a Kleene algebra.
 
 * [A. Azevedo de Amorim, C. Zhang, M. Gaboardi][AmorimZhangGaboardi2024], Section 2, Theorem 18
 -/
-
-open scoped Computability
 
 namespace DiagonaLean.KAComm.KleeneAlgebra
 
@@ -52,7 +51,7 @@ inductive KAEquiv (C : X → X → Prop) : RExp X → RExp X → Prop where
   | kstar_mul_le_self {a b} : KAEquiv C (plus (mul a b) b) b →
       KAEquiv C (plus (mul (star a) b) b) b
 
-/-- Reflexivity of `KAEquiv`. -/
+/-- `KAEquiv C` is reflexive. -/
 theorem KAEquiv.refl {C : X → X → Prop} (e : RExp X) : KAEquiv C e e := .ofEquiv (.refl e)
 
 /-- The setoid of provable equality in Kleene algebra. -/
@@ -230,7 +229,7 @@ instance : IdemSemiring (FreeKA X C) :=
   IdemSemiring.ofSemiring fun a => by induction a using ind; exact ax (Equiv.plus_idem _)
 
 /-- Left unfolding, packaged only to reuse the pre-Kleene lemmas in the instance below. -/
-private abbrev preKA : PreKleeneAlgebra (FreeKA X C) where
+abbrev preKA : PreKleeneAlgebra (FreeKA X C) where
   kstar_unfold a := by induction a using ind; exact ax (Equiv.unfold _)
 
 /-- `K X` is a Kleene algebra. -/

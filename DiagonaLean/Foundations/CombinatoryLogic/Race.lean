@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import Cslib.Languages.CombinatoryLogic.Evaluation
-import Cslib.Languages.CombinatoryLogic.PartrecToSKI
-import DiagonaLean.Foundations.CombinatoryLogic.ProofSearch
-import DiagonaLean.Foundations.Computability.ProofRace
+public import Cslib.Languages.CombinatoryLogic.Evaluation
+public import Cslib.Languages.CombinatoryLogic.PartrecToSKI
+public import DiagonaLean.Foundations.CombinatoryLogic.ProofSearch
+public import DiagonaLean.Foundations.Computability.ProofRace
 
 @[expose] public section
 
@@ -26,7 +27,7 @@ halting run comes first it returns `1`, and otherwise `0`. Smullyan's argument g
 
 ## References
 
-* R. M. Smullyan, *Undecidability and recursive inseparability* (1958)
+* [R. M. Smullyan, *Undecidability and recursive inseparability*][Smullyan1958]
 -/
 
 namespace DiagonaLean.Foundations.CombinatoryLogic
@@ -89,7 +90,7 @@ theorem skc_inst_prim (U : SKI) : Primrec fun x : Code × ℕ => skc (inst U x.1
   have h' : Primrec fun x : Code × ℕ =>
       ca (ca (ca (skc U) (skc (toChurch (Nat.pair (Encodable.encode x.1) x.2)))) (skc (K ⬝ FF)))
         (skc TT) := by
-    prim
+    fun_prop
   exact h'.of_eq fun x => (skc_inst U x.1 x.2).symm
 
 /-- The proof test: `k` codes a program that checks the conversion with codes `i`. -/
@@ -107,6 +108,8 @@ def instCode (U : SKI) (c : Code) (n : ℕ) : ℕ × ℕ := (skc (inst U c n), s
 theorem instCode_prim (U : SKI) : Primrec₂ (instCode U) :=
   (prim_pair (skc_inst_prim U) (Primrec.const _)).to₂
 
+-- Unification would otherwise evaluate the closed code `skc FF`.
+attribute [local irreducible] Nat.pair in
 /-- The instance of `c` on `n` is convertible to `FF` iff some `k` passes the proof test. -/
 theorem conv_inst_iff_chk (U : SKI) (c : Code) (n : ℕ) :
     Conv (inst U c n) FF ↔ ∃ k, chk k (instCode U c n) = true :=

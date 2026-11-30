@@ -2,10 +2,11 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.Configurations
-import DiagonaLean.KAComm.KleeneAlgebra.Copy
-import DiagonaLean.KAComm.KleeneAlgebra.SingleStep
+public import DiagonaLean.KAComm.KleeneAlgebra.MachineEncoding.Configurations
+public import DiagonaLean.KAComm.KleeneAlgebra.Copy
+public import DiagonaLean.KAComm.KleeneAlgebra.SingleStep
 
 @[expose] public section
 
@@ -16,7 +17,12 @@ according to `tr q h` (adding a blank cell when the head moves past a tape end) 
 of the word through the context `⊢ C∗ ⋯ C∗ ⊣`, where `C` copies one cell. The transition term
 `R_M` is the sum of all rules (Definition 13). Its language relates each running configuration
 word to its successor (Lemma 14), and it is a representable relation on configuration words
-(Lemma 35).
+(Lemma 35)
+
+## References
+
+* [A. Azevedo de Amorim, C. Zhang, M. Gaboardi][AmorimZhangGaboardi2024],
+  Definition 13, Lemmas 14 and 35
 -/
 open scoped Computability
 
@@ -159,7 +165,7 @@ theorem mem_RM (s : W (Letter Sym M.State)) :
 
 /-- Distinct configurations have distinct words in the free monoid. -/
 theorem wdF_injective : Function.Injective (wdF : Data M → FreeMonoid (Letter Sym M.State)) :=
-  fun _ _ h => wd_injective h
+  fun _ _ h => wd_injective (congrArg FreeMonoid.toList h)
 
 variable (M) in
 /-- The set of configuration words. -/
@@ -196,7 +202,7 @@ theorem rel_RM_le {b : TD (Letter Sym M.State)} (hb : FiniteStateLe (RM M) b) :
     exact ⟨dstep M d, rfl⟩
   · intro s hs
     obtain ⟨d, -, rfl⟩ := (mem_RM s).1 hs
-    show (wd (dstep M d)).length ≤ ((wd d).length + 1) * 1
+    change (wd (dstep M d)).length ≤ ((wd d).length + 1) * 1
     have := length_wd_dstep d
     omega
 

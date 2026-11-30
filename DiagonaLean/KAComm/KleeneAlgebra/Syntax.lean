@@ -2,11 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KleeneAlgebra.Automata
-import DiagonaLean.KAComm.KleeneAlgebra.Expansion
-import Mathlib.Logic.Encodable.Basic
-import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Logic.Encodable.Basic
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import DiagonaLean.KAComm.KleeneAlgebra.Automata
+public import DiagonaLean.KAComm.KleeneAlgebra.Expansion
 
 @[expose] public section
 
@@ -22,8 +23,6 @@ alphabet. Renaming along `Sum.map g g` preserves provable inclusion (`le_map`) a
 
 * [A. Azevedo de Amorim, C. Zhang, M. Gaboardi][AmorimZhangGaboardi2024], Lemma 26
 -/
-
-open scoped Computability
 
 namespace DiagonaLean.KAComm.KleeneAlgebra
 
@@ -254,7 +253,7 @@ theorem wmap_injective {g : A → B} (hg : Function.Injective g) :
   have h : Function.Injective (FreeMonoid.map g) := fun u v huv => by
     have := congrArg FreeMonoid.toList huv
     simp only [FreeMonoid.toList_map] at this
-    exact FreeMonoid.toList.injective ((List.map_injective_iff.2 hg) this)
+    exact FreeMonoid.ext ((List.map_injective_iff.2 hg) this)
   exact Prod.map_injective.2 ⟨h, h⟩
 
 /-- The language of a renamed expression is the image of the language. -/

@@ -2,8 +2,9 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prathamesh TVH, Claude Opus
 -/
+module
 
-import DiagonaLean.KAComm.KleeneAlgebra.Instance
+public import DiagonaLean.KAComm.KleeneAlgebra.Instance
 
 @[expose] public section
 
@@ -214,7 +215,8 @@ theorem pcode_ruleS (q : M.State) (h : Option Bool) :
   · have e1 : pcode ((ruleS M q h).map phi) =
         pp (psum ((enumL (Option Bool)).map fun x =>
             pcode ((ctxS M [.cell x, .head (some q) h] [.head q' x, .cell wr]).map phi)))
-          (pcode ((ctxLS M [.lend, .head (some q) h] [.lend, .head q' none, .cell wr]).map phi)) := by
+          (pcode
+            ((ctxLS M [.lend, .head (some q) h] [.lend, .head q' none, .cell wr]).map phi)) := by
       simp only [ruleS, htr, RExp.map, map_sumL, List.map_map]
       rw [pcode_plus, pcode_sumL, List.map_map]
       rfl
@@ -224,7 +226,8 @@ theorem pcode_ruleS (q : M.State) (h : Option Bool) :
   · have e1 : pcode ((ruleS M q h).map phi) =
         pp (psum ((enumL (Option Bool)).map fun x =>
             pcode ((ctxS M [.head (some q) h, .cell x] [.cell wr, .head q' x]).map phi)))
-          (pcode ((ctxRS M [.head (some q) h, .rend] [.cell wr, .head q' none, .rend]).map phi)) := by
+          (pcode
+            ((ctxRS M [.head (some q) h, .rend] [.cell wr, .head q' none, .rend]).map phi)) := by
       simp only [ruleS, htr, RExp.map, map_sumL, List.map_map]
       rw [pcode_plus, pcode_sumL, List.map_map]
       rfl
@@ -370,7 +373,7 @@ theorem qc_nxOf (x : ℕ) : qc (nxOf (NN K l) x : Option (NM K l).State) = nxC (
   match x with
   | 0 => rfl
   | x + 1 =>
-    show (Fin.ofNat (NN K l + 1) x).val + 1 = _
+    change (Fin.ofNat (NN K l + 1) x).val + 1 = _
     simp [Fin.ofNat, nxC]
 
 /-- The rule for a state and a symbol code. -/
@@ -513,13 +516,13 @@ theorem pcode_sigNeN : pcode ((sigNeN K l).map phi) = sigNeP (NN K l) := by
   rfl
 
 /-- The code of the right-hand side. -/
-abbrev instB : ℕ :=
+def instB : ℕ :=
   cp (cm (ct (sigP (NN K l)).1) (cp (crunP K l).1 haltP.1))
     (cm (ct (sigP (NN K l)).1) (cm (sigNeP (NN K l)).1
       (cm (cm (ct (sigAllP (NN K l)).1) (rmP K l).2) (ct (rmP K l).1))))
 
 /-- The code of the left-hand side. -/
-abbrev instA : ℕ := cm (rw' [lendC, headC 1 0, rendC]).1 (ct (rmP K l).1)
+def instA : ℕ := cm (rw' [lendC, headC 1 0, rendC]).1 (ct (rmP K l).1)
 
 /-- The codes of `rInst K l`. -/
 abbrev instCode : ℕ × ℕ := (cp (instA K l) (instB K l), instB K l)
@@ -535,6 +538,7 @@ theorem rc_redB : rc (redB K l) = instB K l := by
   rw [h, map_bnd]
   have h₂ : rc (bnd ((rmS (NM K l)).map phi)) = (pcode ((rmS (NM K l)).map phi)).2 := rfl
   rw [h₂, pcode_sigN, pcode_crunS, pcode_haltS, pcode_sigNeN, pcode_sigAllN, pcode_rmS]
+  rfl
 
 /-- The code of `redA K l` is `instA K l`. -/
 theorem rc_redA : rc (redA K l) = instA K l := by
@@ -554,81 +558,66 @@ section Prim
 variable {α β γ : Type*} [Primcodable α] [Primcodable β] [Primcodable γ]
 
 /-- `pp` applied to primitive recursive functions is primitive recursive. -/
-theorem prim_pp {f g : α → P} (hf : Primrec f) (hg : Primrec g) :
+@[fun_prop] theorem prim_pp {f g : α → P} (hf : Primrec f) (hg : Primrec g) :
     Primrec fun x => pp (f x) (g x) :=
   prim_pair (prim_cp (prim_fst hf) (prim_fst hg))
     (prim_cp (Primrec.const _) (prim_cp (prim_snd hf) (prim_snd hg)))
 
 /-- `pm` applied to primitive recursive functions is primitive recursive. -/
-theorem prim_pm {f g : α → P} (hf : Primrec f) (hg : Primrec g) :
+@[fun_prop] theorem prim_pm {f g : α → P} (hf : Primrec f) (hg : Primrec g) :
     Primrec fun x => pm (f x) (g x) :=
   prim_pair (prim_cm (prim_fst hf) (prim_fst hg))
     (prim_cp (Primrec.const _) (prim_cm (prim_snd hf) (prim_snd hg)))
 
 /-- `pt` applied to a primitive recursive function is primitive recursive. -/
-theorem prim_pt {f : α → P} (hf : Primrec f) : Primrec fun x => pt (f x) :=
+@[fun_prop] theorem prim_pt {f : α → P} (hf : Primrec f) : Primrec fun x => pt (f x) :=
   prim_pair (prim_ct (prim_fst hf))
     (prim_cp (Primrec.const _) (prim_cm (prim_snd hf) (prim_ct (prim_fst hf))))
 
 /-- `ps` applied to a primitive recursive function is primitive recursive. -/
-theorem prim_ps {f : α → ℕ} (hf : Primrec f) : Primrec fun x => ps (f x) :=
+@[fun_prop] theorem prim_ps {f : α → ℕ} (hf : Primrec f) : Primrec fun x => ps (f x) :=
   prim_pair (prim_cs hf) (prim_cp (Primrec.const _) (prim_cs hf))
 
 /-- `psum` applied to a primitive recursive function is primitive recursive. -/
-theorem prim_psum {f : α → List P} (hf : Primrec f) : Primrec fun x => psum (f x) :=
-  Primrec.list_foldr (h := fun _ y => pp y.1 y.2) hf (Primrec.const pz)
-    (Primrec₂.mk (prim_pp (prim_fst Primrec.snd) (prim_snd Primrec.snd)))
+@[fun_prop] theorem prim_psum {f : α → List P} (hf : Primrec f) : Primrec fun x => psum (f x) := by
+  unfold psum; fun_prop
 
 /-- `pprod` applied to a primitive recursive function is primitive recursive. -/
-theorem prim_pprod {f : α → List P} (hf : Primrec f) : Primrec fun x => pprod (f x) :=
-  Primrec.list_foldr (h := fun _ y => pm y.1 y.2) hf (Primrec.const po)
-    (Primrec₂.mk (prim_pm (prim_fst Primrec.snd) (prim_snd Primrec.snd)))
+@[fun_prop] theorem prim_pprod {f : α → List P} (hf : Primrec f) :
+    Primrec fun x => pprod (f x) := by
+  unfold pprod; fun_prop
 
 /-- `lw` applied to a primitive recursive function is primitive recursive. -/
-theorem prim_lw {f : α → List ℕ} (hf : Primrec f) : Primrec fun x => lw (f x) :=
+@[fun_prop] theorem prim_lw {f : α → List ℕ} (hf : Primrec f) : Primrec fun x => lw (f x) :=
   prim_pprod (prim_map hf (prim_ps (prim_mul (Primrec.const 2) Primrec.snd)))
 
 /-- `rw'` applied to a primitive recursive function is primitive recursive. -/
-theorem prim_rw' {f : α → List ℕ} (hf : Primrec f) : Primrec fun x => rw' (f x) :=
+@[fun_prop] theorem prim_rw' {f : α → List ℕ} (hf : Primrec f) : Primrec fun x => rw' (f x) :=
   prim_pprod (prim_map hf
     (prim_ps (prim_add (prim_mul (Primrec.const 2) Primrec.snd) (Primrec.const 1))))
 
 /-- `pairC` applied to primitive recursive functions is primitive recursive. -/
-theorem prim_pairC {f g : α → List ℕ} (hf : Primrec f) (hg : Primrec g) :
+@[fun_prop] theorem prim_pairC {f g : α → List ℕ} (hf : Primrec f) (hg : Primrec g) :
     Primrec fun x => pairC (f x) (g x) := prim_pm (prim_lw hf) (prim_rw' hg)
 
 /-- `ctxC` applied to primitive recursive functions is primitive recursive. -/
-theorem prim_ctxC {f g : α → List ℕ} (hf : Primrec f) (hg : Primrec g) :
+@[fun_prop] theorem prim_ctxC {f g : α → List ℕ} (hf : Primrec f) (hg : Primrec g) :
     Primrec fun x => ctxC (f x) (g x) :=
   prim_pm (prim_pm (prim_pm (prim_pm (Primrec.const _) (Primrec.const _)) (prim_pairC hf hg))
     (Primrec.const _)) (Primrec.const _)
 
 /-- `ctxRC` applied to primitive recursive functions is primitive recursive. -/
-theorem prim_ctxRC {f g : α → List ℕ} (hf : Primrec f) (hg : Primrec g) :
+@[fun_prop] theorem prim_ctxRC {f g : α → List ℕ} (hf : Primrec f) (hg : Primrec g) :
     Primrec fun x => ctxRC (f x) (g x) :=
   prim_pm (Primrec.const _) (prim_pairC hf hg)
 
 /-- `ctxLC` applied to primitive recursive functions is primitive recursive. -/
-theorem prim_ctxLC {f g : α → List ℕ} (hf : Primrec f) (hg : Primrec g) :
+@[fun_prop] theorem prim_ctxLC {f g : α → List ℕ} (hf : Primrec f) (hg : Primrec g) :
     Primrec fun x => ctxLC (f x) (g x) :=
   prim_pm (prim_pm (prim_pairC hf hg) (Primrec.const _)) (Primrec.const _)
 
 end Prim
 
-macro_rules
-  | `(tactic| prim_step) => `(tactic| with_reducible first
-    | apply prim_ctxC
-    | apply prim_ctxRC
-    | apply prim_ctxLC
-    | apply prim_pairC
-    | apply prim_lw
-    | apply prim_rw'
-    | apply prim_psum
-    | apply prim_pprod
-    | apply prim_pp
-    | apply prim_pm
-    | apply prim_pt
-    | apply prim_ps)
 
 section Prim
 
@@ -638,22 +627,39 @@ variable {α : Type*} [Primcodable α]
 theorem ruleOf_prim : Primrec fun y : ℕ × ℕ × ℕ × ℕ × ℕ =>
     ruleOf y.1 y.2.1 y.2.2.1 y.2.2.2.1 y.2.2.2.2 := by
   unfold ruleOf
-  prim
+  fun_prop
 
 /-- `ruleOf` applied to primitive recursive functions is primitive recursive. -/
-theorem prim_ruleOf {q h a qn m : α → ℕ} (hq : Primrec q) (hh : Primrec h) (ha : Primrec a)
-    (hn : Primrec qn) (hm : Primrec m) :
+@[fun_prop] theorem prim_ruleOf {q h a qn m : α → ℕ} (hq : Primrec q) (hh : Primrec h)
+    (ha : Primrec a) (hn : Primrec qn) (hm : Primrec m) :
     Primrec fun x => ruleOf (q x) (h x) (a x) (qn x) (m x) :=
   ruleOf_prim.comp (hq.pair (hh.pair (ha.pair (hn.pair hm))))
 
 end Prim
 
-macro_rules
-  | `(tactic| prim_step) => `(tactic| with_reducible apply prim_ruleOf)
+
+section Prim
+
+variable {α : Type*} [Primcodable α]
+
+/-- `instA K` is primitive recursive. Proved once, so that `fun_prop` does not unfold `instA`
+again at each use. -/
+@[fun_prop] theorem prim_instA (K : UConst) {f : α → List Bool} (hf : Primrec f) :
+    Primrec fun x => instA K (f x) := by
+  have h : Primrec fun l : List Bool => instA K l := by unfold instA; fun_prop
+  exact h.comp hf
+
+/-- `instB K` is primitive recursive. Proved once, so that `fun_prop` does not unfold `instB`
+again at each use. -/
+@[fun_prop] theorem prim_instB (K : UConst) {f : α → List Bool} (hf : Primrec f) :
+    Primrec fun x => instB K (f x) := by
+  have h : Primrec fun l : List Bool => instB K l := by unfold instB; fun_prop
+  exact h.comp hf
+
+end Prim
 
 /-- `instCode K l` is primitive recursive in `l`. -/
 theorem instCode_prim (K : UConst) : Primrec fun l : List Bool => instCode K l := by
-  show Primrec fun l : List Bool => (cp (instA K l) (instB K l), instB K l)
-  prim
+  fun_prop
 
 end DiagonaLean.KAComm.KleeneAlgebra

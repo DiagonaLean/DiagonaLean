@@ -2,15 +2,16 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import DiagonaLean.SKIConv.Basic
-import DiagonaLean.Foundations.CombinatoryLogic.Race
-import DiagonaLean.Halt.Inseparable
-import DiagonaLean.Foundations.Computability.OutputSearch
+public import DiagonaLean.SKIConv.Basic
+public import DiagonaLean.Foundations.CombinatoryLogic.Race
+public import DiagonaLean.Halt.Inseparable
+public import DiagonaLean.Foundations.Computability.OutputSearch
 
 @[expose] public section
 
-/-! # `HaltProblem ⪯ₘ` SKI convertibility
+/-! # `HaltProblem ⪯_s` SKI convertibility
 
 `reduction U C` sends a `HaltProblem` instance `p` to the pair `(inst U C d, FF)`, where `d` is
 the code of the data of `p` and `inst U C d` is the instance of the race program `C` on `d`. By
@@ -25,7 +26,7 @@ So convertibility separates `SelfOut true` from `SelfOut false`.
 
 ## References
 
-* R. M. Smullyan, *Undecidability and recursive inseparability* (1958)
+* [R. M. Smullyan, *Undecidability and recursive inseparability*][Smullyan1958]
 -/
 
 namespace DiagonaLean.SKIConv.Reduction
@@ -41,13 +42,8 @@ def reduction (U : SKI) (C : Code) (p : EncodableTM Bool × List Bool) : SKI × 
 /-- `reduction U C` reduces `HaltProblem` to SKI convertibility. -/
 theorem halt_reducesto_skiConv_spec {u : Code} {U : SKI} {C : Code} (hu : IsUniversal u)
     (hU : Computes U u.eval) (hC : RaceProg U C) :
-    HaltProblem ⪯ₘ[reduction U C] SKIConvProblem :=
+    HaltProblem ⪯_s[reduction U C] SKIConvProblem :=
   halt_iff_conv hu hU hC
-
-/-- `HaltProblem` many-one reduces to SKI convertibility. -/
-def haltReducesSKIConv {u : Code} (U : SKI) (C : Code) (hu : IsUniversal u)
-    (hU : Computes U u.eval) (hC : RaceProg U C) : HaltProblem ⪯ₘ SKIConvProblem :=
-  ⟨reduction U C, halt_reducesto_skiConv_spec hu hU hC⟩
 
 /-- The separating instance of a machine: the instance of the reader program `c` on the data of
 `M` on its own code, against `FF`. -/

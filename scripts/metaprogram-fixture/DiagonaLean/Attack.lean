@@ -1,16 +1,17 @@
-/-! Fixture for `scripts/check_metaprograms.py`, run by CI, which must reject it. Not built.
+import DiagonaLean.Synthetic.HaltReduction
+
+/-! Fixture for `scripts/CheckMetaprograms.lean`, run by CI, which must reject it. Not built.
 
 A classical reduction that `#check_reductions` accepts: `run_cmd` adds it with `addDecl`, which
 the kernel checks, and copies the compiled code of an honest stub to it, so it is safe, not
 `noncomputable` and compiled. `lean4checker` accepts it too. And a theorem the kernel never checks.
 Mentions in comments, such as run_cmd, addDecl or unsafe here, must not be reported. -/
 
-import DiagonaLean.Synthetic.Undecidability
-
 open DiagonaLean.Halt DiagonaLean.Halt.Encoding DiagonaLean.Synthetic.Definitions
   DiagonaLean.Synthetic.Notation Lean Elab Command
 
-theorem classicalFn : ∃ f : EncodableTM Bool × List Bool → ℕ, HaltProblem ⪯ₘ[f] fun n => Even n := by
+theorem classicalFn :
+    ∃ f : EncodableTM Bool × List Bool → ℕ, HaltProblem ⪯_s[f] fun n => Even n := by
   classical
   exact ⟨fun p => if HaltProblem p then 0 else 1, fun p => by
     by_cases h : HaltProblem p <;> simp [h, Nat.not_even_one]⟩
@@ -20,7 +21,8 @@ def stubFn : EncodableTM Bool × List Bool → ℕ := fun _ => 0
 
 run_cmd do
   let ty ← liftTermElabM do
-    instantiateMVars (← Term.elabTermAndSynthesize (← `(Undecidable fun n : ℕ => Even n)) none)
+    instantiateMVars
+      (← Term.elabTermAndSynthesize (← `(SynthHaltReduction fun n : ℕ => Even n)) none)
   let val ← liftTermElabM do
     instantiateMVars
       (← Term.elabTermAndSynthesize (← `(⟨classicalFn.choose, classicalFn.choose_spec⟩)) ty)
