@@ -113,15 +113,18 @@ partial def cut (e : Expr) (fuel : Nat := 32) : MetaM CutResult := do
   let e := (← instantiateMVars e).headBeta.cleanupAnnotations
   let some p ← targetOf e | return .error []
   if let some c ← provedFor? e p then return .ok (c, [])
-  let split? : Option (Expr × Expr) :=
-    if e.isAppOfArity ``SynthHaltReduction.comp 6 then some (e.getArg! 4, e.getArg! 5)
-    else if e.isAppOfArity ``SynthReduction.trans 8 then some (e.getArg! 6, e.getArg! 7)
-    else none
+  let split? : Option (Expr × Expr) := match_expr e with
+    | SynthHaltReduction.comp _ _ _ _ h r => some (h, r)
+    | SynthReduction.trans _ _ _ _ _ _ h r => some (h, r)
+    | _ => none
   if let some (h, r) := split? then
     return match ← cut h fuel with
       | .ok (c, ls) => .ok (c, ls ++ [r])
       | .error ps => .error (ps ++ [p])
-  if e.isAppOfArity ``HaltReduction.toSynthHalt 4 then return .ok (e.getArg! 3, [])
+  if let some c := (match_expr e with
+      | HaltReduction.toSynthHalt _ _ _ c => some c
+      | _ => none) then
+    return .ok (c, [])
   if fuel > 0 then
     if let some e' ← unfoldDefinition? e then
       match ← cut e' (fuel - 1) with
@@ -141,8 +144,9 @@ def linkTag (names : List (Option Name)) (i : Nat) : Name :=
 
 /-- The function of a link `⟨f, spec⟩`, if `f` is a constant: its name. -/
 def linkName? (r : Expr) : Option Name :=
-  let r := r.cleanupAnnotations
-  if r.isAppOfArity ``SynthReduction.mk 6 then (r.getArg! 4).getAppFn.constName? else none
+  match_expr r.cleanupAnnotations with
+  | SynthReduction.mk _ _ _ _ f _ => f.getAppFn.constName?
+  | _ => none
 
 /-- The proved link for the synthetic link `r`, and the computability goal it leaves, if any. -/
 def upgradeLink (r : Expr) (tag : Name) : MetaM (Expr × Option MVarId) := do
@@ -153,12 +157,16 @@ def upgradeLink (r : Expr) (tag : Name) : MetaM (Expr × Option MVarId) := do
       | none => m!" "
     throwError "upgrade: the synthetic link{ends}cannot be made proved: its types need a \
       `Primcodable` instance for `Computable` to be stated.\n{e.toMessageData}"
-  if r.isAppOfArity ``ComputableReduction.toSynth 7 then return (r.getArg! 6, none)
-  if r.isAppOfArity ``SynthReduction.mk 6 then
-    let f := r.getArg! 4
+  if let some c := (match_expr r with
+      | ComputableReduction.toSynth _ _ _ _ _ _ c => some c
+      | _ => none) then
+    return (c, none)
+  if let some (f, spec) := (match_expr r with
+      | SynthReduction.mk _ _ _ _ f spec => some (f, spec)
+      | _ => none) then
     try
       let g ← mkFreshExprSyntheticOpaqueMVar (← mkAppM ``Computable #[f]) tag
-      return (← mkAppM ``ComputableReduction.mk #[f, g, r.getArg! 5], some g.mvarId!)
+      return (← mkAppM ``ComputableReduction.mk #[f, g, spec], some g.mvarId!)
     catch e => fail e
   try
     let f ← mkAppM ``SynthReduction.f #[r]
@@ -222,4 +230,5 @@ end DiagonaLean.Foundations.Computability.Upgrade
 `s` is cut at the last problem with a proved halting reduction (`foo` for `synthFoo`, a hypothesis,
 or `HaltSource`), and the synthetic links after it are upgraded, one goal `Computable f` per link
 (tried with `fun_prop`). See `Foundations.Computability.Upgrade`. -/
-elab "upgrade " s:term:max : tactic => DiagonaLean.Foundations.Computability.Upgrade.run s
+elab (name := tacticUpgrade_) "upgrade " s:term:max : tactic =>
+  DiagonaLean.Foundations.Computability.Upgrade.run s

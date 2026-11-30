@@ -138,6 +138,7 @@ public import DiagonaLean.Rice.SynthHardness
 public import DiagonaLean.Rice.Undecidable
 
 public import DiagonaLean.Rabin.Basic
+public import DiagonaLean.Rabin.BoundedCode
 public import DiagonaLean.Rabin.FixedGame
 public import DiagonaLean.Rabin.Strategies
 public import DiagonaLean.Rabin.Reductions.Halt_to_Rabin
@@ -169,8 +170,11 @@ public import DiagonaLean.TeamGame.Correctness
 public import DiagonaLean.TeamGame.Winning
 public import DiagonaLean.TeamGame.Coding
 public import DiagonaLean.TeamGame.Finite
+public import DiagonaLean.TeamGame.Primrec
 public import DiagonaLean.TeamGame.Reductions.Halt_to_TeamGame
+public import DiagonaLean.TeamGame.Reductions.ListHalt_to_TeamGame
 public import DiagonaLean.TeamGame.SynthHardness
+public import DiagonaLean.TeamGame.Undecidable
 
 public import DiagonaLean.CM2.Basic
 public import DiagonaLean.CM2.Assembly

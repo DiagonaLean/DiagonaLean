@@ -689,7 +689,8 @@ open DiagonaLean.Foundations.Computability.ReduceFrom Lean Elab Tactic in
 /-- `reduce_from h via r`: close a goal about `q` from a halting reduction `h` to `p` and a link `r`
 from `p` to `q`. The goal decides whether the result is synthetic or proved; see the module
 docstring of `Foundations.Computability.ReduceFrom`. -/
-elab "reduce_from " h:term:max " via " r:term : tactic => withMainContext do
+elab (name := tacticReduce_from_Via_) "reduce_from " h:term:max " via " r:term :
+    tactic => withMainContext do
   -- a problem as the source of a hard goal is found in the registry, as by `hard_reduce_from`
   let isProblem ← withoutModifyingState do
     let e ← withoutRecover <| elabTerm h none (mayPostpone := true)

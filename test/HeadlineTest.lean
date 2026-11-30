@@ -487,6 +487,42 @@ example :
       DiagonaLean.Synthetic.Definitions.Complement (@DiagonaLean.TeamGame.DecisionProblemSafety ℕ _) :=
   DiagonaLean.TeamGame.synthComplFromHalt
 
+example :
+    DiagonaLean.Foundations.Computability.HaltHard (@DiagonaLean.TeamGame.DecisionProblem ℕ _) :=
+  @DiagonaLean.TeamGame.haltHard
+
+example :
+    ¬ComputablePred (@DiagonaLean.TeamGame.DecisionProblem ℕ _) :=
+  @DiagonaLean.TeamGame.not_computablePred
+
+example :
+    ∀ {enc : DiagonaLean.TeamGame.Game ℕ × ℕ → List Bool},
+      Computable enc → ¬DiagonaLean.Synthetic.Definitions.MachineDecidable enc
+          (@DiagonaLean.TeamGame.DecisionProblem ℕ _) :=
+  @DiagonaLean.TeamGame.not_machineDecidable
+
+example :
+    DiagonaLean.Foundations.Computability.HaltHard
+      (DiagonaLean.Synthetic.Definitions.Complement
+        (@DiagonaLean.TeamGame.DecisionProblemSafety ℕ _)) :=
+  @DiagonaLean.TeamGame.Compl.haltHard
+
+example :
+    ¬ComputablePred (DiagonaLean.Synthetic.Definitions.Complement
+      (@DiagonaLean.TeamGame.DecisionProblemSafety ℕ _)) :=
+  @DiagonaLean.TeamGame.Compl.not_computablePred
+
+example :
+    ∀ {enc : DiagonaLean.TeamGame.Game ℕ × ℕ → List Bool},
+      Computable enc → ¬DiagonaLean.Synthetic.Definitions.MachineDecidable enc
+          (DiagonaLean.Synthetic.Definitions.Complement
+            (@DiagonaLean.TeamGame.DecisionProblemSafety ℕ _)) :=
+  @DiagonaLean.TeamGame.Compl.not_machineDecidable
+
+example :
+    ¬ComputablePred (@DiagonaLean.TeamGame.DecisionProblemSafety ℕ _) :=
+  @DiagonaLean.TeamGame.Safety.not_computablePred
+
 /-! ## Recursive enumerability
 
 The three rewriting problems, PCP, MPCP, matrix mortality, the matrix game, the four KAComm
@@ -884,14 +920,21 @@ example :
 
 example :
     ∀ {α : Type} [DecidableEq α] (G : DiagonaLean.TeamGame.Game α) (d : α),
-      DiagonaLean.TeamGame.DecisionProblem (G, d) ↔ DiagonaLean.TeamGame.TeamWinsReach G d :=
+      DiagonaLean.TeamGame.DecisionProblem (G, d) ↔
+        G.Total ∧ DiagonaLean.TeamGame.TeamWinsReach G d :=
   @DiagonaLean.TeamGame.decisionProblem_mk
 
 example :
     ∀ {α : Type} [DecidableEq α] (G : DiagonaLean.TeamGame.Game α) (d : α),
       DiagonaLean.TeamGame.DecisionProblemSafety (G, d) ↔
-        DiagonaLean.TeamGame.TeamWinsSafety G d :=
+        G.Total ∧ DiagonaLean.TeamGame.TeamWinsSafety G d :=
   @DiagonaLean.TeamGame.decisionProblemSafety_mk
+
+example :
+    ∀ {α : Type} (G : DiagonaLean.TeamGame.Game α),
+      G.Total ↔ ∀ v, (v = G.init ∨ ∃ e ∈ G.edges, v = e.1 ∨ v = e.2.2.2) →
+        ∀ a₀ ∈ G.acts, ∀ a₁ ∈ G.acts, ∃ v', (v, a₀, a₁, v') ∈ G.edges :=
+  fun _ => Iff.rfl
 
 example :
     ∀ (eve adam : Finset DiagonaLean.MatrixGame.Position),
@@ -899,6 +942,28 @@ example :
         ∃ σ, DiagonaLean.MatrixGame.LegalEve (eve, adam) σ ∧
           DiagonaLean.MatrixGame.WinsFrom (eve, adam) σ 1 :=
   @DiagonaLean.MatrixGame.eveWins_iff
+
+/-! Rabin's game is stated for the standard primitive recursive codes: `PayoffCode` has exactly the
+constructors matched below, with their usual meaning, and `DecisionProblem c` asks whether Player I
+wins the game with payoff `c.eval`. A new constructor makes the match fail. -/
+
+example :
+    ∀ c : DiagonaLean.Rabin.PayoffCode, c.eval = match c with
+      | .zero => fun _ => 0
+      | .succ => Nat.succ
+      | .left => fun n => n.unpair.1
+      | .right => fun n => n.unpair.2
+      | .pair f g => fun n => Nat.pair (f.eval n) (g.eval n)
+      | .comp f g => fun n => f.eval (g.eval n)
+      | .prec f g => Nat.unpaired fun z n =>
+          n.rec (f.eval z) fun y acc => g.eval (Nat.pair z (Nat.pair y acc)) := by
+  intro c
+  cases c <;> rfl
+
+example :
+    ∀ c : DiagonaLean.Rabin.PayoffCode,
+      DiagonaLean.Rabin.DecisionProblem c ↔ ∃ (i : ℕ) (last : ℕ → ℕ), ∀ j, c.eval (last j) = i + j :=
+  fun _ => Iff.rfl
 
 /-! The matrix game, stated by strategies (above), is membership of the identity in the attractor of
 zero (`MatrixGame/Attractor.lean`); and with Adam's moves fixed to `±1`, it is matrix mortality. -/

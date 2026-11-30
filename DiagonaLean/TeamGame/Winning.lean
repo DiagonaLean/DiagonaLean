@@ -396,14 +396,17 @@ theorem halts_of_winReach (h : WinReach δ bl (cells k₀)) : Halts δ bl k₀ :
     rw [stay_play hq] at hk
     split_ifs at hk
 
-/-- If the machine halts, the team wins the reachability variant. -/
-theorem winReach_of_halts (h : Halts δ bl k₀) : WinReach δ bl (cells k₀) := by
+/-- If the machine halts, the strategies `stratStop` with some stop round and `stratOut` win the
+reachability variant. -/
+theorem exists_stratStop_winReach (h : Halts δ bl k₀) : ∃ n, ∀ f,
+    IsPlayA δ bl (cells k₀) .reach (stratStop δ bl k₀ (some n)) (stratOut δ bl k₀) f →
+      ∃ k, f k = .ok := by
   obtain ⟨t, j, hj⟩ := (halts_iff_tab (bl := bl)).1 h
   have hok : StopOK δ bl k₀ .reach (some (t + 1)) := ⟨fun h => absurd h (by simp), fun n hn => by
     simp only [Option.some.injEq] at hn
     subst hn
     exact ⟨by omega, (hasHalt_rowWord δ bl k₀ _).2 ⟨j, tab_halt_succ δ bl k₀ hj⟩⟩⟩
-  refine ⟨stratStop δ bl k₀ (some (t + 1)), stratOut δ bl k₀, fun f hf => ?_⟩
+  refine ⟨t + 1, fun f hf => ?_⟩
   have hex : ∃ m, isWaiting (f m) = false := by
     by_contra hall
     push Not at hall
@@ -424,18 +427,25 @@ theorem winReach_of_halts (h : Halts δ bl k₀) : WinReach δ bl (cells k₀) :
     simpa using Nat.find_min hex hi
   exact ⟨_, hL⟩
 
+/-- If the machine halts, the team wins the reachability variant. -/
+theorem winReach_of_halts (h : Halts δ bl k₀) : WinReach δ bl (cells k₀) :=
+  let ⟨_, hw⟩ := exists_stratStop_winReach h
+  ⟨_, _, hw⟩
+
 /-- **The team wins the reachability variant iff the machine halts.** -/
 theorem winReach_iff_halts : WinReach δ bl (cells k₀) ↔ Halts δ bl k₀ :=
   ⟨halts_of_winReach, winReach_of_halts⟩
 
-/-- If the machine does not halt, the team wins the safety variant. -/
-theorem winSafety_of_not_halts (h : ¬ Halts δ bl k₀) : WinSafety δ bl (cells k₀) := by
+/-- If the machine does not halt, the strategies `stratStop` without a stop round and
+`stratOut` win the safety variant. -/
+theorem stratStop_winSafety (h : ¬ Halts δ bl k₀) (f : ℕ → Pos Q Γ)
+    (hf : IsPlayA δ bl (cells k₀) .safety (stratStop δ bl k₀ none) (stratOut δ bl k₀) f) (k : ℕ) :
+    f k ≠ .err ∧ f k ≠ .hlt := by
   have hno : ∀ t, hasHalt δ (rowWord δ bl k₀ t) = false := fun t => by
     by_contra hc
     obtain ⟨j, hj⟩ := (hasHalt_rowWord δ bl k₀ t).1 (by simpa using hc)
     exact h ((halts_iff_tab (bl := bl)).2 ⟨t, j, hj⟩)
   have hok : StopOK δ bl k₀ .safety none := ⟨fun _ => ⟨rfl, hno⟩, fun n hn => by simp at hn⟩
-  refine ⟨stratStop δ bl k₀ none, stratOut δ bl k₀, fun f hf k => ?_⟩
   by_cases hk : isWaiting (f k) = true
   · constructor <;> intro he <;> rw [he] at hk <;> simp [isWaiting] at hk
   · classical
@@ -447,6 +457,10 @@ theorem winSafety_of_not_halts (h : ¬ Halts δ bl k₀) : WinSafety δ bl (cell
       (by rw [← play_eq_chkRun hf hm]; exact hL) (k - Nat.find hex)
     rw [← play_eq_chkRun hf hm, Nat.add_sub_cancel' hmk] at hrun
     exact hrun
+
+/-- If the machine does not halt, the team wins the safety variant. -/
+theorem winSafety_of_not_halts (h : ¬ Halts δ bl k₀) : WinSafety δ bl (cells k₀) :=
+  ⟨_, _, stratStop_winSafety h⟩
 
 /-- If the team wins the safety variant, the machine does not halt. -/
 theorem not_halts_of_winSafety (h : WinSafety δ bl (cells k₀)) : ¬ Halts δ bl k₀ := by

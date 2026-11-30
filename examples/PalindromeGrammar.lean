@@ -2,9 +2,12 @@
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
+module
 
-import Mathlib.Data.List.Palindrome
-import DiagonaLean.PCP.Undecidable
+public import Mathlib.Data.List.Palindrome
+public import DiagonaLean.PCP.Undecidable
+
+@[expose] public section
 
 /-! # Does a linear grammar generate a palindrome?
 
@@ -32,10 +35,12 @@ inductive Generates (g : Grammar) : Word → Prop where
 /-- Some terminal derivation of `g` yields a palindrome. -/
 def HasPalindrome (g : Grammar) : Prop := ∃ w, Generates g w ∧ List.Palindrome w
 
-private def wrapTile (t : PCP.Tile Bool) : Word × Word :=
+/-- The wrapping rule of a tile: its top on the left, its reversed bottom on the right. -/
+def wrapTile (t : PCP.Tile Bool) : Word × Word :=
   (t.top.map some, t.bot.reverse.map some)
 
-private def marked (u v : List Bool) : Word :=
+/-- `u`, the separator, and `v` reversed. -/
+def marked (u v : List Bool) : Word :=
   u.map some ++ [none] ++ v.reverse.map some
 
 /-- Ground rules choose the innermost tile. Each outer rule adds one more tile. -/
@@ -91,7 +96,8 @@ private theorem marked_palindrome (u v : List Bool) :
   exact ⟨fun h => by simpa only [before_marked] using (congrArg beforeMarker h).symm,
     fun h => h ▸ rfl⟩
 
-private theorem correct (p : PCP.Stack Bool) : PCP.PCProblem p ↔ HasPalindrome (ofPCP p) := by
+/-- PCP over `Bool` holds of `p` exactly when `ofPCP p` generates a palindrome. -/
+theorem correct (p : PCP.Stack Bool) : PCP.PCProblem p ↔ HasPalindrome (ofPCP p) := by
   constructor
   · rintro ⟨ts, hn, hs, he⟩
     exact ⟨_, (generates_iff _ _).2 ⟨ts, hn, hs, rfl⟩, (marked_palindrome _ _).2 he⟩
