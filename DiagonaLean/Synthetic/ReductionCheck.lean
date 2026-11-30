@@ -277,12 +277,15 @@ def ModuleClass.inScope (mc : ModuleClass) (env : Environment) (onlyLocal : Bool
 /-- `impl` is the code that Lean gives the constructor index `T.ctorIdx` of an inductive type `T`:
 `T.ctorIdx._impl`, which reads the tag of the constructor (`getObjTagNat`). Since Lean 4.36,
 `T.ctorIdx` has `@[implemented_by T.ctorIdx._impl]` when `T` has several constructors, and the
-`DecidableEq` instances derived for `T` use it. The checks on the shape keep a user from attaching
-other code under that name. -/
+`DecidableEq` instances derived for `T` use it. Its body, after the binders, is exactly
+`getObjTagNat T x` with `x` the last bound variable; the check on that shape keeps a user from
+attaching other code under that name. -/
 def isCtorIdxImpl (env : Environment) (c impl : Name) : Bool :=
   (isCtorIdxCore? env c).isSome && impl == .str c "_impl" &&
     match env.find? impl with
-    | some (.defnInfo d) => (lamBody d.value).getAppFn.isConstOf ``getObjTagNat
+    | some (.defnInfo d) =>
+      let body := lamBody d.value
+      body.isAppOfArity ``getObjTagNat 2 && body.appArg! == .bvar 0
     | _ => false
 
 /-- The escape hatch on `c`, if any: a way for its compiled code to differ from its logical
