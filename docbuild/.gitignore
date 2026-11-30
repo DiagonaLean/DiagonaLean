@@ -1,4 +1,0 @@
-# build output of scripts/build-docs.sh
-/.lake
-# copied from ../bibliography.bib by the script
-/docs/references.bib
