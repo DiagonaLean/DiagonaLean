@@ -12,11 +12,13 @@ public import DiagonaLean.TeamGame.Basic
 
 A team game can be given by a start position, a successor function `succ` from a position and two
 actions to a list of positions, and the observations `obs` of the two players, each a bit
-(`IsSuccPlay`). When the positions reachable from the start lie in a finite list `allP`, the
-actions in a finite list `allA`, and positions and actions have injective codes, `codeGame` lists
-the coded edges as a `Game ℕ`. The team has strategies making every play visit `goal` iff it wins
-the reachability problem of the coded game (`reachProblem_codeGame_iff`), and likewise for safety
-(`safetyProblem_codeGame_iff`).
+(`IsSuccPlay`). For a finite list `allP` of positions that holds the start and is closed under
+the successors for the actions of a finite list `allA`, and injective codes of positions and
+actions, `codeGame` lists the coded edges as a `Game ℕ`. The team has strategies choosing actions
+of `allA` that make every play visit `goal` iff it wins the reachability game of the coded game
+(`teamWinsReach_codeGame_iff`), and likewise for safety (`teamWinsSafety_codeGame_iff`). When every
+listed position has a successor for every two listed actions, the coded game is total
+(`total_codeGame`).
 -/
 
 namespace DiagonaLean.TeamGame
@@ -137,11 +139,21 @@ theorem encA_decStrat [Inhabited A] {σ : List ℕ → ℕ} {h : List Bool}
     exact absurd (List.find?_eq_none.1 hf a ha) (by simp [he])
   | some a => simpa using List.find?_some hf
 
+/-- The strategy read from a coded strategy chooses actions of `allA` when `allA` holds the
+default action. -/
+theorem decStrat_mem [Inhabited A] (hdef : default ∈ allA) (σ : List ℕ → ℕ) (h : List Bool) :
+    decStrat encA allA σ h ∈ allA := by
+  unfold decStrat
+  cases hf : allA.find? (encA · = σ (h.map Bool.toNat)) with
+  | none => exact hdef
+  | some a => exact List.mem_of_find?_eq_some hf
+
 /-- **Plays of the coded game are coded plays**: when the coded strategies are the codes of `σ₀`
 and `σ₁`, every play of the coded game is the code of a play along `succ`. -/
 theorem exists_succPlay (henc : Function.Injective enc)
     (hencA : Function.Injective encA) (hstart : start ∈ allP)
-    (hclosed : ∀ p ∈ allP, ∀ a₀ a₁, ∀ p' ∈ succ p a₀ a₁, p' ∈ allP) {σ₀ σ₁ : List Bool → A}
+    (hclosed : ∀ p ∈ allP, ∀ a₀ ∈ allA, ∀ a₁ ∈ allA, ∀ p' ∈ succ p a₀ a₁, p' ∈ allP)
+    {σ₀ σ₁ : List Bool → A}
     {f : ℕ → ℕ} (hf : IsPlay (codeGame enc encA start succ obs allP allA goal) 0
       (encStrat encA σ₀) (encStrat encA σ₁) f) :
     ∃ g, IsSuccPlay start succ obs σ₀ σ₁ g ∧ f = enc ∘ g := by
@@ -150,9 +162,9 @@ theorem exists_succPlay (henc : Function.Injective enc)
     induction k with
     | zero => exact ⟨start, hstart, hf.1⟩
     | succ k ih =>
-      obtain ⟨q, hq, b₀, -, b₁, -, q', hq', h⟩ := mem_edges_codeGame.1 (hf.2 k)
+      obtain ⟨q, hq, b₀, hb₀, b₁, hb₁, q', hq', h⟩ := mem_edges_codeGame.1 (hf.2 k)
       simp only [Prod.mk.injEq] at h
-      exact ⟨q', hclosed q hq b₀ b₁ q' hq', h.2.2.2⟩
+      exact ⟨q', hclosed q hq b₀ hb₀ b₁ hb₁ q' hq', h.2.2.2⟩
   choose g hg hfg using hmem
   have hfe : f = enc ∘ g := funext hfg
   refine ⟨g, ⟨henc (by rw [← hfg, hf.1]; rfl), fun k => ?_⟩, hfe⟩
@@ -168,15 +180,17 @@ listed actions, the code of every play along `succ` that follows the strategies 
 a play of the coded game. -/
 theorem isPlay_enc [Inhabited A] (henc : Function.Injective enc)
     (hencA : Function.Injective encA) (hstart : start ∈ allP)
-    (hclosed : ∀ p ∈ allP, ∀ a₀ a₁, ∀ p' ∈ succ p a₀ a₁, p' ∈ allP) (hallA : ∀ a, a ∈ allA)
-    {σ₀ σ₁ : List ℕ → ℕ} (hl : Legal (codeGame enc encA start succ obs allP allA goal) σ₀ σ₁)
+    (hclosed : ∀ p ∈ allP, ∀ a₀ ∈ allA, ∀ a₁ ∈ allA, ∀ p' ∈ succ p a₀ a₁, p' ∈ allP)
+    (hdef : default ∈ allA) {σ₀ σ₁ : List ℕ → ℕ}
+    (hl : Legal (codeGame enc encA start succ obs allP allA goal) σ₀ σ₁)
     {g : ℕ → P} (hg : IsSuccPlay start succ obs (decStrat encA allA σ₀) (decStrat encA allA σ₁) g) :
     IsPlay (codeGame enc encA start succ obs allP allA goal) 0 σ₀ σ₁ (enc ∘ g) := by
   have hin : ∀ k, g k ∈ allP := by
     intro k
     induction k with
     | zero => rw [hg.1]; exact hstart
-    | succ k ih => exact hclosed _ ih _ _ _ (hg.2 k)
+    | succ k ih =>
+      exact hclosed _ ih _ (decStrat_mem hdef _ _) _ (decStrat_mem hdef _ _) _ (hg.2 k)
   refine ⟨by simp [hg.1]; rfl, fun k => ?_⟩
   obtain ⟨h₀, h₁⟩ := history_codeGame (encA := encA) (start := start) (succ := succ) (obs := obs)
     (goal := goal) henc hin k
@@ -184,43 +198,72 @@ theorem isPlay_enc [Inhabited A] (henc : Function.Injective enc)
   have e₁ := encA_decStrat (σ := σ₁) (h := history (fun p => (obs p).2) g k) (hl _).2
   change (enc (g k), σ₀ _, σ₁ _, enc (g (k + 1))) ∈ _
   rw [h₀, h₁, ← e₀, ← e₁]
-  exact (mem_edges_codeGame_enc henc hencA).2 ⟨hin k, hallA _, hallA _, hg.2 k⟩
+  exact (mem_edges_codeGame_enc henc hencA).2
+    ⟨hin k, decStrat_mem hdef _ _, decStrat_mem hdef _ _, hg.2 k⟩
 
-/-- **The reachability problem of the coded game** is the reachability game along `succ`. -/
-theorem reachProblem_codeGame_iff [Inhabited A] (henc : Function.Injective enc)
+/-- **The reachability game of the coded game** is the reachability game along `succ` with
+strategies choosing actions of `allA`. -/
+theorem teamWinsReach_codeGame_iff [Inhabited A] (henc : Function.Injective enc)
     (hencA : Function.Injective encA) (hstart : start ∈ allP)
-    (hclosed : ∀ p ∈ allP, ∀ a₀ a₁, ∀ p' ∈ succ p a₀ a₁, p' ∈ allP) (hallA : ∀ a, a ∈ allA) :
-    DecisionProblem (codeGame enc encA start succ obs allP allA goal, 0) ↔
-      ∃ σ₀ σ₁ : List Bool → A, ∀ g, IsSuccPlay start succ obs σ₀ σ₁ g → ∃ k, g k ∈ goal := by
+    (hclosed : ∀ p ∈ allP, ∀ a₀ ∈ allA, ∀ a₁ ∈ allA, ∀ p' ∈ succ p a₀ a₁, p' ∈ allP)
+    (hdef : default ∈ allA) :
+    TeamWinsReach (codeGame enc encA start succ obs allP allA goal) 0 ↔
+      ∃ σ₀ σ₁ : List Bool → A, (∀ h, σ₀ h ∈ allA ∧ σ₁ h ∈ allA) ∧
+        ∀ g, IsSuccPlay start succ obs σ₀ σ₁ g → ∃ k, g k ∈ goal := by
   constructor
   · rintro ⟨σ₀, σ₁, hl, hw⟩
-    refine ⟨decStrat encA allA σ₀, decStrat encA allA σ₁, fun g hg => ?_⟩
-    obtain ⟨k, hk⟩ := hw _ (isPlay_enc henc hencA hstart hclosed hallA hl hg)
+    refine ⟨decStrat encA allA σ₀, decStrat encA allA σ₁,
+      fun _ => ⟨decStrat_mem hdef _ _, decStrat_mem hdef _ _⟩, fun g hg => ?_⟩
+    obtain ⟨k, hk⟩ := hw _ (isPlay_enc henc hencA hstart hclosed hdef hl hg)
     obtain ⟨p, hp, hpk⟩ := List.mem_map.1 hk
     exact ⟨k, henc hpk ▸ hp⟩
-  · rintro ⟨σ₀, σ₁, hw⟩
+  · rintro ⟨σ₀, σ₁, hl, hw⟩
     refine ⟨encStrat encA σ₀, encStrat encA σ₁,
-      fun _ => ⟨List.mem_map_of_mem (hallA _), List.mem_map_of_mem (hallA _)⟩, fun f hf => ?_⟩
+      fun _ => ⟨List.mem_map_of_mem (hl _).1, List.mem_map_of_mem (hl _).2⟩, fun f hf => ?_⟩
     obtain ⟨g, hg, rfl⟩ := exists_succPlay henc hencA hstart hclosed hf
     obtain ⟨k, hk⟩ := hw g hg
     exact ⟨k, List.mem_map_of_mem hk⟩
 
-/-- **The safety problem of the coded game** is the safety game along `succ`. -/
-theorem safetyProblem_codeGame_iff [Inhabited A] (henc : Function.Injective enc)
+/-- **The safety game of the coded game** is the safety game along `succ` with strategies
+choosing actions of `allA`. -/
+theorem teamWinsSafety_codeGame_iff [Inhabited A] (henc : Function.Injective enc)
     (hencA : Function.Injective encA) (hstart : start ∈ allP)
-    (hclosed : ∀ p ∈ allP, ∀ a₀ a₁, ∀ p' ∈ succ p a₀ a₁, p' ∈ allP) (hallA : ∀ a, a ∈ allA) :
-    DecisionProblemSafety (codeGame enc encA start succ obs allP allA goal, 0) ↔
-      ∃ σ₀ σ₁ : List Bool → A, ∀ g, IsSuccPlay start succ obs σ₀ σ₁ g → ∀ k, g k ∉ goal := by
+    (hclosed : ∀ p ∈ allP, ∀ a₀ ∈ allA, ∀ a₁ ∈ allA, ∀ p' ∈ succ p a₀ a₁, p' ∈ allP)
+    (hdef : default ∈ allA) :
+    TeamWinsSafety (codeGame enc encA start succ obs allP allA goal) 0 ↔
+      ∃ σ₀ σ₁ : List Bool → A, (∀ h, σ₀ h ∈ allA ∧ σ₁ h ∈ allA) ∧
+        ∀ g, IsSuccPlay start succ obs σ₀ σ₁ g → ∀ k, g k ∉ goal := by
   constructor
   · rintro ⟨σ₀, σ₁, hl, hw⟩
-    exact ⟨decStrat encA allA σ₀, decStrat encA allA σ₁, fun g hg k hk =>
-      hw _ (isPlay_enc henc hencA hstart hclosed hallA hl hg) k (List.mem_map_of_mem hk)⟩
-  · rintro ⟨σ₀, σ₁, hw⟩
+    exact ⟨decStrat encA allA σ₀, decStrat encA allA σ₁,
+      fun _ => ⟨decStrat_mem hdef _ _, decStrat_mem hdef _ _⟩, fun g hg k hk =>
+        hw _ (isPlay_enc henc hencA hstart hclosed hdef hl hg) k (List.mem_map_of_mem hk)⟩
+  · rintro ⟨σ₀, σ₁, hl, hw⟩
     refine ⟨encStrat encA σ₀, encStrat encA σ₁,
-      fun _ => ⟨List.mem_map_of_mem (hallA _), List.mem_map_of_mem (hallA _)⟩, fun f hf k hk => ?_⟩
+      fun _ => ⟨List.mem_map_of_mem (hl _).1, List.mem_map_of_mem (hl _).2⟩, fun f hf k hk => ?_⟩
     obtain ⟨g, hg, rfl⟩ := exists_succPlay henc hencA hstart hclosed hf
     obtain ⟨p, hp, hpk⟩ := List.mem_map.1 hk
     exact hw g hg k (henc hpk ▸ hp)
+
+/-- **The coded game is total** when every listed position has a successor for every two listed
+actions. -/
+theorem total_codeGame (hstart : start ∈ allP)
+    (hclosed : ∀ p ∈ allP, ∀ a₀ ∈ allA, ∀ a₁ ∈ allA, ∀ p' ∈ succ p a₀ a₁, p' ∈ allP)
+    (hne : ∀ p ∈ allP, ∀ a₀ ∈ allA, ∀ a₁ ∈ allA, succ p a₀ a₁ ≠ []) :
+    (codeGame enc encA start succ obs allP allA goal).Total := by
+  intro v hv x₀ hx₀ x₁ hx₁
+  have hp : ∃ p ∈ allP, v = enc p := by
+    rcases hv with rfl | ⟨e, he, rfl | rfl⟩
+    · exact ⟨start, hstart, rfl⟩
+    · obtain ⟨p, hp, -, -, -, -, -, -, rfl⟩ := mem_edges_codeGame.1 he
+      exact ⟨p, hp, rfl⟩
+    · obtain ⟨p, hp, a₀, ha₀, a₁, ha₁, p', hp', rfl⟩ := mem_edges_codeGame.1 he
+      exact ⟨p', hclosed p hp a₀ ha₀ a₁ ha₁ p' hp', rfl⟩
+  obtain ⟨p, hp, rfl⟩ := hp
+  obtain ⟨a₀, ha₀, rfl⟩ := List.mem_map.1 hx₀
+  obtain ⟨a₁, ha₁, rfl⟩ := List.mem_map.1 hx₁
+  obtain ⟨p', hp'⟩ := List.exists_mem_of_ne_nil _ (hne p hp a₀ ha₀ a₁ ha₁)
+  exact ⟨enc p', mem_edges_codeGame.2 ⟨p, hp, a₀, ha₀, a₁, ha₁, p', hp', rfl⟩⟩
 
 end Coding
 

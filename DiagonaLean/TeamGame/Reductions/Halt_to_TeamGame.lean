@@ -21,7 +21,8 @@ halts on `w` iff its list machine halts from the initial configuration
 the machine and its input (`Foundations.Computability.Normalize`), takes the game of variant `v` of
 the normalised list machine, and codes its positions and actions as natural numbers (`codeGame`).
 The target of the reachability variant is the passed check; the bad positions of the safety
-variant are the failed check and the halting head.
+variant are the failed check and the halting head. Every position has a successor for every two
+actions (`succs_ne_nil`), so the game is total (`total_codeGame`).
 
 By `winReach_iff_halts`, the reachability variant reduces the halting problem to team reachability
 games (`halt_reducesto_teamReach_spec`). By `winSafety_iff_not_halts`,
@@ -95,10 +96,13 @@ theorem halt_reducesto_teamReach_spec : HaltProblem ⪯_s[haltToTeamReach] Decis
   rw [halts_normTM_iff, halts_iff (normTM_noBlankWrites _) (normTM_noLeftBoundary _ _),
     ← winReach_iff_halts]
   simp only [haltToTeamReach, haltToTeamGame, teamCells, teamSuccs]
-  rw [reachProblem_codeGame_iff Encodable.encode_injective Encodable.encode_injective
-    ((mem_allPos hqs hcs Pos.start).2 trivial) (succs_closed hqs hcs _ _ _ _)
-    (mem_allMoves hqs hcs)]
-  simp only [goalOf, List.mem_singleton]
+  rw [decisionProblem_mk, and_iff_right (total_codeGame ((mem_allPos hqs hcs Pos.start).2 trivial)
+      (fun p hp a₀ _ a₁ _ => succs_closed hqs hcs _ _ _ _ p hp a₀ a₁)
+      fun p _ a₀ _ a₁ _ => succs_ne_nil _ _ _ _ p a₀ a₁),
+    teamWinsReach_codeGame_iff Encodable.encode_injective Encodable.encode_injective
+      ((mem_allPos hqs hcs Pos.start).2 trivial)
+      (fun p hp a₀ _ a₁ _ => succs_closed hqs hcs _ _ _ _ p hp a₀ a₁) (mem_allMoves hqs hcs _)]
+  simp only [goalOf, List.mem_singleton, mem_allMoves hqs hcs, and_self, implies_true, true_and]
   rfl
 
 /-- `haltToTeamSafety` witnesses the reduction from the halting problem to the complement of team
@@ -116,10 +120,15 @@ theorem halt_reducesto_not_teamSafety_spec :
     ← not_iff_not, ← winSafety_iff_not_halts]
   simp only [haltToTeamSafety, haltToTeamGame, teamCells, teamSuccs,
     Synthetic.Definitions.Complement, not_not]
-  rw [safetyProblem_codeGame_iff Encodable.encode_injective Encodable.encode_injective
-    ((mem_allPos hqs hcs Pos.start).2 trivial) (succs_closed hqs hcs _ _ _ _)
-    (mem_allMoves hqs hcs)]
-  simp only [goalOf, List.mem_cons, List.not_mem_nil, or_false, not_or]
+  rw [decisionProblemSafety_mk,
+    and_iff_right (total_codeGame ((mem_allPos hqs hcs Pos.start).2 trivial)
+      (fun p hp a₀ _ a₁ _ => succs_closed hqs hcs _ _ _ _ p hp a₀ a₁)
+      fun p _ a₀ _ a₁ _ => succs_ne_nil _ _ _ _ p a₀ a₁),
+    teamWinsSafety_codeGame_iff Encodable.encode_injective Encodable.encode_injective
+      ((mem_allPos hqs hcs Pos.start).2 trivial)
+      (fun p hp a₀ _ a₁ _ => succs_closed hqs hcs _ _ _ _ p hp a₀ a₁) (mem_allMoves hqs hcs _)]
+  simp only [goalOf, List.mem_cons, List.not_mem_nil, or_false, not_or, mem_allMoves hqs hcs,
+    and_self, implies_true, true_and]
   rfl
 
 /-- Team reachability games are displayed as "Team reachability game". -/

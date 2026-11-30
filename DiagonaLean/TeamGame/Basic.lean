@@ -20,14 +20,22 @@ target position (`TeamWinsReach`, `DecisionProblem`); in the safety problem it m
 play avoid the bad positions (`TeamWinsSafety`, `DecisionProblemSafety`). Strategies must choose
 listed actions (`Legal`). Positions, actions and observations are all of one type `α`.
 
-To audit the definitions, read `IsPlay`, `Legal`, `decisionProblem_mk` and
+An instance of either problem is a total game (`Game.Total`): at every position of the game, every
+pair of listed actions labels an edge, as in the games of Peterson and Reif. So every pair of legal
+strategies has plays, and every finite play continues; the team cannot win by steering into a
+position where the chosen actions have no edge. Totality is a conjunct of the problem
+(`DecisionProblem x = x.1.Total ∧ TeamWinsReach x.1 x.2`) rather than a subtype of games, so the
+instances stay the pairs `(G, d)`, which are `Primcodable` when `α` is, and a game that is not
+total is a negative instance.
+
+To audit the definitions, read `Game.Total`, `IsPlay`, `Legal`, `decisionProblem_mk` and
 `decisionProblemSafety_mk`; the last two are pinned in `test/HeadlineTest.lean`.
 
 ## Main definitions
 
-* `Game`, `IsPlay`, `Legal`: games, plays and legal strategies.
+* `Game`, `Game.Total`, `IsPlay`, `Legal`: games, total games, plays and legal strategies.
 * `TeamWinsReach`, `TeamWinsSafety`: the two winning conditions, curried.
-* `DecisionProblem`, `DecisionProblemSafety`: the problems on instances `(G, d)`.
+* `DecisionProblem`, `DecisionProblemSafety`: the problems on instances `(G, d)` with `G` total.
 
 ## References
 
@@ -54,6 +62,12 @@ structure Game (α : Type) where
   /-- The target or bad positions. -/
   goal : List α
 
+/-- `G` is total: at every position of `G`, the initial one and the ends of its edges, every pair
+of listed actions labels an edge. -/
+def Game.Total (G : Game α) : Prop :=
+  ∀ v, (v = G.init ∨ ∃ e ∈ G.edges, v = e.1 ∨ v = e.2.2.2) →
+    ∀ a₀ ∈ G.acts, ∀ a₁ ∈ G.acts, ∃ v', (v, a₀, a₁, v') ∈ G.edges
+
 /-- The observation of player 0 at `v`: the first listed one, or `d` if none is listed. -/
 def Game.obs₀ [DecidableEq α] (G : Game α) (d v : α) : α :=
   ((G.obs.find? fun o => o.1 = v).map fun o => o.2.1).getD d
@@ -68,9 +82,7 @@ def history {β : Type} (o : α → β) (f : ℕ → α) (k : ℕ) : List β :=
 
 /-- `f` is a play of `G` in which player 0 follows `σ₀` and player 1 follows `σ₁`: it starts at
 the initial position, and each step follows an edge labelled by the actions the strategies choose
-from the observations so far. Unlisted observations are `d`. A play that reaches a position with
-no edge for the chosen actions cannot continue, so it is no play: the problems quantify only over
-plays, so a dead end counts for the team. -/
+from the observations so far. Unlisted observations are `d`. -/
 def IsPlay [DecidableEq α] (G : Game α) (d : α) (σ₀ σ₁ : List α → α) (f : ℕ → α) : Prop :=
   f 0 = G.init ∧ ∀ k, (f k, σ₀ (history (G.obs₀ d) f k), σ₁ (history (G.obs₁ d) f k), f (k + 1))
     ∈ G.edges
@@ -90,20 +102,23 @@ def TeamWinsSafety [DecidableEq α] (G : Game α) (d : α) : Prop :=
 
 /-! ### The problems on instances, for the reductions and the computability statements -/
 
-/-- **Team reachability games on an instance `(G, d)`**: `TeamWinsReach G d`. Read it curried,
-`decisionProblem_mk`. -/
-def DecisionProblem [DecidableEq α] (x : Game α × α) : Prop := TeamWinsReach x.1 x.2
+/-- **Team reachability games on an instance `(G, d)`**: `G` is total and `TeamWinsReach G d`.
+Read it curried, `decisionProblem_mk`. -/
+def DecisionProblem [DecidableEq α] (x : Game α × α) : Prop := x.1.Total ∧ TeamWinsReach x.1 x.2
 
-/-- **Team safety games on an instance `(G, d)`**: `TeamWinsSafety G d`. Read it curried,
-`decisionProblemSafety_mk`. -/
-def DecisionProblemSafety [DecidableEq α] (x : Game α × α) : Prop := TeamWinsSafety x.1 x.2
+/-- **Team safety games on an instance `(G, d)`**: `G` is total and `TeamWinsSafety G d`. Read it
+curried, `decisionProblemSafety_mk`. -/
+def DecisionProblemSafety [DecidableEq α] (x : Game α × α) : Prop :=
+  x.1.Total ∧ TeamWinsSafety x.1 x.2
 
-/-- The reachability problem on an instance `(G, d)` is the curried problem. -/
+/-- The reachability problem on an instance `(G, d)`: `G` is total and the team wins the
+reachability game. -/
 @[simp] theorem decisionProblem_mk [DecidableEq α] (G : Game α) (d : α) :
-    DecisionProblem (G, d) ↔ TeamWinsReach G d := Iff.rfl
+    DecisionProblem (G, d) ↔ G.Total ∧ TeamWinsReach G d := Iff.rfl
 
-/-- The safety problem on an instance `(G, d)` is the curried problem. -/
+/-- The safety problem on an instance `(G, d)`: `G` is total and the team wins the safety
+game. -/
 @[simp] theorem decisionProblemSafety_mk [DecidableEq α] (G : Game α) (d : α) :
-    DecisionProblemSafety (G, d) ↔ TeamWinsSafety G d := Iff.rfl
+    DecisionProblemSafety (G, d) ↔ G.Total ∧ TeamWinsSafety G d := Iff.rfl
 
 end DiagonaLean.TeamGame
