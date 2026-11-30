@@ -23,7 +23,7 @@ nowhere-defined function is not in `C`, then `p` halts iff the program is in `Ri
 
 ## References
 
-* H. G. Rice, *Classes of recursively enumerable sets and their decision problems* (1953)
+* [H. G. Rice, *Classes of recursively enumerable sets and their decision problems*][Rice1953]
 -/
 
 namespace DiagonaLean.Rice.Reduction

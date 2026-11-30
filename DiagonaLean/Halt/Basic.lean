@@ -19,6 +19,8 @@ itself is `HaltProblem`, on pairs of an `EncodableTM Bool` and an input.
 
 * [J. E. Hopcroft, R. Motwani, J. D. Ullman,
   *Introduction to Automata Theory, Languages, and Computation*][HopcroftMotwaniUllman2006]
+* [A. M. Turing,
+  *On computable numbers, with an application to the Entscheidungsproblem*][Turing1936]
 -/
 
 variable {Symbol : Type} [Inhabited Symbol] [Fintype Symbol]

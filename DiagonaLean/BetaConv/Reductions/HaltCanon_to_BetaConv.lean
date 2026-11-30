@@ -27,7 +27,7 @@ halting reduction `BetaConv.fromHaltWith` built from it is in `Undecidable.lean`
 
 ## References
 
-* R. M. Smullyan, *Undecidability and recursive inseparability* (1958)
+* [R. M. Smullyan, *Undecidability and recursive inseparability*][Smullyan1958]
 -/
 
 namespace DiagonaLean.BetaConv

@@ -23,7 +23,7 @@ the λ-instance of `p` is β-convertible to `tr FF` (`halt_iff_betaConv`).
 
 ## References
 
-* R. M. Smullyan, *Undecidability and recursive inseparability* (1958)
+* [R. M. Smullyan, *Undecidability and recursive inseparability*][Smullyan1958]
 -/
 
 namespace DiagonaLean.Foundations.LambdaCalculus

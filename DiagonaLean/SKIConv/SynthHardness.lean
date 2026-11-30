@@ -21,7 +21,7 @@ undecidability results are in `Undecidable.lean`.
 
 * [J. R. Hindley, J. P. Seldin,
 *Lambda-Calculus and Combinators: An Introduction*][HindleySeldin2008]
-* R. M. Smullyan, *Undecidability and recursive inseparability* (1958)
+* [R. M. Smullyan, *Undecidability and recursive inseparability*][Smullyan1958]
 -/
 
 namespace DiagonaLean.SKIConv.Reduction

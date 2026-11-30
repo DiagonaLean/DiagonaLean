@@ -21,7 +21,7 @@ nothing about the machines in neither set, so it does not give `SynthHaltReducti
 
 ## References
 
-* R. M. Smullyan, *Undecidability and recursive inseparability* (1958)
+* [R. M. Smullyan, *Undecidability and recursive inseparability*][Smullyan1958]
 -/
 
 namespace DiagonaLean.Halt.Inseparable

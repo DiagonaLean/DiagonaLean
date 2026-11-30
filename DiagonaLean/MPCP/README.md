@@ -6,6 +6,8 @@ Authors: Akhilesh Balaji
 ## Problem Statement
 Given a distinguished tile `c : Tile α` and a finite stack `P : Stack α`, does there exist a sequence `A` of tiles from `c :: P` (with repetition) such that `c.top ++ τ1 A = c.bot ++ τ2 A` where `τ1` and `τ2` concatenate the top and bottom words of `A` respectively?
 
+Two details differ from Hopcroft, Motwani and Ullman's statement: the start tile `c` need not belong to `P`, and the empty sequence `A = []` is allowed, so an instance whose start tile already has equal top and bottom is a yes-instance.
+
 ## Layout
 * `Basic.lean`: the problem, `DecisionProblem`, on an instance given as a pair `(c, P)`, and `Solvable c P`, the same predicate curried, which the proofs use (`decisionProblem_iff`); solvability depends only on the set of tiles (`mpcp_congr`).
 * `AlphabetLift.lean`: encoding the tiles by a code (`Foundations/Codes/`) preserves and reflects solvability (`decisionProblem_encode_iff`), so MPCP is a functor on codes (`mpcpFunctor`) and many-one reduces to MPCP over any alphabet with two distinct letters (`MPCP.synthAlphabetLift`). An injective renaming of letters is such a code (`mpcp_map_iff`).
