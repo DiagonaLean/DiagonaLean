@@ -47,18 +47,34 @@ def goalOf {Q Γ : Type} : Variant → List (Pos Q Γ)
   | .reach => [.ok]
   | .safety => [.err, .hlt]
 
+/-- `teamMachine p` is the normalised machine of `p.1`. -/
+abbrev teamMachine (p : EncodableTM Bool × List Bool) : SingleTapeTM Sym2 :=
+  (normEnc p.1).toSingleTapeTM
+
+/-- `teamCells p` lists the cells of the initial configuration of `teamMachine p` on the
+normalised input of `p.2`. -/
+def teamCells (p : EncodableTM Bool × List Bool) :
+    List (Cell (teamMachine p).State (Option Sym2)) :=
+  cells (cfgOf (teamMachine p) (teamMachine p).q₀ (BiTape.mk₁ (encInput p.2)))
+
+/-- `teamSuccs var p` is the successor function of the game of variant `var` of the list machine
+of `teamMachine p`, from the cells `teamCells p`. -/
+def teamSuccs (var : Variant) (p : EncodableTM Bool × List Bool) :
+    Pos (teamMachine p).State (Option Sym2) → Move (teamMachine p).State (Option Sym2) →
+      Move (teamMachine p).State (Option Sym2) → List (Pos (teamMachine p).State (Option Sym2)) :=
+  letI := (normEnc p.1).stateEncodable
+  letI : DecidableEq (normEnc p.1).State := Encodable.decidableEqOfEncodable _
+  succs (tmAct (teamMachine p)) none (teamCells p) var
+
 /-- **The reduction.** For a variant, a machine and an input: the game of that variant of the
 normalised list machine from the initial configuration, with positions and actions coded as
 natural numbers. -/
 def haltToTeamGame (var : Variant) (p : EncodableTM Bool × List Bool) : Game ℕ × ℕ :=
   letI := (normEnc p.1).stateEncodable
   letI := (normEnc p.1).stateFintype
-  letI : DecidableEq (normEnc p.1).State := Encodable.decidableEqOfEncodable _
-  let tm := (normEnc p.1).toSingleTapeTM
-  let c₀ := cells (cfgOf tm tm.q₀ (BiTape.mk₁ (encInput p.2)))
-  (codeGame Encodable.encode Encodable.encode .start (succs (tmAct tm) none c₀ var) observe
-    (allPos (enumAll tm.State) (enumAll (Option Sym2)) c₀.length)
-    (allMoves (enumAll tm.State) (enumAll (Option Sym2))) (goalOf var), 0)
+  (codeGame Encodable.encode Encodable.encode .start (teamSuccs var p) observe
+    (allPos (enumAll (teamMachine p).State) (enumAll (Option Sym2)) (teamCells p).length)
+    (allMoves (enumAll (teamMachine p).State) (enumAll (Option Sym2))) (goalOf var), 0)
 
 /-- The reachability variant of `haltToTeamGame`. -/
 def haltToTeamReach : EncodableTM Bool × List Bool → Game ℕ × ℕ := haltToTeamGame .reach
@@ -78,7 +94,7 @@ theorem halt_reducesto_teamReach_spec : HaltProblem ⪯_s[haltToTeamReach] Decis
   have hcs : ∀ c : Option Sym2, c ∈ enumAll (Option Sym2) := mem_enumAll
   rw [halts_normTM_iff, halts_iff (normTM_noBlankWrites _) (normTM_noLeftBoundary _ _),
     ← winReach_iff_halts]
-  simp only [haltToTeamReach, haltToTeamGame]
+  simp only [haltToTeamReach, haltToTeamGame, teamCells, teamSuccs]
   rw [reachProblem_codeGame_iff Encodable.encode_injective Encodable.encode_injective
     ((mem_allPos hqs hcs Pos.start).2 trivial) (succs_closed hqs hcs _ _ _ _)
     (mem_allMoves hqs hcs)]
@@ -98,7 +114,8 @@ theorem halt_reducesto_not_teamSafety_spec :
   have hcs : ∀ c : Option Sym2, c ∈ enumAll (Option Sym2) := mem_enumAll
   rw [halts_normTM_iff, halts_iff (normTM_noBlankWrites _) (normTM_noLeftBoundary _ _),
     ← not_iff_not, ← winSafety_iff_not_halts]
-  simp only [haltToTeamSafety, haltToTeamGame, Synthetic.Definitions.Complement, not_not]
+  simp only [haltToTeamSafety, haltToTeamGame, teamCells, teamSuccs,
+    Synthetic.Definitions.Complement, not_not]
   rw [safetyProblem_codeGame_iff Encodable.encode_injective Encodable.encode_injective
     ((mem_allPos hqs hcs Pos.start).2 trivial) (succs_closed hqs hcs _ _ _ _)
     (mem_allMoves hqs hcs)]

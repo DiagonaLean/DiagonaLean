@@ -24,7 +24,9 @@ abbrev Grammar := List Word × List (Word × Word)
 
 /-- A finite derivation from the single nonterminal. -/
 inductive Generates (g : Grammar) : Word → Prop where
+  /-- A ground rule `S → w` derives `w`. -/
   | ground {w} : w ∈ g.1 → Generates g w
+  /-- A wrapping rule `S → u S v` turns a derivation of `w` into one of `u ++ w ++ v`. -/
   | wrap {u v w} : (u, v) ∈ g.2 → Generates g w → Generates g (u ++ w ++ v)
 
 /-- Some terminal derivation of `g` yields a palindrome. -/

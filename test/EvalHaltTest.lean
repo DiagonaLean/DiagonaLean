@@ -183,33 +183,27 @@ def haltTrBits (i : ℕ) : List Bool :=
 
 /-! ### Team games
 
-`haltToTeamGame` does not finish within 100 seconds on `haltTM`, so the functions below run the
-successor function it passes to `codeGame`, `succs (tmAct tm) none c₀ var`, rebuilt here from the
-same definitions; no theorem ties the copy to `haltToTeamGame`. -/
+`haltToTeamGame` does not finish within 100 seconds on `haltTM`, so the functions below run
+`teamSuccs`, the successor function that `haltToTeamGame` passes to `codeGame`, on the machine
+`teamMachine` and the cells `teamCells` it is built from. -/
 
-/-- In the reachability game of `p`, built as in `haltToTeamGame`, the Init check reaches `ok`
-when player 1 outputs the cells of the initial row and then `fin`. -/
+/-- In the reachability game of `p`, the Init check reaches `ok` when player 1 outputs the cells
+of the initial row and then `fin`. -/
 def initCheckRun (p : EncodableTM Bool × List Bool) : Bool :=
   letI := (normEnc p.1).stateEncodable
-  letI := (normEnc p.1).stateFintype
   letI : DecidableEq (normEnc p.1).State := Encodable.decidableEqOfEncodable _
-  let tm := (normEnc p.1).toSingleTapeTM
-  let c₀ := cells (cfgOf tm tm.q₀ (BiTape.mk₁ (encInput p.2)))
-  let moves := c₀.map Move.out ++ [Move.fin]
-  moves.foldl (fun pos a => (succs (tmAct tm) none c₀ .reach pos .idle a).headD .err)
-    (Pos.init 0 true) == Pos.ok
+  let moves := (teamCells p).map Move.out ++ [Move.fin]
+  moves.foldl (fun pos a => (teamSuccs .reach p pos .idle a).headD .err) (Pos.init 0 true) ==
+    Pos.ok
 
 /-- In the game of `p`, Nature's moves from the start are the five checks, and in the
 reachability variant player 0's `stop` while waiting starts the Eq check in stop mode. -/
 def startMovesOk (p : EncodableTM Bool × List Bool) : Bool :=
   letI := (normEnc p.1).stateEncodable
-  letI := (normEnc p.1).stateFintype
   letI : DecidableEq (normEnc p.1).State := Encodable.decidableEqOfEncodable _
-  let tm := (normEnc p.1).toSingleTapeTM
-  let c₀ := cells (cfgOf tm tm.q₀ (BiTape.mk₁ (encInput p.2)))
-  succs (tmAct tm) none c₀ .reach .start .idle .idle ==
+  teamSuccs .reach p .start .idle .idle ==
       [.wait false, .wait true, .init 0 true, .eq true false false, .succ₀] &&
-    succs (tmAct tm) none c₀ .reach (.wait false) .stop .idle == [.eq true true false]
+    teamSuccs .reach p (.wait false) .stop .idle == [.eq true true false]
 
 /-- The normalised machine of `p` has a halting head cell, and in the safety variant outputting it
 leads to the bad position `hlt`. -/
@@ -217,10 +211,9 @@ def safetyHaltEdge (p : EncodableTM Bool × List Bool) : Bool :=
   letI := (normEnc p.1).stateEncodable
   letI := (normEnc p.1).stateFintype
   letI : DecidableEq (normEnc p.1).State := Encodable.decidableEqOfEncodable _
-  let tm := (normEnc p.1).toSingleTapeTM
-  let c₀ := cells (cfgOf tm tm.q₀ (BiTape.mk₁ (encInput p.2)))
+  let tm := teamMachine p
   match (allCells (enumAll tm.State) (enumAll (Option Sym2))).find? (isHaltCellB (tmAct tm)) with
-  | some x => succs (tmAct tm) none c₀ .safety .start (.out x) .idle == [.hlt]
+  | some x => teamSuccs .safety p .start (.out x) .idle == [.hlt]
   | none => false
 
 /-- The normalised machine of `p` has a halting head cell. -/
@@ -228,8 +221,17 @@ def hasHaltCell (p : EncodableTM Bool × List Bool) : Bool :=
   letI := (normEnc p.1).stateEncodable
   letI := (normEnc p.1).stateFintype
   letI : DecidableEq (normEnc p.1).State := Encodable.decidableEqOfEncodable _
-  let tm := (normEnc p.1).toSingleTapeTM
+  let tm := teamMachine p
   (allCells (enumAll tm.State) (enumAll (Option Sym2))).any (isHaltCellB (tmAct tm))
+
+example (var : Variant) (p : EncodableTM Bool × List Bool) :
+    haltToTeamGame var p =
+      letI := (normEnc p.1).stateEncodable
+      letI := (normEnc p.1).stateFintype
+      (codeGame Encodable.encode Encodable.encode .start (teamSuccs var p) observe
+        (allPos (enumAll (teamMachine p).State) (enumAll (Option Sym2)) (teamCells p).length)
+        (allMoves (enumAll (teamMachine p).State) (enumAll (Option Sym2))) (goalOf var), 0) :=
+  rfl
 
 #guard goalOf (Q := ℕ) (Γ := ℕ) .reach == [.ok]
 #guard goalOf (Q := ℕ) (Γ := ℕ) .safety == [.err, .hlt]

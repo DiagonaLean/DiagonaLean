@@ -1,12 +1,24 @@
 name = "DiagonaLean"
 version = "0.1.0"
-defaultTargets = ["DiagonaLean"]
+# `lake build` builds the library and the examples, under the linters of `[leanOptions]` below.
+defaultTargets = ["DiagonaLean", "DiagonaLeanExamples"]
 lintDriver = "batteries/runLinter"
 # `lake test` builds the library `DiagonaLeanTest`, so it elaborates every file of `test/`.
 testDriver = "DiagonaLeanTest"
 
 [[lean_lib]]
 name = "DiagonaLean"
+
+# The examples of using the library. A new file in `examples/` is added to `roots`;
+# `scripts/CheckLayout.lean` checks this.
+[[lean_lib]]
+name = "DiagonaLeanExamples"
+srcDir = "examples"
+roots = [
+  "Automation",
+  "GameReductions",
+  "PalindromeGrammar",
+]
 
 # The tests. A new file in `test/` is added to `roots`; `scripts/CheckLayout.lean` checks this.
 [[lean_lib]]

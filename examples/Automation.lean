@@ -99,9 +99,13 @@ def runMax : List ℕ → List ℕ
 
 /-- Arithmetic expressions over variables `x₀, x₁, …`. -/
 inductive Expr where
+  /-- The constant `n`. -/
   | lit (n : ℕ)
+  /-- The variable `xᵢ`. -/
   | var (i : ℕ)
+  /-- The sum `a + b`. -/
   | add (a b : Expr)
+  /-- The product `a * b`. -/
   | mul (a b : Expr)
   deriving Inhabited
 derive_primcodable Expr
@@ -136,6 +140,7 @@ example : Primrec fun n : ℕ => (Expr.add (.var 0) (.lit n)).eval [n, n] := by 
 
 /-- Rose trees. -/
 inductive Rose where
+  /-- A node with a label and a list of subtrees. -/
   | node (label : ℕ) (kids : List Rose)
   deriving Inhabited
 derive_primcodable Rose
@@ -157,7 +162,9 @@ example : Primrec Rose.mirror := by primrec_rec
 
 /-- Binary trees with optional children. -/
 inductive OTree where
+  /-- A leaf with the label `n`. -/
   | leaf (n : ℕ)
+  /-- A node with the label `k` and optional left and right subtrees. -/
   | node (l : Option OTree) (k : ℕ) (r : Option OTree)
   deriving Inhabited
 derive_primcodable OTree
@@ -189,7 +196,9 @@ universe u
 
 /-- Lists whose entries carry a tag, over a type in any universe. -/
 inductive Tagged (X : Type u) where
+  /-- The empty list. -/
   | nil
+  /-- The entry `x` with the tag `tag`, followed by `rest`. -/
   | cons (x : X) (tag : ℕ) (rest : Tagged X)
 derive_primcodable Tagged
 

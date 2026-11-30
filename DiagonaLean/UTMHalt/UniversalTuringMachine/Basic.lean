@@ -5,6 +5,7 @@ Authors: Aristotle (Harmonic)
 module
 
 public import DiagonaLean.Halt.Undecidable
+public import DiagonaLean.Foundations.Computability.CodeSim
 
 @[expose] public section
 
@@ -14,6 +15,10 @@ A universal Turing machine is a single machine that can simulate every other mac
 `U` is weakly universal (`IsWeaklyUniversal`) if it halts on `instanceEncoding tm w` exactly when
 `tm` halts on `w`, and universal (`IsUniversal`) if it also produces the same output. Both are
 instances of `IsWeaklyUniversalWrt` and `IsUniversalWrt` for an arbitrary `InstanceEncoding`.
+
+Equal instance encodings give machines that halt and output alike on equal inputs
+(`halts_iff_of_instanceEncoding_eq`, `outputs_iff_of_instanceEncoding_eq`), so the conditions
+of `IsUniversal` on two machines with the same code do not conflict.
 
 ## References
 
@@ -43,6 +48,22 @@ theorem instanceEncoding_inj {tm₁ tm₂ : EncodableTM Bool} {w₁ w₂ : List 
     (h : instanceEncoding tm₁ w₁ = instanceEncoding tm₂ w₂) :
     encodeBoolTM tm₁ = encodeBoolTM tm₂ ∧ w₁ = w₂ :=
   encodePair_encodeBoolTM_inj h
+
+/-- If `instanceEncoding tm₁ w₁ = instanceEncoding tm₂ w₂`, then `tm₁` halts on `w₁` iff `tm₂`
+halts on `w₂`. -/
+theorem halts_iff_of_instanceEncoding_eq {tm₁ tm₂ : EncodableTM Bool} {w₁ w₂ : List Bool}
+    (h : instanceEncoding tm₁ w₁ = instanceEncoding tm₂ w₂) :
+    Halts tm₁.toSingleTapeTM w₁ ↔ Halts tm₂.toSingleTapeTM w₂ := by
+  obtain ⟨hc, rfl⟩ := instanceEncoding_inj h
+  exact Foundations.Computability.halts_iff_of_code_eq hc w₁
+
+/-- If `instanceEncoding tm₁ w₁ = instanceEncoding tm₂ w₂`, then `tm₁` outputs `v` on `w₁` iff
+`tm₂` outputs `v` on `w₂`. -/
+theorem outputs_iff_of_instanceEncoding_eq {tm₁ tm₂ : EncodableTM Bool} {w₁ w₂ : List Bool}
+    (h : instanceEncoding tm₁ w₁ = instanceEncoding tm₂ w₂) (v : List Bool) :
+    tm₁.toSingleTapeTM.Outputs w₁ v ↔ tm₂.toSingleTapeTM.Outputs w₂ v := by
+  obtain ⟨hc, rfl⟩ := instanceEncoding_inj h
+  exact Foundations.Computability.outputs_iff_of_code_eq hc w₁ v
 
 /-- `U` is *weakly universal* with respect to the pairing `pair` if, for every machine
 `tm` and input `w`, it halts on `pair ⟪tm⟫ w` exactly when `tm` halts on `w`. -/
