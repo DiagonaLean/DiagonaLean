@@ -137,6 +137,7 @@ public import DiagonaLean.Rice.SynthHardness
 public import DiagonaLean.Rice.Undecidable
 
 public import DiagonaLean.Rabin.Basic
+public import DiagonaLean.Rabin.BoundedCode
 public import DiagonaLean.Rabin.FixedGame
 public import DiagonaLean.Rabin.Strategies
 public import DiagonaLean.Rabin.Reductions.Halt_to_Rabin

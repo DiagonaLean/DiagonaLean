@@ -5,6 +5,7 @@ Authors: Aalok Thakkar, Claude Opus
 module
 
 public import DiagonaLean.Rabin.FixedGame
+public import DiagonaLean.Rabin.BoundedCode
 public import DiagonaLean.Foundations.Computability.UndecTransfer
 
 @[expose] public section
@@ -64,7 +65,7 @@ theorem cutoff_spec (d : List (ℕ × ℕ) × SC) :
 Rabin's payoff by a fixed primitive recursion template.
 The recursion returns its base at zero and zero at every successor. -/
 def cutoffCode (base : PayoffCode) (d : List (ℕ × ℕ) × SC) : PayoffCode :=
-  .comp (.prec base .zero) (.pair (.pair .left .right) (.bounded d))
+  .comp (.prec base .zero) (.pair (.pair .left .right) (boundedCode d))
 
 /-- `cutoffCode base` is primitive recursive. -/
 theorem cutoffCode_primrec (base : PayoffCode) : Primrec (cutoffCode base) := by
@@ -75,7 +76,8 @@ theorem cutoffCode_primrec (base : PayoffCode) : Primrec (cutoffCode base) := by
 theorem eval_cutoffCode {base : PayoffCode} (hb : base.eval = rabinFunction)
     (d : List (ℕ × ℕ) × SC) : (cutoffCode base d).eval = cutoff d := by
   funext k
-  simp only [cutoffCode, PayoffCode.eval, Nat.pair_unpair, Nat.unpaired, Nat.unpair_pair, hb]
+  simp only [cutoffCode, PayoffCode.eval, Nat.pair_unpair, Nat.unpaired, Nat.unpair_pair, hb,
+    eval_boundedCode]
   by_cases ht : Test d k
   · simp only [ht, ite_true, cutoff]
     cases k with

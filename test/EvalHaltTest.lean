@@ -19,8 +19,8 @@ machines `haltCanon` and `loopCanon`, with one state, that do the same.
   that rules out such a sequence.
 * Grammar membership (`haltToGrammarMem`, `canonGCode`, `ofSRS`): a derivation of the empty word,
   or the same invariant.
-* Rabin's game (`haltToRabin`): a winning strategy of Player I, checked on its first moves, and the
-  zero payoff of the looping machine.
+* Rabin's game (`haltToRabin`, a program of standard primitive recursive codes): a winning
+  strategy of Player I, checked on its first moves, and the zero payoff of the looping machine.
 * Rice's problem (`Rice.Reduction.reduction`): the data the program waits on, which halts in the
   simulation for `haltTM` only. The program itself is too large to build.
 * UTM halting: the string a universal machine receives, worked out by hand.
@@ -147,8 +147,10 @@ def mpcpCanonSolution : List ℕ := [14, 4, 17, 6, 4, 289, 6, 292, 6, 296]
 
 /-! ### Rabin's game -/
 
--- `haltTM` halts within one step, so Player I wins by opening with `1` and answering `j` with
--- `1 + j`: the payoff of `1 + j` is `1 + j`. Checked for the first replies.
+-- The payoff program is built from the primitive recursive schemes alone (`boundedCode`); its
+-- evaluation iterates the coded machine step by primitive recursion. `haltTM` halts within one
+-- step, so Player I wins by opening with `1` and answering `j` with `1 + j`: the payoff of
+-- `1 + j` is `1 + j`. Checked for the first replies.
 #guard (List.range 50).all fun j =>
   (Rabin.Reduction.haltToRabin (haltEnc, [])).eval (1 + j) == 1 + j
 
