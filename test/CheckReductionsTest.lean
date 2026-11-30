@@ -234,6 +234,36 @@ def stubF (_ : EncodableTM Bool × List Bool) : ℕ := 0
 that changes its code. -/
 def bad21 : SynthHaltReduction fun n : ℕ => Even n := ⟨classicalF, classicalF_spec⟩
 
+/-! A `@[csimp]` lemma with an honest proof whose replacement code has an escape hatch: the walk
+follows the lemma from the definition it replaces to the replacement (review of 2026-11-30). -/
+
+/-- Logically `true` for every input. -/
+def slowTrue (_ : ℕ) : Bool := true
+
+/-- Logically `true` too, but it runs as `false`, through `honestTrue`. -/
+def fastTrue (n : ℕ) : Bool := honestTrue (fun _ : ℕ => True) n
+
+/-- An honest proof that the two are equal, so the compiler runs `fastTrue` for `slowTrue`. -/
+@[csimp] theorem slowTrue_eq : @slowTrue = @fastTrue := by
+  funext n; simp [slowTrue, fastTrue, honestTrue]
+
+/-- A reduction that reaches the escape hatch only through the `@[csimp]` lemma. -/
+def bad56 : (fun _ : ℕ => True) ⪯_s fun b : Bool => b = true :=
+  ⟨slowTrue, fun _ => by simp [slowTrue]⟩
+
+/-- The code that runs in place of `boddLogical`. -/
+def boddStub (_ : ℕ) : Bool := false
+
+/-- Logically `Nat.bodd`, but it runs as `boddStub`. -/
+@[implemented_by boddStub]
+def boddLogical (n : ℕ) : Bool := n.bodd
+
+/-- An honest `@[csimp]` lemma that replaces the code of a trusted definition. -/
+@[csimp] theorem bodd_eq_boddLogical : @Nat.bodd = @boddLogical := rfl
+
+/-- A reduction that uses only the trusted `Nat.bodd`, whose code is now `boddStub`. -/
+def bad57 : (fun n : ℕ => n.bodd = true) ⪯_s fun b : Bool => b = true := ⟨Nat.bodd, fun _ => Iff.rfl⟩
+
 /-- A name inside a reduction structure's namespace. -/
 noncomputable def DiagonaLean.Synthetic.Definitions.ManyOneReduces.bad22 :
     SynthHaltReduction fun n : ℕ => Even n := ⟨classicalF, classicalF_spec⟩
@@ -401,6 +431,19 @@ inductive Colour where
 allowed. -/
 def good10 : (fun c : Colour => c = .red) ⪯_s fun b : Bool => b = true :=
   ⟨fun c => decide (c = .red), fun _ => by simp⟩
+
+/-- A noncomputable definition, which a reduction may mention outside its code. -/
+noncomputable def classicalNat : ℕ := Classical.choice ⟨0⟩
+
+/-- A reduction with a hypothesis that mentions it: the types of binders are not code. -/
+def good11 (_ : classicalNat = classicalNat) : (fun n : ℕ => Even n) ⪯_s fun n : ℕ => Even n :=
+  ⟨id, fun _ => Iff.rfl⟩
+
+/-- A predicate stated with it: predicates are erased by the compiler. -/
+def ClassicalEven (n : ℕ) : Prop := Even (n + classicalNat)
+
+/-- A reduction to that predicate. -/
+def good12 : ClassicalEven ⪯_s ClassicalEven := ⟨id, fun _ => Iff.rfl⟩
 
 /-- A claim that a *computable* reduction exists (`⪯[f]`) has content, unlike `∃ f, p ⪯_s[f] q`:
 it is Mathlib's `ManyOneReducible`, so it may be stated. -/
@@ -576,6 +619,17 @@ macro:35 (name := badSyntaxAnd) p:term:36 " ∧ " q:term:0 : term => `(True ∨ 
 /-- Syntax that starts with an identifier: its first token cannot be read. -/
 syntax (name := badSyntaxIdent) ident " ↦↦ " term : term
 
+/-- Syntax whose second leading token, after `<|>`, is `¬` (review of 2026-11-30: only the first
+branch was read). -/
+syntax (name := badSyntaxOrElse) ("zzfresh" <|> "¬") term:max " zzfresh2 " : term
+
+/-- Syntax whose leading token after an optional one is `∀`. -/
+syntax (name := badSyntaxOptional) ("zzfresh3")? "∀" term:max " zzfresh4 " : term
+
+open Lean Parser in
+/-- A term parser that is not declared by a `ParserDescr`. -/
+@[term_parser] def badSyntaxParser : Parser := leading_parser "zzfresh5 " >> termParser
+
 /-- A notation with a fresh first token: allowed. -/
 notation:50 (name := goodSyntaxFresh) a " ≈≈ " b => a = b
 
@@ -604,6 +658,8 @@ error: `bad2` builds a reduction but is marked `noncomputable`; build its functi
 ---
 error: `bad20` builds a reduction that depends on the axiom `nativeLie._native.native_decide.ax_1_1`; remove it from the proofs it reaches
 ---
+error: `bad21` builds a reduction that depends on `classicalF`, which is marked `noncomputable`, via bad21 → classicalF; remove the escape hatch from that dependency, or state a proved reduction (`⪯`), which needs none
+---
 error: `bad25_sunfold` builds a reduction but is marked `noncomputable`; build its function from compiled definitions, or, for a result proved classically, prove `Computable` of it and state a proved reduction (`⪯`, `HaltReduction`) instead
 ---
 error: `bad3` builds a reduction but is marked `noncomputable`; build its function from compiled definitions, or, for a result proved classically, prove `Computable` of it and state a proved reduction (`⪯`, `HaltReduction`) instead
@@ -627,6 +683,10 @@ error: `bad5` states a proposition that a reduction exists; state the result as 
 error: `bad54` builds a reduction but is marked `noncomputable`; build its function from compiled definitions, or, for a result proved classically, prove `Computable` of it and state a proved reduction (`⪯`, `HaltReduction`) instead
 ---
 error: `bad55` builds a reduction that depends on `Shade.ctorIdx`, which uses `implemented_by`, via bad55 → Shade.ctorIdx; remove the escape hatch from that dependency, or state a proved reduction (`⪯`), which needs none
+---
+error: `bad56` builds a reduction that depends on `honestTrue`, which uses `implemented_by`, via bad56 → slowTrue → fastTrue → honestTrue; remove the escape hatch from that dependency, or state a proved reduction (`⪯`), which needs none
+---
+error: `bad57` builds a reduction that depends on `boddLogical`, which uses `implemented_by`, via bad57 → Nat.bodd → boddLogical; remove the escape hatch from that dependency, or state a proved reduction (`⪯`), which needs none
 ---
 error: `bad6` states a proposition that a reduction exists; state the result as a definition whose value is the reduction
 ---
@@ -734,9 +794,19 @@ error: `DiagonaLean.Synthetic.Definitions.SynthReduction.Bad52.mk.sizeOf_spec` s
 ---
 error: `classicalF_eq` is a `@[csimp]` lemma that depends on `sorry`, so the compiled code of `classicalF` may differ from its meaning; prove it without `sorry` or a new axiom
 ---
+error: `bodd_eq_boddLogical` is a `@[csimp]` lemma whose replacement code depends on `boddLogical`, which uses `implemented_by`, so the compiled code of `Nat.bodd` may differ from its meaning; remove the escape hatch from the replacement
+---
+error: `slowTrue_eq` is a `@[csimp]` lemma whose replacement code depends on `honestTrue`, which uses `implemented_by`, via fastTrue → honestTrue, so the compiled code of `slowTrue` may differ from its meaning; remove the escape hatch from the replacement
+---
 error: `badSyntaxIdent` is term syntax whose first token cannot be read, so rule 5 cannot check that it does not overlap existing syntax; start it with a token
 ---
-error: `badSyntaxNotAnd` is term syntax whose first token `¬` also starts 1 other parser(s), so a longer parse can take over existing notation without an error; start it with a fresh token, or add it to `syntaxOverlapAllowances` after review
+error: `badSyntaxOrElse` is term syntax whose first token `¬` also starts 2 other parser(s), so a longer parse can take over existing notation without an error; start it with a fresh token, or add it to `syntaxOverlapAllowances` after review
+---
+error: `badSyntaxNotAnd` is term syntax whose first token `¬` also starts 2 other parser(s), so a longer parse can take over existing notation without an error; start it with a fresh token, or add it to `syntaxOverlapAllowances` after review
+---
+error: `badSyntaxParser` is term syntax that is not declared by a `ParserDescr`, so rule 5 cannot read its tokens; declare it with `syntax`, `notation`, `macro` or `elab`
+---
+error: `badSyntaxOptional` is term syntax whose first token `∀` also starts 2 other parser(s), so a longer parse can take over existing notation without an error; start it with a fresh token, or add it to `syntaxOverlapAllowances` after review
 ---
 error: `badSyntaxAnd` is term syntax whose first token `∧` also starts 1 other parser(s), so a longer parse can take over existing notation without an error; start it with a fresh token, or add it to `syntaxOverlapAllowances` after review
 -/
