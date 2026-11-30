@@ -2,8 +2,8 @@
 
 A map of what you reach for when proving a problem undecidable in DiagonaLean: the notions,
 the theorems that connect them, the tactics, and the pitfalls that cost time. Names are as on
-`feat/phase3` (2026-11-23); `scripts/rename-packages.tsv` lists the former names (their deprecated
-aliases were removed on 2026-11-27). The rules a result must follow are in [CONTRIBUTING.md](CONTRIBUTING.md).
+`feat/phase3` (2026-11-23); the deprecated aliases of the former names were removed on 2026-11-27
+and 2026-11-29. The rules a result must follow are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 1. Two layers of reductions
 
