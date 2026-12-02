@@ -465,6 +465,61 @@ example :
   @DiagonaLean.CM2.not_machineDecidable
 
 example :
+    DiagonaLean.Foundations.Computability.HaltHard
+      fun c : DiagonaLean.FinValid.FormulaCode =>
+        DiagonaLean.FinValid.FinitelySatisfiable c.toSentence :=
+  @DiagonaLean.FinValid.FinSat.haltHard
+
+example :
+    ¬ComputablePred fun c : DiagonaLean.FinValid.FormulaCode =>
+      DiagonaLean.FinValid.FinitelySatisfiable c.toSentence :=
+  @DiagonaLean.FinValid.FinSat.not_computablePred
+
+example :
+    ∀ {enc : DiagonaLean.FinValid.FormulaCode → List Bool},
+      Computable enc → ¬DiagonaLean.Synthetic.Definitions.MachineDecidable enc
+          fun c : DiagonaLean.FinValid.FormulaCode =>
+            DiagonaLean.FinValid.FinitelySatisfiable c.toSentence :=
+  @DiagonaLean.FinValid.FinSat.not_machineDecidable
+
+example :
+    DiagonaLean.Foundations.Computability.HaltHard
+      (DiagonaLean.Synthetic.Definitions.Complement
+        fun c : DiagonaLean.FinValid.FormulaCode =>
+          DiagonaLean.FinValid.FinitelyValid c.toSentence) :=
+  @DiagonaLean.FinValid.Compl.haltHard
+
+example :
+    ¬ComputablePred
+      (DiagonaLean.Synthetic.Definitions.Complement
+        fun c : DiagonaLean.FinValid.FormulaCode =>
+          DiagonaLean.FinValid.FinitelyValid c.toSentence) :=
+  @DiagonaLean.FinValid.Compl.not_computablePred
+
+example :
+    ∀ {enc : DiagonaLean.FinValid.FormulaCode → List Bool},
+      Computable enc → ¬DiagonaLean.Synthetic.Definitions.MachineDecidable enc
+          (DiagonaLean.Synthetic.Definitions.Complement
+            fun c : DiagonaLean.FinValid.FormulaCode =>
+              DiagonaLean.FinValid.FinitelyValid c.toSentence) :=
+  @DiagonaLean.FinValid.Compl.not_machineDecidable
+
+example :
+    ¬ComputablePred fun c : DiagonaLean.FinValid.FormulaCode =>
+      DiagonaLean.FinValid.FinitelyValid c.toSentence :=
+  @DiagonaLean.FinValid.not_computablePred
+
+example :
+    ∀ {enc : DiagonaLean.FinValid.FormulaCode → List Bool},
+      Computable enc → ¬DiagonaLean.Synthetic.Definitions.MachineDecidable enc
+          fun c : DiagonaLean.FinValid.FormulaCode =>
+            DiagonaLean.FinValid.FinitelyValid c.toSentence :=
+  @DiagonaLean.FinValid.not_machineDecidable
+
+example : Function.Surjective DiagonaLean.FinValid.FormulaCode.toSentence :=
+  @DiagonaLean.FinValid.FormulaCode.toSentence_surjective
+
+example :
     DiagonaLean.Foundations.Computability.HaltHard (@DiagonaLean.CFGame.DecisionProblem ℕ) :=
   @DiagonaLean.CFGame.haltHard
 
@@ -1017,6 +1072,50 @@ example (p : List DiagonaLean.CM2.Instr) :
       ∃ t, Relation.ReflTransGen (fun x y => DiagonaLean.CM2.step p x = some y) ⟨0, 0, 0⟩ t ∧
         p.length ≤ t.pc :=
   Iff.rfl
+
+example (φ : DiagonaLean.FinValid.language.Sentence) :
+    DiagonaLean.FinValid.DecisionProblem φ ↔
+      ∀ (M : Type) [DiagonaLean.FinValid.language.Structure M] [Finite M] [Nonempty M],
+        FirstOrder.Language.Sentence.Realize M φ :=
+  Iff.rfl
+
+example (φ : DiagonaLean.FinValid.language.Sentence) :
+    DiagonaLean.FinValid.FinitelySatisfiable φ ↔
+      ∃ (M : Type) (_ : DiagonaLean.FinValid.language.Structure M),
+        Finite M ∧ Nonempty M ∧ FirstOrder.Language.Sentence.Realize M φ :=
+  Iff.rfl
+
+example : DiagonaLean.FinValid.language = ⟨fun _ => ℕ, fun _ => ℕ⟩ := rfl
+
+/-! Finite validity is stated on codes of sentences: `FormulaCode` and `TermCode` have exactly the
+constructors matched below, read as the constructors of Mathlib's `BoundedFormula` and `Term`, a
+symbol applied to `k` arguments being the symbol of arity `k`. A new constructor makes the match
+fail. -/
+
+example :
+    ∀ (n : ℕ) (t : DiagonaLean.FinValid.TermCode), t.toTerm n = match t with
+      | .var i => if h : i < n then FirstOrder.Language.Term.var (Sum.inr ⟨i, h⟩)
+          else FirstOrder.Language.Term.func (l := 0) (0 : ℕ) Fin.elim0
+      | .func f args => FirstOrder.Language.Term.func (l := args.length) f
+          (DiagonaLean.FinValid.TermCode.toTerms n args) := by
+  intro n t
+  cases t <;> rfl
+
+example :
+    ∀ (c : DiagonaLean.FinValid.FormulaCode) (n : ℕ), c.toBounded n = match c with
+      | .falsum => .falsum
+      | .equal t u => .equal (t.toTerm n) (u.toTerm n)
+      | .rel r args => .rel (l := args.length) r (DiagonaLean.FinValid.TermCode.toTerms n args)
+      | .imp φ ψ => .imp (φ.toBounded n) (ψ.toBounded n)
+      | .all φ => .all (φ.toBounded (n + 1)) := by
+  intro c n
+  cases c <;> rfl
+
+example (n : ℕ) (args : List DiagonaLean.FinValid.TermCode) (i : Fin args.length) :
+    DiagonaLean.FinValid.TermCode.toTerms n args i = args[i].toTerm n :=
+  DiagonaLean.FinValid.TermCode.toTerms_apply n args i
+
+example (c : DiagonaLean.FinValid.FormulaCode) : c.toSentence = c.toBounded 0 := rfl
 
 example {T : Type} (G : ContextFreeGrammar T) :
     DiagonaLean.AmbigCFG.DecisionProblem G ↔

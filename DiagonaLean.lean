@@ -188,6 +188,17 @@ public import DiagonaLean.CM2.Undecidable
 public import DiagonaLean.CM2.RE
 public import DiagonaLean.CM2.SynthHardness
 
+public import DiagonaLean.FinValid.Basic
+public import DiagonaLean.FinValid.Code
+public import DiagonaLean.FinValid.CM2ToFinSat.Sentence
+public import DiagonaLean.FinValid.CM2ToFinSat.Forward
+public import DiagonaLean.FinValid.CM2ToFinSat.Backward
+public import DiagonaLean.FinValid.Reductions.CM2_to_FinValidSat
+public import DiagonaLean.FinValid.Reductions.FinSat_to_FinValid
+public import DiagonaLean.FinValid.Reductions.CM2_to_FinValidCode
+public import DiagonaLean.FinValid.SynthHardness
+public import DiagonaLean.FinValid.Undecidable
+
 public import DiagonaLean.Synthetic.Definitions
 public import DiagonaLean.Synthetic.ReductionChain
 public import DiagonaLean.Synthetic.HaltReduction

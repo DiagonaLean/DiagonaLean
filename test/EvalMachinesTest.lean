@@ -8,6 +8,7 @@ import DiagonaLean.CFGame.Reductions.ListHalt_to_CFGame
 import DiagonaLean.CM2.Reductions.ListHalt_to_CM2
 import DiagonaLean.SKIConv.Reductions.HaltCanon_to_SKIConv
 import DiagonaLean.BetaConv.Reductions.HaltCanon_to_BetaConv
+import DiagonaLean.FinValid.Reductions.CM2_to_FinValidCode
 
 /-! # Evaluation of the reductions to games, counter machines and combinators
 
@@ -24,6 +25,10 @@ reduction is wrong.
   against the target.
   On machines that do not halt, an exhaustive search (`solveWins`) finds no strategy that wins
   within six rounds. The start word of one instance is compared with its value computed by hand.
+* `machineCode` and `notC`: an evaluator of formula codes over `{0, …, N - 1}` (`evalF`) runs the
+  code of a two-counter machine in the structure of its run (`runRel`). On a machine that halts
+  after `k` steps it holds for `N = k + 1` and fails for `N = k`, where the last time has no
+  successor; on a machine that never halts it fails for every `N` tried. `notC` negates.
 * SKI convertibility and β-conversion: the reductions `canonRed U C` cannot be run on any
   canonical machine, because the instance holds the Church numeral of the code of the machine,
   which is above `10 ^ 20` for the smallest one. The tests run the instance builders they are
@@ -208,5 +213,53 @@ def whRun : ℕ → Term ℕ → Term ℕ
 #guard whRun 1000 (linst (K ⬝ toChurch 0) .succ 3) == whRun 10 (tr TT)
 #guard whRun 1000 (linst I .zero 0) == whRun 10 (tr TT)
 #guard whRun 1000 (linst I .zero 3) == whRun 10 (tr FF)
+
+/-! ### Finite validity -/
+
+section FinValid
+
+open DiagonaLean.FinValid DiagonaLean.FinValid.Reduction
+
+/-- `evalT env t` is the value of the term code `t` when the variable `i` is `env[i]`. Function
+symbols are `0`, and a missing variable is `0`. -/
+def evalT (env : List ℕ) : TermCode → ℕ
+  | .var i => env.getD i 0
+  | .func _ _ => 0
+
+/-- `evalF N R env φ` is the truth value of the formula code `φ` over `{0, …, N - 1}`, with the
+relation symbol `r` applied to the values `xs` interpreted as `R r xs`. A quantifier binds the
+next variable, as in Mathlib's `BoundedFormula`. -/
+def evalF (N : ℕ) (R : ℕ → List ℕ → Bool) (env : List ℕ) : FormulaCode → Bool
+  | .falsum => false
+  | .equal t u => evalT env t == evalT env u
+  | .rel r args => R r (args.map (evalT env))
+  | .imp φ ψ => !evalF N R env φ || evalF N R env ψ
+  | .all φ => (List.range N).all fun a => evalF N R (env ++ [a]) φ
+
+/-- `runR p r xs` interprets the symbols of `machineCode p` in the run of `p`, as `runRel`. -/
+def runR (p : List Instr) : ℕ → List ℕ → Bool
+  | i, [t] => (runAt p t).pc == i
+  | 0, [x, y] => decide (x < y)
+  | 1, [t, x] => value (runAt p t) .fst == x
+  | 2, [t, x] => value (runAt p t) .snd == x
+  | _, _ => false
+
+/-- `holds p N` evaluates `machineCode p` in the run of `p` on `{0, …, N - 1}`. -/
+def holds (p : List Instr) (N : ℕ) : Bool := evalF N (runR p) [] (machineCode p)
+
+/-- The machine increments the first counter, then decrements it and halts at address `2` after
+two steps. -/
+def cIncDec : List Instr := [.inc .fst 1, .dec .fst 2 2]
+
+/-- The machine increments the first counter forever. -/
+def cLoop : List Instr := [.inc .fst 0]
+
+#guard holds cIncDec 3
+#guard !holds cIncDec 2
+#guard holds [] 1
+#guard (List.range 5).all fun N => !holds cLoop (N + 1)
+#guard evalF 3 (runR cIncDec) [] (notC (machineCode cIncDec)) == !holds cIncDec 3
+
+end FinValid
 
 end DiagonaLean.Test.EvalMachines
