@@ -41,7 +41,7 @@ inductive Counter where
   | fst
   /-- The second counter. -/
   | snd
-  deriving DecidableEq
+  deriving DecidableEq, Inhabited
 
 /-- An instruction of a two-counter machine names the addresses of its successors. -/
 inductive Instr where
