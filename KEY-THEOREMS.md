@@ -93,6 +93,23 @@ root (from `HaltCanon`); proving the last link computable does not upgrade a syn
 | `MatrixGame.rePred` | whether Eve has a winning strategy is r.e., by a bounded search run on a whole level of the game tree at once (`winsList`, recursion on `ℕ` with one changing argument) (`MatrixGame/RE.lean`) |
 | `Degrees.matMort_equiv_matrixGame` | matrix mortality and the matrix game are many-one equivalent (`Degrees/Matrices.lean`); their `X.complete` are in `Degrees/Complete.lean` |
 
+### The arithmetical hierarchy
+
+| theorem | statement |
+|---|---|
+| `IsSigma k p`, `IsPi k p` | `IsSigma 0 p` is `ComputablePred p`; `p` is `Σₖ₊₁` when `p a ↔ ∃ n, q (a, n)` with `q` a `Πₖ` predicate; `Πₖ` is the complement of `Σₖ`, and `Π₀` is computability too (`isPi_zero_iff`). Unfolded by `isSigma_zero_iff`, `isSigma_succ_iff`, `isPi_iff` (`Foundations/Arithmetical/Basic.lean`) |
+| `UniversalSigma k`, `UniversalPi k` | the source of hardness for level `k`, on `Nat.Partrec.Code × ℕ`: `k` alternating quantifiers in front of a bounded run `Code.evaln`; `UniversalSigma 1 (c, x) ↔ (c.eval x).Dom` (`universalSigma_one_iff`) |
+| `IsSigma.comp`, `IsSigma.of_manyOneReducible`, `IsSigma.and`, `IsSigma.or`, `IsPi.and`, `IsPi.or`, `IsSigma.isSigma_succ`, `IsSigma.isPi_succ`, `isSigma_of_computablePred` | each level is closed under computable preimages, `∧` and `∨`, and included in both levels above it (`Closure.lean`) |
+| `IsSigma.exists`, `IsPi.forall`, `IsPi.exists`, `IsSigma.forall` | quantifiers over `ℕ`: `∃` keeps `Σₖ₊₁`, `∀` keeps `Πₖ₊₁`, and `∃` in front of `Πₖ` (`∀` in front of `Σₖ`) gives `Σₖ₊₁` (`Πₖ₊₁`); the predicate is curried, `q : α → ℕ → Prop`, so that `apply` finds it |
+| `manyOneReducible_universalSigma`, `manyOneReducible_universalPi` | every `Σₖ₊₁` (`Πₖ₊₁`) predicate reduces to `UniversalSigma (k + 1)` (`UniversalPi (k + 1)`), by `a ↦ (c, encode a)` for a fixed code `c` (`Universal.lean`) |
+| `isSigma_one_iff_rePred`, `isPi_one_iff_rePred_not` | `Σ₁` is `REPred`, `Π₁` is co-r.e. |
+| `not_isPi_universalSigma`, `not_isSigma_universalPi` | the hierarchy theorem: `UniversalSigma (k + 1)` is not `Πₖ₊₁` |
+| `SigmaHard k P`, `PiHard k P`, `SigmaReduction`, `PiReduction` | `UniversalSigma k ⪯ P`, `UniversalPi k ⪯ P`, as `HaltHard` with another source; reductions compose by `SigmaReduction.trans`, `PiReduction.trans`, and hardness transfers by `SigmaHard.of_manyOneReducible`, `PiHard.of_manyOneReducible` (`Hardness.lean`). `reduce_from` and `hard_reduce_from` start only from `HaltReduction`. Level 0 is degenerate, since `UniversalSigma 0` is computable |
+| `sigmaHard_iff_forall`, `piHard_iff_forall`, `piHard_iff_sigmaHard_not` | for levels `k + 1`, hardness is many-one reducibility from every predicate of the level, over types in any universe (one direction for two predicates: `ManyOneReducible.of_isSigma_of_sigmaHard`, `.of_isPi_of_piHard`); `Πₖ`-hardness is `Σₖ`-hardness of the complement |
+| `sigmaHard_one_iff_haltHard`, `piHard_one_iff_coHaltHard`, `SigmaHard.haltHard`, `PiHard.coHaltHard` | level 1 is `HaltHard` and `CoHaltHard`, through `manyOneEquiv_universalSigma_one_haltK`, and every higher level implies them |
+| `SigmaHard.not_isPi`, `.not_isSigma_of_le`, `.not_isPi_of_le`, `.not_computablePred`, `.not_machineDecidable`, and for `PiHard` the same with `Σ` and `Π` exchanged | a `Σₖ₊₁`-hard predicate is not `Πₖ₊₁`, so not `Σₘ` for `m ≤ k`, not `Πₘ` for `m ≤ k + 1`, not computable and not decided by any machine |
+| `SigmaHard.manyOneEquiv`, `PiHard.manyOneEquiv`, `manyOneEquiv_of_sigmaHard_of_isSigma`, `manyOneEquiv_of_piHard_of_isPi` | a complete predicate (hard and in the level) is many-one equivalent to the universal predicate of its level, so two complete predicates of a level are many-one equivalent |
+
 ## 4. Alphabets: functors on codes
 
 A problem whose instances are built from letters is a `CodeFunctor` (`Foundations/Codes/Functor.lean`):
