@@ -359,6 +359,10 @@ theorem replicate_eq_iterate (n : ℕ) (b : β) : List.replicate n b = (b :: ·)
 @[fun_prop] theorem prim_isSome {f : α → Option β} (hf : Primrec f) :
     Primrec fun x => (f x).isSome := Primrec.option_isSome.comp hf
 
+@[fun_prop] theorem prim_isNone {f : α → Option β} (hf : Primrec f) :
+    Primrec fun x => (f x).isNone :=
+  (Primrec.not.comp (Primrec.option_isSome.comp hf)).of_eq fun x => by cases f x <;> rfl
+
 @[fun_prop] theorem prim_orElse {f g : α → Option β} (hf : Primrec f) (hg : Primrec g) :
     Primrec fun x => (f x <|> g x) := Primrec.option_orElse.comp hf hg
 
