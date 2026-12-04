@@ -374,6 +374,18 @@ theorem bad35 : ∀ c : Prop, (SynthHaltReduction (fun n : ℕ => Even n) → c)
 theorem bad36 : ∃ f : EncodableTM Bool × List Bool → ℕ, HaltProblem ⪯_s[f] fun n => Even n :=
   classicalFn
 
+/-- A negation hidden under a conjunction in a hypothesis. -/
+theorem bad37 : ¬ (True ∧ ¬ Nonempty (SynthHaltReduction fun n : ℕ => Even n)) :=
+  fun ⟨_, h⟩ => h ⟨⟨classicalF, classicalF_spec⟩⟩
+
+/-- A negation hidden under an existential in a hypothesis. -/
+theorem bad38 : ¬ ∃ _ : Unit, ¬ Nonempty (SynthHaltReduction fun n : ℕ => Even n) :=
+  fun ⟨_, h⟩ => h ⟨⟨classicalF, classicalF_spec⟩⟩
+
+/-- A negation through `↔` in a hypothesis. -/
+theorem bad39 : ¬ (Nonempty (SynthHaltReduction fun n : ℕ => Even n) ↔ False) :=
+  fun h => h.1 ⟨⟨classicalF, classicalF_spec⟩⟩
+
 /-! ### Honest declarations -/
 
 /-- A compiled reduction of `HaltProblem` to itself. -/
@@ -396,6 +408,21 @@ def goodPCP : @DiagonaLean.PCP.DecisionProblem Bool ⪯_s @DiagonaLean.PCP.Decis
 /-- `reduce_from_pcp` with an honest reduction and explicit letters. -/
 def good3 : SynthHaltReduction (@DiagonaLean.PCP.DecisionProblem Bool) := by
   reduce_from_pcp over_letters true false via goodPCP
+
+/-- A reduction in a conjunction inside a hypothesis is still negative. -/
+theorem goodNegAnd (p : Prop) :
+    ¬ (p ∧ Nonempty ((fun _ : Unit => True) ⪯_s fun _ : Unit => False)) :=
+  fun ⟨_, ⟨r⟩⟩ => (r.hf ()).mp trivial
+
+/-- A reduction in a disjunction inside a hypothesis is still negative. -/
+theorem goodNegOr :
+    ¬ (False ∨ Nonempty ((fun _ : Unit => True) ⪯_s fun _ : Unit => False)) :=
+  fun h => h.elim id fun ⟨r⟩ => (r.hf ()).mp trivial
+
+/-- A reduction under an existential inside a hypothesis is still negative. -/
+theorem goodNegExists :
+    ¬ ∃ _ : Unit, Nonempty ((fun _ : Unit => True) ⪯_s fun _ : Unit => False) :=
+  fun ⟨_, ⟨r⟩⟩ => (r.hf ()).mp trivial
 
 /-- A theorem may take reductions as hypotheses. -/
 theorem good4 {p : ℕ → Prop} (r : HaltProblem ⪯_s p) (x : EncodableTM Bool × List Bool) :
@@ -675,6 +702,12 @@ error: `bad34` states a proposition that a reduction exists; state the result as
 error: `bad35` states a proposition that a reduction exists; state the result as a definition whose value is the reduction
 ---
 error: `bad36` states a proposition that a reduction exists; state the result as a definition whose value is the reduction
+---
+error: `bad37` states a proposition that a reduction exists; state the result as a definition whose value is the reduction
+---
+error: `bad38` states a proposition that a reduction exists; state the result as a definition whose value is the reduction
+---
+error: `bad39` states a proposition that a reduction exists; state the result as a definition whose value is the reduction
 ---
 error: `bad4` builds a reduction but is marked `noncomputable`; build its function from compiled definitions, or, for a result proved classically, prove `Computable` of it and state a proved reduction (`⪯`, `HaltReduction`) instead
 ---

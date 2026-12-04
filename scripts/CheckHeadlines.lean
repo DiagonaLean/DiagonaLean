@@ -3,7 +3,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aalok Thakkar, Claude Opus
 -/
 
-import Lean
+import DiagonaLean.Synthetic.MetaprogramCheck
 
 /-! # Checking that every headline result is pinned
 
@@ -23,10 +23,13 @@ headline result is a theorem of the library that is
   general lemmas, or
 * listed in `extraHeadlines`.
 
-A result counts as pinned when its full name occurs in `FILE`, as in `@DiagonaLean.MPCP.haltHard`.
+A result counts as pinned when an `example` of `FILE` is proved by exactly that theorem, written
+with its full name, as in `example : … := @DiagonaLean.MPCP.haltHard`. `FILE` is parsed by Lean's
+parser in the environment of the library (`MetaprogramCheck.parseFile`), so a mention in a
+comment, in a `#check`, or inside a longer proof does not count.
 -/
 
-open Lean Meta
+open Lean Meta DiagonaLean.Synthetic.MetaprogramCheck
 
 /-- The namespaces whose theorems named like headline results are general lemmas. -/
 def generalNamespaces : List Name :=
@@ -41,16 +44,25 @@ def headlineSuffixes : List String :=
 def extraHeadlines : List Name :=
   [`DiagonaLean.UTMHalt.Reduction.not_exists_haltDeciderFor_of_isWeaklyUniversal]
 
-/-- Whether `c` can continue a Lean identifier, so that a name followed by `c` is a longer name. -/
-def isIdentChar (c : Char) : Bool :=
-  c.isAlphanum || c == '_' || c == '\'' || c == '.' || c == '!' || c == '?'
+/-- The theorem that the `example` command `ex` is proved by, if its value is a bare constant: `n`
+for `example : T := @n` and for `example : T := n`. -/
+def pinnedName? (ex : Syntax) : Option Name :=
+  let val := ex[2]
+  if !val.isOfKind ``Parser.Command.declValSimple then none
+  else
+    let t := val[1]
+    if t.isIdent then some t.getId
+    else if t.isOfKind ``Parser.Term.explicit && t[1].isIdent then some t[1].getId
+    else none
 
-/-- Whether the full name `n` occurs in `text` as a whole identifier: the characters around it
-cannot continue an identifier. -/
-def mentions (text : String) (n : Name) : Bool :=
-  let parts := text.splitOn n.toString
-  (parts.zip parts.tail).any fun (before, after) =>
-    !(before.toList.getLast?.getD ' ' |> isIdentChar) && !(after.toList.headD ' ' |> isIdentChar)
+/-- The theorems that the `example` commands in `stx`, at any depth, are proved by, as
+`pinnedName?` reads them. -/
+partial def pinnedNames (stx : Syntax) : Array Name :=
+  match stx with
+  | .node _ k args =>
+    let here := if k == ``Parser.Command.example then (pinnedName? stx).toArray else #[]
+    args.foldl (fun acc a => acc ++ pinnedNames a) here
+  | _ => #[]
 
 /-- Whether `n` is a theorem of the library named like an untagged `halt_results` theorem. -/
 def isNamedHeadline (env : Environment) (n : Name) (ci : ConstantInfo) : Bool :=
@@ -68,29 +80,36 @@ def headlines : MetaM (Array Name) := do
     acc.push n) #[]
   return all.qsort (·.toString < ·.toString)
 
-/-- The headline results missing from `text`, with the names of `extraHeadlines` that are not
+/-- The headline results not in `pins`, with the names of `extraHeadlines` that are not
 declarations (so a renamed result is not skipped silently), and the number of headline results. -/
-def unpinned (text : String) : MetaM (Array Name × Nat) := do
+def unpinned (pins : Array Name) : MetaM (Array Name × Nat) := do
   let env ← getEnv
   let all ← headlines
   let unknown := extraHeadlines.toArray.filter (!env.contains ·)
-  return (unknown ++ (all.filter fun n => env.contains n && !mentions text n), all.size)
+  return (unknown ++ (all.filter fun n => env.contains n && !pins.contains n), all.size)
 
-/-- Checks the file given as the first argument, prints every headline result missing from it, and
-returns `1` if there is one. -/
+/-- Checks the file given as the first argument, prints every error from parsing it and every
+headline result it does not pin, and returns `1` if there is one. -/
 unsafe def main (args : List String) : IO UInt32 := do
   let file : System.FilePath := args.headD "test/HeadlineTest.lean"
   let text ← IO.FS.readFile file
   initSearchPath (← findSysroot)
   enableInitializersExecution
   let env ← importModules #[{ module := `DiagonaLean }] {} (loadExts := true)
+  let (cmds, msgs) ← parseFile env file.toString text
+  let mut parseErrors := 0
+  for msg in msgs.toList do
+    if msg.severity == .error then
+      IO.println s!"{file}:{msg.pos.line}: does not parse: {(← msg.data.toString).trimAscii}"
+      parseErrors := parseErrors + 1
+  let pins := cmds.foldl (fun acc cmd => acc ++ pinnedNames cmd) #[]
   let ctx : Core.Context := { fileName := "<CheckHeadlines>", fileMap := default }
-  let ((missing, total), _) ← (unpinned text).run' {} |>.toIO ctx { env }
+  let ((missing, total), _) ← (unpinned pins).run' {} |>.toIO ctx { env }
   for n in missing do
     IO.println s!"{n} is not pinned in {file}"
-  if missing.isEmpty then
+  if missing.isEmpty && parseErrors == 0 then
     IO.println s!"check_headlines: all {total} headline results are pinned in {file}"
     return 0
   IO.println s!"check_headlines: {missing.size} of {total} headline results are not pinned in \
-    {file}; add an `example` with the exact statement"
+    {file}; add an `example` with the exact statement, proved by the theorem"
   return 1

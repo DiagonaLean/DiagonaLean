@@ -19,7 +19,8 @@ functions that change the environment (`ruleOfAtom`, `ruleOfComponent`), except 
 permits them. A new command is permitted only in the declarations that `commandAllowances` names,
 file by file, so an allowlisted file cannot gain a second command unnoticed, and a tactic
 elaborator (`elab … : tactic`, `elab_rules : tactic`, `@[tactic k]`) only for the syntax kinds that
-`tacticAllowances` names, file by file. Rules for existing syntax are forbidden
+`tacticAllowances` names, file by file; an elaborator in any other category is forbidden
+(`elaboratorFindings`). Rules for existing syntax are forbidden
 outside the tactic category (`expanderRule`): a `macro_rules` on `#check_reductions` silences the
 check, and one on `¬` changes what every statement written with it says. A library proof also
 names its route instead of searching the reduction graph (`searchRule`), so that it does not
@@ -61,7 +62,8 @@ structure Rule where
   /-- What a use does. -/
   why : String
 
-/-- `run_cmd`, `run_elab`, `run_meta` and `#eval` run code at elaboration time. -/
+/-- `run_cmd`, `run_elab`, `run_meta`, `run_tac`, `run_conv` and `#eval` run code at elaboration
+time. -/
 def runRule : Rule := ⟨"run", "runs code at elaboration time"⟩
 
 /-- `#eval` runs code at elaboration time. -/
@@ -97,6 +99,13 @@ def extensionRule : Rule := ⟨"extension", "changes an environment extension"�
 reason given at `newDeclRule`. -/
 def runConstRule : Rule := ⟨"evalConst", "runs code at elaboration time"⟩
 
+/-- An elaborator outside the tactic category, such as `elab "x" : term => …`, runs arbitrary code
+whenever a statement that uses its syntax is elaborated, and its result is what the statement
+says; only tactic elaborators may be added. -/
+def elaboratorRule : Rule :=
+  ⟨"elaborator", "defines an elaborator outside the tactic category, which runs arbitrary code \
+    while a statement is elaborated; only tactic elaborators may be added"⟩
+
 /-- A tactic elaborator runs arbitrary code, so each is reviewed and listed in
 `tacticAllowances`. -/
 def tacticRule : Rule :=
@@ -116,7 +125,7 @@ def expanderRule : Rule :=
 
 /-- The rule that a keyword token breaks, if any. -/
 def ruleOfAtom : String → Option Rule
-  | "run_cmd" | "run_elab" | "run_meta" => some runRule
+  | "run_cmd" | "run_elab" | "run_meta" | "run_tac" | "run_conv" => some runRule
   | "#eval" | "#eval!" => some evalRule
   | "initialize" | "builtin_initialize" => some initializeRule
   -- these commands expand to `initialize`
@@ -291,6 +300,20 @@ partial def expanderFindings (s : Syntax) : Array Finding := Id.run do
     if let some p := s.find? (·.isOfKind ``Parser.Command.namedPrio) then
       out := out.push ⟨expanderRule, "priority", startPos p⟩
   for a in args do out := out ++ expanderFindings a
+  return out
+
+/-- The findings in `cmd`, at any depth, of syntax that runs code which `ruleOfAtom` cannot see
+because it has no keyword of its own: each `elab … : cat` outside the tactic category (the command
+category is reported by `findingsAt` already), and each `@[init]` or `@[builtin_init]` attribute,
+which runs its argument when the module is loaded, as `initialize` does. -/
+partial def elaboratorFindings (s : Syntax) : Array Finding := Id.run do
+  let .node _ k args := s | return #[]
+  let mut out := #[]
+  if k == ``Parser.Command.elab && ![`tactic, `command].contains (syntaxCategory s) then
+    out := out.push ⟨elaboratorRule, "elab", startPos s⟩
+  if s.isOfKind ``Parser.Attr.simple && (s[0].getId == `init || s[0].getId == `builtin_init) then
+    out := out.push ⟨initializeRule, s!"@[{s[0].getId}]", startPos s⟩
+  for a in args do out := out ++ elaboratorFindings a
   return out
 
 /-- A tactic elaborator in a source: where it starts, how a report shows it, and the syntax kind
@@ -498,7 +521,7 @@ def violationsInSource (env : Environment) (rel src : String) : IO (Array String
       | some n => commandDecls.contains n && !seen.contains n
       | none => false
     if let some n := name? then seen := n :: seen
-    for f in findings cmd ++ expanderFindings cmd ++ searchFindings cmd do
+    for f in findings cmd ++ expanderFindings cmd ++ elaboratorFindings cmd ++ searchFindings cmd do
       let ok := if f.rule.name == commandRule.name then commandOk
         else allowed.contains f.rule.name
       if !ok then
