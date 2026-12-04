@@ -26,6 +26,7 @@ example : Primrec fun p : ℕ × List ℕ => p.2.foldr (fun a s => a + s) p.1 :=
 example : Primrec fun n : ℕ => if n < 5 then n else Nat.pair n (n / 2) := by fun_prop
 example : PrimrecPred fun p : ℕ × ℕ => p.1 ≤ p.2 ∧ p.1 ≠ p.2 := by fun_prop
 example (f : ℕ → ℕ) (hf : Primrec f) : Primrec fun n => f (f n + n) := by fun_prop
+example : Primrec fun o : Option ℕ => o.isNone && o.isSome := by fun_prop
 
 /-! ### Functions out of finite types (`Primrec.dom_finite`) -/
 

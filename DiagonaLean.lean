@@ -251,6 +251,12 @@ public import DiagonaLean.Foundations.Computability.Normalize.Properties
 public import DiagonaLean.Foundations.Computability.Normalize.Sim
 public import DiagonaLean.Foundations.Computability.Normalize.Steps
 
+public import DiagonaLean.Foundations.Arithmetical.Basic
+public import DiagonaLean.Foundations.Arithmetical.Closure
+public import DiagonaLean.Foundations.Arithmetical.Universal
+public import DiagonaLean.Foundations.Arithmetical.Hardness
+public import DiagonaLean.Foundations.Arithmetical.Domains
+
 public import DiagonaLean.Foundations.Grammar.Code
 public import DiagonaLean.Foundations.Rewriting.SRS
 public import DiagonaLean.Foundations.Rewriting.Primcodable

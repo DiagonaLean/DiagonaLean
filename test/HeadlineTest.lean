@@ -780,6 +780,232 @@ example :
     ManyOneEquiv DiagonaLean.MatMort.DecisionProblem DiagonaLean.MatrixGame.DecisionProblem :=
   @DiagonaLean.Degrees.matMort_equiv_matrixGame
 
+/-! ## The arithmetical hierarchy
+
+The levels `IsSigma k` and `IsPi k`, the universal predicates that hardness for a level reduces
+from, hardness, and the hierarchy theorem are pinned here. `Σ₁` is recursive enumerability, and
+`Σ₁`- and `Π₁`-hardness are halting-hardness and co-halting-hardness. Added on 2026-12-03. -/
+
+universe v
+
+example :
+    ∀ {α : Type u} [Primcodable α] (p : α → Prop),
+      DiagonaLean.Foundations.Arithmetical.IsSigma 0 p ↔ ComputablePred p :=
+  fun _ => DiagonaLean.Foundations.Arithmetical.isSigma_zero_iff
+
+example :
+    ∀ (k : ℕ) {α : Type u} [Primcodable α] (p : α → Prop),
+      DiagonaLean.Foundations.Arithmetical.IsSigma (k + 1) p ↔
+        ∃ q : α × ℕ → Prop, DiagonaLean.Foundations.Arithmetical.IsSigma k (fun x => ¬q x) ∧
+          ∀ a, p a ↔ ∃ n, q (a, n) :=
+  fun _ _ _ _ => DiagonaLean.Foundations.Arithmetical.isSigma_succ_iff
+
+example :
+    ∀ (k : ℕ) {α : Type u} [Primcodable α] (p : α → Prop),
+      DiagonaLean.Foundations.Arithmetical.IsPi k p ↔
+        DiagonaLean.Foundations.Arithmetical.IsSigma k fun a => ¬p a :=
+  fun _ _ _ _ => DiagonaLean.Foundations.Arithmetical.isPi_iff
+
+example :
+    ∀ y : Nat.Partrec.Code × ℕ,
+      DiagonaLean.Foundations.Arithmetical.UniversalSigma 0 y ↔
+        Nat.Partrec.Code.evaln y.2.unpair.2 y.1 y.2.unpair.1 = Option.none :=
+  fun _ => Iff.rfl
+
+example :
+    ∀ (k : ℕ) (y : Nat.Partrec.Code × ℕ),
+      DiagonaLean.Foundations.Arithmetical.UniversalSigma (k + 1) y ↔
+        ∃ n, ¬DiagonaLean.Foundations.Arithmetical.UniversalSigma k (y.1, Nat.pair y.2 n) :=
+  fun _ _ => Iff.rfl
+
+example :
+    ∀ (k : ℕ) (y : Nat.Partrec.Code × ℕ),
+      DiagonaLean.Foundations.Arithmetical.UniversalPi k y ↔
+        ¬DiagonaLean.Foundations.Arithmetical.UniversalSigma k y :=
+  fun _ _ => Iff.rfl
+
+example :
+    ∀ (c : Nat.Partrec.Code) (x : ℕ),
+      DiagonaLean.Foundations.Arithmetical.UniversalSigma 1 (c, x) ↔ (c.eval x).Dom :=
+  @DiagonaLean.Foundations.Arithmetical.universalSigma_one_iff
+
+example :
+    ∀ (k : ℕ),
+      DiagonaLean.Foundations.Arithmetical.IsSigma k
+        (DiagonaLean.Foundations.Arithmetical.UniversalSigma k) :=
+  @DiagonaLean.Foundations.Arithmetical.isSigma_universalSigma
+
+example :
+    ∀ {α : Type u} [Primcodable α] {k : ℕ} {p : α → Prop},
+      DiagonaLean.Foundations.Arithmetical.IsSigma (k + 1) p →
+        p ≤₀ DiagonaLean.Foundations.Arithmetical.UniversalSigma (k + 1) :=
+  @DiagonaLean.Foundations.Arithmetical.manyOneReducible_universalSigma
+
+example :
+    ∀ {α : Type u} [Primcodable α] {p : α → Prop},
+      DiagonaLean.Foundations.Arithmetical.IsSigma 1 p ↔ REPred p :=
+  @DiagonaLean.Foundations.Arithmetical.isSigma_one_iff_rePred
+
+example :
+    ∀ (k : ℕ),
+      ¬DiagonaLean.Foundations.Arithmetical.IsPi (k + 1)
+        (DiagonaLean.Foundations.Arithmetical.UniversalSigma (k + 1)) :=
+  @DiagonaLean.Foundations.Arithmetical.not_isPi_universalSigma
+
+example :
+    ∀ {k : ℕ} {β : Type u} [Primcodable β] {P : β → Prop},
+      DiagonaLean.Foundations.Arithmetical.SigmaHard (k + 1) P ↔
+        ∀ (α : Type v) [Primcodable α] (p : α → Prop),
+          DiagonaLean.Foundations.Arithmetical.IsSigma (k + 1) p → p ≤₀ P :=
+  @DiagonaLean.Foundations.Arithmetical.sigmaHard_iff_forall
+
+example :
+    ∀ {k : ℕ} {β : Type u} [Primcodable β] {P : β → Prop},
+      DiagonaLean.Foundations.Arithmetical.PiHard (k + 1) P ↔
+        ∀ (α : Type v) [Primcodable α] (p : α → Prop),
+          DiagonaLean.Foundations.Arithmetical.IsPi (k + 1) p → p ≤₀ P :=
+  @DiagonaLean.Foundations.Arithmetical.piHard_iff_forall
+
+example :
+    ∀ {k : ℕ} {β : Type u} [Primcodable β] {P : β → Prop},
+      DiagonaLean.Foundations.Arithmetical.SigmaHard (k + 1) P →
+        ¬DiagonaLean.Foundations.Arithmetical.IsPi (k + 1) P :=
+  @DiagonaLean.Foundations.Arithmetical.SigmaHard.not_isPi
+
+example :
+    ∀ {k : ℕ} {β : Type u} [Primcodable β] {P : β → Prop},
+      DiagonaLean.Foundations.Arithmetical.PiHard (k + 1) P →
+        ¬DiagonaLean.Foundations.Arithmetical.IsSigma (k + 1) P :=
+  @DiagonaLean.Foundations.Arithmetical.PiHard.not_isSigma
+
+example :
+    ∀ (k : ℕ),
+      ¬DiagonaLean.Foundations.Arithmetical.IsSigma (k + 1)
+        (DiagonaLean.Foundations.Arithmetical.UniversalPi (k + 1)) :=
+  @DiagonaLean.Foundations.Arithmetical.not_isSigma_universalPi
+
+example :
+    ∀ {k : ℕ} {β : Type u} [Primcodable β] {P : β → Prop},
+      DiagonaLean.Foundations.Arithmetical.PiHard k P ↔
+        DiagonaLean.Foundations.Arithmetical.SigmaHard k fun b => ¬P b :=
+  @DiagonaLean.Foundations.Arithmetical.piHard_iff_sigmaHard_not
+
+example :
+    ∀ {k : ℕ} {β : Type u} [Primcodable β] {P : β → Prop},
+      DiagonaLean.Foundations.Arithmetical.SigmaHard (k + 1) P →
+        DiagonaLean.Foundations.Arithmetical.IsSigma (k + 1) P →
+          ManyOneEquiv P (DiagonaLean.Foundations.Arithmetical.UniversalSigma (k + 1)) :=
+  @DiagonaLean.Foundations.Arithmetical.SigmaHard.manyOneEquiv
+
+example :
+    ∀ {k : ℕ} {β : Type u} [Primcodable β] {P : β → Prop},
+      DiagonaLean.Foundations.Arithmetical.PiHard (k + 1) P →
+        DiagonaLean.Foundations.Arithmetical.IsPi (k + 1) P →
+          ManyOneEquiv P (DiagonaLean.Foundations.Arithmetical.UniversalPi (k + 1)) :=
+  @DiagonaLean.Foundations.Arithmetical.PiHard.manyOneEquiv
+
+example :
+    ∀ {β : Type u} [Primcodable β] {P : β → Prop},
+      DiagonaLean.Foundations.Arithmetical.SigmaHard 1 P ↔
+        DiagonaLean.Foundations.Computability.HaltHard P :=
+  @DiagonaLean.Foundations.Arithmetical.sigmaHard_one_iff_haltHard
+
+example :
+    ∀ {β : Type u} [Primcodable β] {P : β → Prop},
+      DiagonaLean.Foundations.Arithmetical.PiHard 1 P ↔
+        DiagonaLean.Foundations.Computability.CoHaltHard P :=
+  @DiagonaLean.Foundations.Arithmetical.piHard_one_iff_coHaltHard
+
+example :
+    ∀ (k : ℕ) {β : Type u} [Primcodable β] (P : β → Prop),
+      DiagonaLean.Foundations.Arithmetical.SigmaHard k P ↔ Nonempty (DiagonaLean.Foundations.Arithmetical.UniversalSigma k ⪯ P) :=
+  fun _ _ _ _ => Iff.rfl
+
+example :
+    ∀ (k : ℕ) {β : Type u} [Primcodable β] (P : β → Prop),
+      DiagonaLean.Foundations.Arithmetical.PiHard k P ↔ Nonempty (DiagonaLean.Foundations.Arithmetical.UniversalPi k ⪯ P) :=
+  fun _ _ _ _ => Iff.rfl
+
+example :
+    ∀ {α : Type u} [Primcodable α] {p : α → Prop},
+      DiagonaLean.Foundations.Arithmetical.IsPi 1 p ↔ REPred fun a => ¬p a :=
+  @DiagonaLean.Foundations.Arithmetical.isPi_one_iff_rePred_not
+
+example :
+    ∀ {α : Type u} [Primcodable α] {k : ℕ} {p : α → Prop},
+      DiagonaLean.Foundations.Arithmetical.IsPi (k + 1) p →
+        p ≤₀ DiagonaLean.Foundations.Arithmetical.UniversalPi (k + 1) :=
+  @DiagonaLean.Foundations.Arithmetical.manyOneReducible_universalPi
+
+example :
+    ∀ {k : ℕ} {α : Type u} [Primcodable α] {β : Type v} [Primcodable β] {p : α → Prop}
+      {q : β → Prop},
+      DiagonaLean.Foundations.Arithmetical.SigmaHard (k + 1) p → DiagonaLean.Foundations.Arithmetical.IsSigma (k + 1) p →
+        DiagonaLean.Foundations.Arithmetical.SigmaHard (k + 1) q → DiagonaLean.Foundations.Arithmetical.IsSigma (k + 1) q → ManyOneEquiv p q :=
+  @DiagonaLean.Foundations.Arithmetical.manyOneEquiv_of_sigmaHard_of_isSigma
+
+example :
+    ∀ {k : ℕ} {α : Type u} [Primcodable α] {β : Type v} [Primcodable β] {p : α → Prop}
+      {q : β → Prop},
+      DiagonaLean.Foundations.Arithmetical.PiHard (k + 1) p → DiagonaLean.Foundations.Arithmetical.IsPi (k + 1) p →
+        DiagonaLean.Foundations.Arithmetical.PiHard (k + 1) q → DiagonaLean.Foundations.Arithmetical.IsPi (k + 1) q → ManyOneEquiv p q :=
+  @DiagonaLean.Foundations.Arithmetical.manyOneEquiv_of_piHard_of_isPi
+
+example :
+    ∀ {k : ℕ} {β : Type u} [Primcodable β] {P : β → Prop},
+      DiagonaLean.Foundations.Arithmetical.SigmaHard (k + 1) P → DiagonaLean.Foundations.Computability.HaltHard P :=
+  @DiagonaLean.Foundations.Arithmetical.SigmaHard.haltHard
+
+example :
+    ∀ {k : ℕ} {β : Type u} [Primcodable β] {P : β → Prop},
+      DiagonaLean.Foundations.Arithmetical.PiHard (k + 1) P → DiagonaLean.Foundations.Computability.CoHaltHard P :=
+  @DiagonaLean.Foundations.Arithmetical.PiHard.coHaltHard
+
+/-! ### Totality and finite domain
+
+`Total` is `Π₂`-complete and `FiniteDomain` is `Σ₂`-complete; neither they nor their complements
+are recursively enumerable. Added on 2026-12-04. -/
+
+example :
+    ∀ c : Nat.Partrec.Code,
+      DiagonaLean.Foundations.Arithmetical.Total c ↔ ∀ x, (c.eval x).Dom :=
+  fun _ => Iff.rfl
+
+example :
+    ∀ c : Nat.Partrec.Code,
+      DiagonaLean.Foundations.Arithmetical.FiniteDomain c ↔ {x | (c.eval x).Dom}.Finite :=
+  fun _ => Iff.rfl
+
+example :
+    DiagonaLean.Foundations.Arithmetical.IsPi 2 DiagonaLean.Foundations.Arithmetical.Total :=
+  DiagonaLean.Foundations.Arithmetical.isPi_two_total
+
+example :
+    DiagonaLean.Foundations.Arithmetical.PiHard 2 DiagonaLean.Foundations.Arithmetical.Total :=
+  DiagonaLean.Foundations.Arithmetical.piHard_two_total
+
+example :
+    DiagonaLean.Foundations.Arithmetical.IsSigma 2
+      DiagonaLean.Foundations.Arithmetical.FiniteDomain :=
+  DiagonaLean.Foundations.Arithmetical.isSigma_two_finiteDomain
+
+example :
+    DiagonaLean.Foundations.Arithmetical.SigmaHard 2
+      DiagonaLean.Foundations.Arithmetical.FiniteDomain :=
+  DiagonaLean.Foundations.Arithmetical.sigmaHard_two_finiteDomain
+
+example : ¬REPred DiagonaLean.Foundations.Arithmetical.Total :=
+  DiagonaLean.Foundations.Arithmetical.not_rePred_total
+
+example : ¬REPred fun c => ¬DiagonaLean.Foundations.Arithmetical.Total c :=
+  DiagonaLean.Foundations.Arithmetical.not_rePred_not_total
+
+example : ¬REPred DiagonaLean.Foundations.Arithmetical.FiniteDomain :=
+  DiagonaLean.Foundations.Arithmetical.not_rePred_finiteDomain
+
+example : ¬REPred fun c => ¬DiagonaLean.Foundations.Arithmetical.FiniteDomain c :=
+  DiagonaLean.Foundations.Arithmetical.not_rePred_not_finiteDomain
+
 /-! ## The problems, pinned
 
 Each problem's one-argument `DecisionProblem` unfolds, by `Iff.rfl`, to its curried form
