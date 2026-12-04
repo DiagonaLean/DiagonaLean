@@ -109,6 +109,7 @@ root (from `HaltCanon`); proving the last link computable does not upgrade a syn
 | `sigmaHard_one_iff_haltHard`, `piHard_one_iff_coHaltHard`, `SigmaHard.haltHard`, `PiHard.coHaltHard` | level 1 is `HaltHard` and `CoHaltHard`, through `manyOneEquiv_universalSigma_one_haltK`, and every higher level implies them |
 | `SigmaHard.not_isPi`, `.not_isSigma_of_le`, `.not_isPi_of_le`, `.not_computablePred`, `.not_machineDecidable`, and for `PiHard` the same with `Σ` and `Π` exchanged | a `Σₖ₊₁`-hard predicate is not `Πₖ₊₁`, so not `Σₘ` for `m ≤ k`, not `Πₘ` for `m ≤ k + 1`, not computable and not decided by any machine |
 | `SigmaHard.manyOneEquiv`, `PiHard.manyOneEquiv`, `manyOneEquiv_of_sigmaHard_of_isSigma`, `manyOneEquiv_of_piHard_of_isPi` | a complete predicate (hard and in the level) is many-one equivalent to the universal predicate of its level, so two complete predicates of a level are many-one equivalent |
+| `Total`, `FiniteDomain`; `isPi_two_total`, `piHard_two_total`, `isSigma_two_finiteDomain`, `sigmaHard_two_finiteDomain` | `Total c`: `c` converges on every input; `FiniteDomain c`: on finitely many. `Total` is `Π₂`-complete, by `(c, x) ↦ c.curry x` (`totalReduction`), and `FiniteDomain` is `Σ₂`-complete (`finiteDomainReduction`); neither they nor their complements are r.e. (`not_rePred_total`, `not_rePred_not_total`, `not_rePred_finiteDomain`, `not_rePred_not_finiteDomain`) (`Domains.lean`) |
 
 ## 4. Alphabets: functors on codes
 

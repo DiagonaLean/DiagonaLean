@@ -961,6 +961,51 @@ example :
       DiagonaLean.Foundations.Arithmetical.PiHard (k + 1) P → DiagonaLean.Foundations.Computability.CoHaltHard P :=
   @DiagonaLean.Foundations.Arithmetical.PiHard.coHaltHard
 
+/-! ### Totality and finite domain
+
+`Total` is `Π₂`-complete and `FiniteDomain` is `Σ₂`-complete; neither they nor their complements
+are recursively enumerable. Added on 2026-12-04. -/
+
+example :
+    ∀ c : Nat.Partrec.Code,
+      DiagonaLean.Foundations.Arithmetical.Total c ↔ ∀ x, (c.eval x).Dom :=
+  fun _ => Iff.rfl
+
+example :
+    ∀ c : Nat.Partrec.Code,
+      DiagonaLean.Foundations.Arithmetical.FiniteDomain c ↔ {x | (c.eval x).Dom}.Finite :=
+  fun _ => Iff.rfl
+
+example :
+    DiagonaLean.Foundations.Arithmetical.IsPi 2 DiagonaLean.Foundations.Arithmetical.Total :=
+  DiagonaLean.Foundations.Arithmetical.isPi_two_total
+
+example :
+    DiagonaLean.Foundations.Arithmetical.PiHard 2 DiagonaLean.Foundations.Arithmetical.Total :=
+  DiagonaLean.Foundations.Arithmetical.piHard_two_total
+
+example :
+    DiagonaLean.Foundations.Arithmetical.IsSigma 2
+      DiagonaLean.Foundations.Arithmetical.FiniteDomain :=
+  DiagonaLean.Foundations.Arithmetical.isSigma_two_finiteDomain
+
+example :
+    DiagonaLean.Foundations.Arithmetical.SigmaHard 2
+      DiagonaLean.Foundations.Arithmetical.FiniteDomain :=
+  DiagonaLean.Foundations.Arithmetical.sigmaHard_two_finiteDomain
+
+example : ¬REPred DiagonaLean.Foundations.Arithmetical.Total :=
+  DiagonaLean.Foundations.Arithmetical.not_rePred_total
+
+example : ¬REPred fun c => ¬DiagonaLean.Foundations.Arithmetical.Total c :=
+  DiagonaLean.Foundations.Arithmetical.not_rePred_not_total
+
+example : ¬REPred DiagonaLean.Foundations.Arithmetical.FiniteDomain :=
+  DiagonaLean.Foundations.Arithmetical.not_rePred_finiteDomain
+
+example : ¬REPred fun c => ¬DiagonaLean.Foundations.Arithmetical.FiniteDomain c :=
+  DiagonaLean.Foundations.Arithmetical.not_rePred_not_finiteDomain
+
 /-! ## The problems, pinned
 
 Each problem's one-argument `DecisionProblem` unfolds, by `Iff.rfl`, to its curried form
