@@ -346,3 +346,27 @@ T.lean:4: `reduction_path` searches the reduction graph, so the route depends on
 #eval report "open DiagonaLean.Synthetic.Notation\n\
   example : True := by undec from h via r₁, r₂\n\
   example : True := by reduce_from h via r₁, via r₂"
+
+/-! ### Code run without a keyword of its own, found in the review of 2026-12-04 -/
+
+-- `run_tac` and `run_conv` run tactic code written in place.
+/-- info:
+T.lean:1: `run_tac` runs code at elaboration time
+T.lean:2: `run_conv` runs code at elaboration time -/
+#guard_msgs in
+#eval report "example : True := by run_tac pure ()\n\
+  example : 1 = 1 := by conv => run_conv pure ()"
+
+-- An elaborator outside the tactic category runs while statements are elaborated.
+/-- info: T.lean:1: `elab` defines an elaborator outside the tactic category, which runs arbitrary code while a statement is elaborated; only tactic elaborators may be added -/
+#guard_msgs in
+#eval report "elab \"foo\" : term => return Lean.mkConst ``True"
+
+-- `@[init]` and `@[builtin_init]` run code when the module is loaded, as `initialize` does; a
+-- variable named `init` is not one.
+/-- info:
+T.lean:1: `@[init]` runs code when the module is loaded
+T.lean:2: `@[builtin_init]` runs code when the module is loaded -/
+#guard_msgs in
+#eval report "@[init act] opaque a : Unit\n@[builtin_init act] opaque b : Unit\n\
+  def f (init : Nat) (l : List Nat) := l.foldl (· + ·) init"

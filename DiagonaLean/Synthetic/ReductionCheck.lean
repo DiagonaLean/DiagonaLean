@@ -49,7 +49,9 @@ untrusted definition, other than a reduction itself, whose body mentions a carri
    `(Nonempty (p ⪯_s q) → False) → False` and `∀ c, (p ⪯_s q → c) → c` claim a reduction as much as
    `Nonempty (p ⪯_s q)`, which holds classically and says nothing. Likewise `∃ f, p ⪯_s[f] q`, the
    relation `⪯_s[f]` with a quantified `f`. So `¬ Nonempty (p ⪯_s q)` may be stated, and
-   `¬¬ Nonempty (p ⪯_s q)` may not. No axiom or `opaque` declaration mentions a carrier at all.
+   `¬¬ Nonempty (p ⪯_s q)` may not, nor `¬ (True ∧ ¬ Nonempty (p ⪯_s q))`: inside a hypothesis,
+   conjunctions, disjunctions, existentials and `↔` are looked into. No axiom or `opaque`
+   declaration mentions a carrier at all.
 
 4. **Encodings are programs.** The proved layer (`Computable`, `ComputablePred`, `HaltReduction`,
    `HaltHard`) is relative to the `Primcodable` instance of each type, and the machine level
@@ -473,14 +475,23 @@ def quantifiesReductionFn (e : Expr) : Bool :=
 false for a hypothesis): after unfolding its head, a carrier, or a relation of `reductionRelations`
 on a quantified function, occurs positively. A hypothesis flips the polarity, so `p ⪯_s q → c` is
 fine and `(p ⪯_s q → c) → c` is not. Inside a statement that is not a `∀` or `→`, such as `A ∧ B`,
-every occurrence counts as positive. -/
+every occurrence counts as positive. Inside a hypothesis, the parts of a conjunction, disjunction
+or existential keep its polarity and `A ↔ B` counts as `(A → B) ∧ (B → A)`, so the negation inside
+`¬ (True ∧ ¬ Nonempty (p ⪯_s q))` is seen; any other hypothesis is negative throughout. -/
 partial def claimsReduction (carriers : NameSet) (ty : Expr) (pos : Bool) : MetaM Bool :=
   forallTelescopeReducing ty fun xs body => do
     for x in xs do
       if ← claimsReduction carriers (← inferType x) !pos then return true
-    if !pos then return false
     let body ← whnf body
-    return mentionsAny carriers body || quantifiesReductionFn body
+    if pos then return mentionsAny carriers body || quantifiesReductionFn body
+    match body.getAppFnArgs with
+    | (``And, #[a, b]) | (``Or, #[a, b]) =>
+      return (← claimsReduction carriers a false) || (← claimsReduction carriers b false)
+    | (``Iff, #[a, b]) =>
+      return (← claimsReduction carriers (← mkArrow a b) false) ||
+        (← claimsReduction carriers (← mkArrow b a) false)
+    | (``Exists, #[_, p]) => lambdaTelescope p fun _ b => claimsReduction carriers b false
+    | _ => return false
 
 /-- Rule 3 on the statement `ty` of a proposition, by `claimsReduction`. If the statement cannot be
 unfolded, it may not mention a carrier at all. -/

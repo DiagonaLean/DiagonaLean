@@ -41,3 +41,15 @@ theorem unchecked : False := sorry
 /-- A tactic that switches off the kernel for the proof it elaborates, through a name literal. -/
 elab "unchecked_tac" : tactic =>
   withOptions (·.setBool `debug.skipKernelTC true) (Tactic.evalTactic (← `(tactic| sorry)))
+
+/-- A proof that runs tactic code written in place, with no reviewed elaborator. -/
+theorem viaRunTac : True := by
+  run_tac Tactic.evalTactic (← `(tactic| trivial))
+
+/-- A term elaborator: whatever it returns is what a statement that uses `fooTerm` says. -/
+elab "fooTerm" : term => return mkConst ``True
+
+/-- Code that runs when the module is loaded, through the attribute `initialize` expands to. -/
+def loadHook : IO Unit := pure ()
+
+@[init loadHook] opaque hooked : Unit
