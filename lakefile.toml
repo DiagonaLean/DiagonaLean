@@ -1,0 +1,68 @@
+name = "DiagonaLean"
+version = "0.1.0"
+# `lake build` builds the library and the examples, under the linters of `[leanOptions]` below.
+defaultTargets = ["DiagonaLean", "DiagonaLeanExamples"]
+lintDriver = "batteries/runLinter"
+# `lake test` builds the library `DiagonaLeanTest`, so it elaborates every file of `test/`.
+testDriver = "DiagonaLeanTest"
+
+[[lean_lib]]
+name = "DiagonaLean"
+
+# The examples of using the library. A new file in `examples/` is added to `roots`;
+# `scripts/CheckLayout.lean` checks this.
+[[lean_lib]]
+name = "DiagonaLeanExamples"
+srcDir = "examples"
+roots = [
+  "Automation",
+  "GameReductions",
+  "PalindromeGrammar",
+]
+
+# The tests. A new file in `test/` is added to `roots`; `scripts/CheckLayout.lean` checks this.
+[[lean_lib]]
+name = "DiagonaLeanTest"
+srcDir = "test"
+roots = [
+  "CheckAxiomsTest",
+  "CheckMetaprogramsTest",
+  "CheckReductionsTest",
+  "FunPropDeriveTest",
+  "FunPropNestedTest",
+  "HaltResultsTest",
+  "ReservedWordsTest",
+]
+
+# The tests run without the linters of `[leanOptions]` below: expected messages (`#guard_msgs`)
+# have long lines and would catch their warnings, the cheating cases of the checkers' tests use
+# `native_decide`, and test fixtures need no docstrings.
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = false
+weak.linter.haveLet = 0
+weak.linter.style.admit = false
+weak.linter.docPrime = false
+weak.linter.missingDocs = false
+
+[[require]]
+name = "cslib"
+scope = "leanprover"
+rev = "v4.36.0"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+# Mathlib's standard linters. The header linter is off: it asks for Mathlib's copyright line and
+# for the module docstring before `@[expose] public section`, and the library uses neither.
+[leanOptions]
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false
+# Linters beyond the standard set that are off by default: `have` and `let` forms that should be
+# the other one, `admit`, primes in names of documented declarations, and docstrings on every public
+# declaration, constructors and structure fields included (`missingDocs`, from Lean core).
+weak.linter.haveLet = 1
+weak.linter.style.admit = true
+weak.linter.docPrime = true
+weak.linter.missingDocs = true
