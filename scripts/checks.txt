@@ -1,0 +1,41 @@
+# The checks that CI runs after `lake build` and `lake lint`, read by `scripts/ci-local.sh`.
+# One check per line: a name, then the command, run from the repository root with `bash -c`.
+# A check fails when its command exits nonzero. Lines starting with `#` describe the next check.
+
+# The tests of `test/`, one module each: the reduction checker, `undec from`, `reduce_from`,
+# `upgrade`, `halt_results`, `fun_prop`, `derive_primcodable`, the axiom and metaprogram checks,
+# reserved words, the pinned headline statements, and the evaluation of compiled reductions.
+test                      lake test
+# Every reduction is a compiled definition.
+reductions                lake env lean scripts/CheckReductions.lean
+# The declarations tagged for `undec from` are well formed.
+undec-tags                lake env lean scripts/CheckUndecTags.lean
+# Every declaration of the library replays through Lean's kernel (`leanchecker`, formerly
+# `lean4checker`), so none was added without it.
+kernel                    lake env lean --run scripts/CheckKernel.lean
+# The kernel check rejects a theorem that the kernel never checked.
+kernel-fixture            scripts/check-kernel-fixture.sh
+# Every declaration uses only the standard axioms.
+axioms                    lake env lean --run scripts/CheckAxioms.lean
+# No metaprogram changes the environment.
+metaprograms              lake env lean --run scripts/CheckMetaprograms.lean
+# The metaprogram check rejects an injected reduction.
+metaprograms-fixture      scripts/check-metaprogram-fixture.sh
+# `Foundations` depends on no problem folder.
+layering                  lake env lean --run scripts/CheckLayering.lean
+# The layering check rejects a hidden dependency.
+layering-fixture          scripts/check-layering-fixture.sh
+# Every module is imported by the root; every file has the license header and a titled module
+# docstring; every problem folder has the expected files.
+layout                    lake env lean --run scripts/CheckLayout.lean
+# The layout check rejects a tree that breaks each rule.
+layout-fixture            scripts/check-layout-fixture.sh
+# Every relative Markdown link and its anchor resolve; every citation `[text][Key]` is in
+# `bibliography.bib`.
+text                      lake env lean --run scripts/CheckText.lean
+# The text check rejects a tree with broken links and citations.
+text-fixture              scripts/check-text-fixture.sh
+# The pull request title check (`.github/workflows/pr_title.yml`) accepts the commit format only.
+pr-title-test             scripts/check-pr-title-test.sh
+# The style check reports each kind of problem, and nothing in valid files.
+style-test                scripts/check-style-test.sh

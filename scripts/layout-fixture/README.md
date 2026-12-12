@@ -1,0 +1,3 @@
+# Layout fixture
+
+`scripts/CheckLayout.lean` must reject this tree; `scripts/check-layout-fixture.sh` checks that it reports each error: `DiagonaLean.Orphan` is not imported by the root, `test/Unlisted.lean` is not a root of the test library in `lakefile.toml` and `test/Commented.lean` is only in a comment there, `test/Sub/Nested.lean` is in a subfolder, `NotACategory/` is a top-level folder outside `categoryFolders`, and under the category `Machines/` the problem folder `Bad/` has no license header or title in `Basic.lean`, no `Undecidable.lean`, no `README.md`, no `Reductions/README.md`, and a file in `Reductions/` that is not `Y_to_Bad.lean`; `NoBasic/` has no `Basic.lean`. `Good/` has the expected layout and `test/Listed.lean` is listed; neither must be reported.
