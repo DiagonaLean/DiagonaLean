@@ -32,13 +32,13 @@ abbrev pz : P := (cz, co)
 /-- The pair for `one`. -/
 abbrev po : P := (co, co)
 /-- The pair for `sym s`, given the code `s` of the letter. -/
-abbrev ps (s : ℕ) : P := (cs s, cp co (cs s))
+def ps (s : ℕ) : P := (cs s, cp co (cs s))
 /-- The pair for `plus e f`, given the pairs for `e` and `f`. -/
-abbrev pp (x y : P) : P := (cp x.1 y.1, cp co (cp x.2 y.2))
+def pp (x y : P) : P := (cp x.1 y.1, cp co (cp x.2 y.2))
 /-- The pair for `mul e f`, given the pairs for `e` and `f`. -/
-abbrev pm (x y : P) : P := (cm x.1 y.1, cp co (cm x.2 y.2))
+def pm (x y : P) : P := (cm x.1 y.1, cp co (cm x.2 y.2))
 /-- The pair for `star e`, given the pair for `e`. -/
-abbrev pt (x : P) : P := (ct x.1, cp co (cm x.2 (ct x.1)))
+def pt (x : P) : P := (ct x.1, cp co (cm x.2 (ct x.1)))
 
 /-- The pair for `sumL`, given the pairs of the summands. -/
 def psum (L : List P) : P := L.foldr pp pz
@@ -100,11 +100,11 @@ theorem map_bnd {X Y : Type*} (φ : X → Y) (e : RExp X) : (bnd e).map φ = bnd
   | star e ih => simp [bnd, RExp.map, ih]
 
 /-- The left copy of a word of codes. -/
-abbrev lw (u : List ℕ) : P := pprod (u.map fun a => ps (2 * a))
+def lw (u : List ℕ) : P := pprod (u.map fun a => ps (2 * a))
 /-- The right copy of a word of codes. -/
-abbrev rw' (u : List ℕ) : P := pprod (u.map fun a => ps (2 * a + 1))
+def rw' (u : List ℕ) : P := pprod (u.map fun a => ps (2 * a + 1))
 /-- The pair for `pairS`, given two words of codes. -/
-abbrev pairC (u v : List ℕ) : P := pm (lw u) (rw' v)
+def pairC (u v : List ℕ) : P := pm (lw u) (rw' v)
 
 /-- The code of `lend`. -/
 abbrev lendC : ℕ := Nat.pair 0 0
@@ -138,19 +138,19 @@ theorem pcode_rS (u : List (Letter Bool St)) :
 theorem pcode_pairS (u v : List (Letter Bool St)) :
     pcode ((pairS u v).map phi) = pairC (u.map letC) (v.map letC) := by
   have : pcode ((pairS u v).map phi) = pm (pcode ((lS u).map phi)) (pcode ((rS v).map phi)) := rfl
-  rw [this, pcode_lS, pcode_rS]
+  rw [this, pcode_lS, pcode_rS, pairC]
 
 end words
 
 /-- The pair for the cell sum `C`. -/
 def cC : P := psum ([0, 1, 2].map fun o => pairC [cellC o] [cellC o])
 /-- The pair for `⊢ C∗ (u, v) C∗ ⊣`. -/
-abbrev ctxC (u v : List ℕ) : P :=
+def ctxC (u v : List ℕ) : P :=
   pm (pm (pm (pm (pairC [lendC] [lendC]) (pt cC)) (pairC u v)) (pt cC)) (pairC [rendC] [rendC])
 /-- The pair for `⊢ C∗ (u, v)`. -/
-abbrev ctxRC (u v : List ℕ) : P := pm (pm (pairC [lendC] [lendC]) (pt cC)) (pairC u v)
+def ctxRC (u v : List ℕ) : P := pm (pm (pairC [lendC] [lendC]) (pt cC)) (pairC u v)
 /-- The pair for `(u, v) C∗ ⊣`. -/
-abbrev ctxLC (u v : List ℕ) : P := pm (pm (pairC u v) (pt cC)) (pairC [rendC] [rendC])
+def ctxLC (u v : List ℕ) : P := pm (pm (pairC u v) (pt cC)) (pairC [rendC] [rendC])
 
 /-- The rule for state code `q` and symbol code `h`, written symbol `a`, next state code `qn`, and
 movement `m`. -/

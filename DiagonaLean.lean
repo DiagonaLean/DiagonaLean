@@ -248,6 +248,11 @@ public import DiagonaLean.Foundations.Computability.IntPrim
 public import DiagonaLean.Foundations.Computability.MatrixPrim
 public import DiagonaLean.Foundations.Computability.DerivePrimcodable
 public import DiagonaLean.Foundations.Computability.DerivePrimrec
+public import DiagonaLean.Foundations.Computability.CoreTypes
+public import DiagonaLean.Foundations.Computability.PrimrecRules
+public import DiagonaLean.Foundations.Computability.PrimrecAuto
+public import DiagonaLean.Foundations.Computability.IntCases
+public import DiagonaLean.Foundations.Computability.DerivePrimrecAll
 public import DiagonaLean.Foundations.Computability.ListConfig
 public import DiagonaLean.Foundations.Computability.TM0ToCslib
 public import DiagonaLean.Foundations.Computability.PartrecToCslib

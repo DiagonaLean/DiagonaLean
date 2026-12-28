@@ -437,6 +437,8 @@ def commandAllowances : List (String × List String) := [
     ["readCtors", "derivePrimcodable"]),
   -- `derive_primrec`, under the same discipline: it elaborates one generated theorem
   ("DiagonaLean/Foundations/Computability/DerivePrimrec.lean", ["readArgs", "derivePrimrec"]),
+  -- `derive_primrec_all`: it elaborates `derive_primcodable` commands and one generated theorem
+  ("DiagonaLean/Foundations/Computability/DerivePrimrecAll.lean", ["derivePrimrecAll"]),
   -- `halt_results` and `re_results`, macros that expand to theorem and instance commands
   ("DiagonaLean/Foundations/Computability/HaltResults.lean", ["haltResults", "reResults"])]
 
@@ -450,6 +452,8 @@ the elaborators do is not checked; review must check that they only build proofs
 def tacticAllowances : List (String × List String) := [
   -- `code_lift F from h` and `code_lift F`
   ("DiagonaLean/Foundations/Codes/Tactic.lean", ["tacticCode_lift_From_"]),
+  -- `primrec_auto`, which builds a proof and adds no declarations
+  ("DiagonaLean/Foundations/Computability/PrimrecAuto.lean", ["primrecAuto"]),
   -- `primrec_rec`
   ("DiagonaLean/Foundations/Computability/PrimrecRec.lean", ["primrecRec"]),
   -- `reduce_from`, `synth_reduce_from` and `hard_reduce_from`, in each of their forms

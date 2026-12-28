@@ -18,6 +18,7 @@ roots = [
   "Automation",
   "GameReductions",
   "PalindromeGrammar",
+  "PrimrecAuto",
 ]
 
 # The tests. A new file in `test/` is added to `roots`; `scripts/CheckLayout.lean` checks this.
@@ -28,9 +29,14 @@ roots = [
   "CheckAxiomsTest",
   "CheckMetaprogramsTest",
   "CheckReductionsTest",
+  "DerivePrimrecAllTest",
   "FunPropDeriveTest",
   "FunPropNestedTest",
   "HaltResultsTest",
+  "PrimrecAutoFormsTest",
+  "PrimrecAutoGoalsTest",
+  "PrimrecAutoRecursionTest",
+  "PrimrecAutoTest",
   "ReservedWordsTest",
 ]
 

@@ -19,7 +19,8 @@ primitive recursive.
 
 ## Main statements
 
-* `prim_reAdd`, `prim_reMul`, `prim_reZero`, `prim_reOne`: the operations, for `fun_prop`.
+* `prim_reAdd`, `prim_reMul`, `prim_reZero`, `prim_reOne`: the operations.
+* `re_add_primrec`, `re_mul_primrec`: sum and product on pairs, for `fun_prop`.
 -/
 
 derive_primcodable RegularExpression
@@ -29,16 +30,30 @@ namespace DiagonaLean.Foundations.Computability
 variable {α β : Type} [Primcodable α] [Primcodable β]
 
 /-- The sum of two expressions is primitive recursive in them. -/
-@[fun_prop] theorem prim_reAdd {f g : β → RegularExpression α} (hf : Primrec f) (hg : Primrec g) :
+theorem prim_reAdd {f g : β → RegularExpression α} (hf : Primrec f) (hg : Primrec g) :
     Primrec fun x => f x + g x := by
   change Primrec fun x => (f x).plus (g x)
   fun_prop
 
 /-- The product of two expressions is primitive recursive in them. -/
-@[fun_prop] theorem prim_reMul {f g : β → RegularExpression α} (hf : Primrec f) (hg : Primrec g) :
+theorem prim_reMul {f g : β → RegularExpression α} (hf : Primrec f) (hg : Primrec g) :
     Primrec fun x => f x * g x := by
   change Primrec fun x => (f x).comp (g x)
   fun_prop
+
+/-! As for the integers (`IntPrim.lean`), `fun_prop` gets the lemmas for `+` and `*` on pairs: in
+compositional form it would try them on every sum and product of natural numbers, and evaluate the
+arguments before it gives up. -/
+
+/-- The sum of a pair of expressions is primitive recursive. -/
+@[fun_prop] theorem re_add_primrec :
+    Primrec fun p : RegularExpression α × RegularExpression α => p.1 + p.2 :=
+  prim_reAdd .fst .snd
+
+/-- The product of a pair of expressions is primitive recursive. -/
+@[fun_prop] theorem re_mul_primrec :
+    Primrec fun p : RegularExpression α × RegularExpression α => p.1 * p.2 :=
+  prim_reMul .fst .snd
 
 /-- The empty expression is a primitive recursive constant. -/
 @[fun_prop] theorem prim_reZero : Primrec fun _ : β => (0 : RegularExpression α) := Primrec.const _

@@ -85,7 +85,7 @@ theorem int_negToNat_primrec : Primrec fun z : ℤ => (-z).toNat := by
     prim_natSub (int_negToNat_primrec.comp hf) (prim_toNat hf)
   exact this.of_eq fun x => by omega
 
-@[fun_prop] theorem prim_intAdd {f g : α → ℤ} (hf : Primrec f) (hg : Primrec g) :
+theorem prim_intAdd {f g : α → ℤ} (hf : Primrec f) (hg : Primrec g) :
     Primrec fun x => f x + g x := by
   have hf' := int_negToNat_primrec.comp hf
   have hg' := int_negToNat_primrec.comp hg
@@ -93,11 +93,11 @@ theorem int_negToNat_primrec : Primrec fun z : ℤ => (-z).toNat := by
       (((-f x).toNat + (-g x).toNat : ℕ) : ℤ) := by fun_prop
   exact this.of_eq fun x => by omega
 
-@[fun_prop] theorem prim_intSub {f g : α → ℤ} (hf : Primrec f) (hg : Primrec g) :
+theorem prim_intSub {f g : α → ℤ} (hf : Primrec f) (hg : Primrec g) :
     Primrec fun x => f x - g x :=
   (prim_intAdd hf (prim_intNeg hg)).of_eq fun _ => (Int.sub_eq_add_neg).symm
 
-@[fun_prop] theorem prim_intMul {f g : α → ℤ} (hf : Primrec f) (hg : Primrec g) :
+theorem prim_intMul {f g : α → ℤ} (hf : Primrec f) (hg : Primrec g) :
     Primrec fun x => f x * g x := by
   have hf' := int_negToNat_primrec.comp hf
   have hg' := int_negToNat_primrec.comp hg
@@ -113,7 +113,7 @@ theorem int_negToNat_primrec : Primrec fun z : ℤ => (-z).toNat := by
   have : Primrec fun x => (f x).toNat + (-f x).toNat := by fun_prop
   exact this.of_eq fun x => by omega
 
-@[fun_prop] theorem pred_intLe {f g : α → ℤ} (hf : Primrec f) (hg : Primrec g) :
+theorem pred_intLe {f g : α → ℤ} (hf : Primrec f) (hg : Primrec g) :
     PrimrecPred fun x => f x ≤ g x := by
   have hf' := int_negToNat_primrec.comp hf
   have hg' := int_negToNat_primrec.comp hg
@@ -121,19 +121,43 @@ theorem int_negToNat_primrec : Primrec fun z : ℤ => (-z).toNat := by
     fun_prop
   exact this.of_eq fun x => by omega
 
-@[fun_prop] theorem pred_intLt {f g : α → ℤ} (hf : Primrec f) (hg : Primrec g) :
+theorem pred_intLt {f g : α → ℤ} (hf : Primrec f) (hg : Primrec g) :
     PrimrecPred fun x => f x < g x :=
   (pred_intLe (prim_intAdd hf (Primrec.const 1)) hg).of_eq fun _ => Int.add_one_le_iff
+
+/-! The operations that `ℤ` shares with `ℕ` are given to `fun_prop` in simple form, on pairs. In
+compositional form (`prim_intAdd` and the others above), `fun_prop` tries the lemma for `+` on
+integers on every sum of natural numbers, and when unification fails Lean unfolds `Nat.add` and
+evaluates its arguments, which takes time exponential in the depth of nested definitions. In simple
+form the types of the pair differ and unification fails at once. -/
+
+@[fun_prop] theorem int_add_primrec : Primrec fun p : ℤ × ℤ => p.1 + p.2 :=
+  prim_intAdd .fst .snd
+
+@[fun_prop] theorem int_sub_primrec : Primrec fun p : ℤ × ℤ => p.1 - p.2 :=
+  prim_intSub .fst .snd
+
+@[fun_prop] theorem int_mul_primrec : Primrec fun p : ℤ × ℤ => p.1 * p.2 :=
+  prim_intMul .fst .snd
+
+@[fun_prop] theorem int_le_primrecPred : PrimrecPred fun p : ℤ × ℤ => p.1 ≤ p.2 :=
+  pred_intLe .fst .snd
+
+@[fun_prop] theorem int_lt_primrecPred : PrimrecPred fun p : ℤ × ℤ => p.1 < p.2 :=
+  pred_intLt .fst .snd
 
 theorem int_pow_eq_iterate (z : ℤ) (k : ℕ) : z ^ k = (fun y => y * z)^[k] 1 := by
   induction k with
   | zero => simp
   | succ k ih => rw [Function.iterate_succ_apply', ← ih, pow_succ]
 
-@[fun_prop] theorem prim_intPow {f : α → ℤ} {g : α → ℕ} (hf : Primrec f) (hg : Primrec g) :
+theorem prim_intPow {f : α → ℤ} {g : α → ℕ} (hf : Primrec f) (hg : Primrec g) :
     Primrec fun x => f x ^ g x := by
   have : Primrec fun x => (fun y => y * f x)^[g x] 1 := by fun_prop
   exact this.of_eq fun x => (int_pow_eq_iterate _ _).symm
+
+@[fun_prop] theorem int_pow_primrec : Primrec fun p : ℤ × ℕ => p.1 ^ p.2 :=
+  prim_intPow .fst .snd
 
 end Prim
 

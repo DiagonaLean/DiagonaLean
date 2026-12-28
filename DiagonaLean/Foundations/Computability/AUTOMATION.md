@@ -201,8 +201,8 @@ The PR stack (#35–#40) and the applied work it led to (#41–#54) are merged. 
 2. Mutual inductive families: the many-sorted design under M13.
 3. `primrec_rec`: recursion through a `filter`; `foldr`/`foldl` directly over a list field; recursion on an argument other than the last; two lists at once (`zipWith`-shaped); calls on grandchildren and deeper.
 4. A `fun_prop` hook for `primrec_rec`, so a recursive definition needs no separately stated lemma.
-5. When a function on a right-hand side has no `fun_prop` lemma, `primrec_rec` runs into a heartbeat timeout instead of failing with a clear message.
-6. Switch `SKI` to `derive_primcodable`, as `RExp` and `Term` were; its `primrec_of_eqns` is still hand-written.
+5. *Done (2026-12-11).* The timeout was `fun_prop`'s, not `primrec_rec`'s: the Kleene algebra pair codes (`pp`, `pm`, `ctxC`, …, `InstanceCode.lean`) were `abbrev`s, so their `@[fun_prop]` lemmas were filed under `Prod.mk`, and when a goal under a binary operation failed, unifying with them ran out of heartbeats. They are `def`s now; a missing lemma gives `fun_prop`'s message, tested in `test/FunPropTest.lean`.
+6. *Done:* `SKI` uses `derive_primcodable` (`Foundations/CombinatoryLogic/Primcodable.lean`).
 
 **Longer term**
 

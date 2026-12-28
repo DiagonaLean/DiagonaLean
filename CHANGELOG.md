@@ -6,6 +6,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 
 ## [Unreleased]
 
+### Added
+
+* `primrec_auto`: proves `Primrec f`, `Primrec₂ f` and `Computable f` with no lemma stated first. It proves the lemmas of the helpers of `f` itself and leaves as goals those it cannot prove.
+* `derive_primrec_all f`: derives the `Primcodable` instances that `f` needs, then states and proves its `fun_prop` lemma `f_prim`. Its name is a new reserved word.
+* `Primcodable` instances for `Ordering`, `Except`, `ForInStep`, `MProd`, `Char`, `String` and `Array`.
+
+### Changed
+
+* `fun_prop` gets the lemmas for `+`, `-`, `*`, `^`, `≤` and `<` on integers, and for `+` and `*` on regular expressions, on pairs. It no longer times out on nested sums and products of natural numbers. The earlier lemmas (`prim_intAdd` and the others) keep their names and statements, but are no longer `fun_prop` lemmas.
+
 ## [0.1.0] - 2026-12-12
 
 The first public release of DiagonaLean: a library of machine-checked undecidability results built on Mathlib and Cslib, Lean 4 `v4.36.0`.
