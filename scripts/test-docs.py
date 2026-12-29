@@ -27,8 +27,10 @@ class DocsTest(unittest.TestCase):
     def test_dependency_links(self):
         site = ROOT / "docbuild/.lake/build/doc/DiagonaLean"
         for module, host, decl in [
-            ("AmbigCFG/AlphabetLift", "leanprover-community.github.io/mathlib4_docs", "Primcodable"),
-            ("BetaConv/Basic", "api.cslib.io/docs", "Cslib.LambdaCalculus.LocallyNameless.Untyped.Term"),
+            ("Grammars/AmbigCFG/AlphabetLift", "leanprover-community.github.io/mathlib4_docs",
+             "Primcodable"),
+            ("Rewriting/BetaConv/Basic", "api.cslib.io/docs",
+             "Cslib.LambdaCalculus.LocallyNameless.Untyped.Term"),
         ]:
             with self.subTest(module=module):
                 html = (site / f"{module}.html").read_text()
